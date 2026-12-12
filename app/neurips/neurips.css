@@ -48,6 +48,12 @@
   .nw-join {
     padding: var(--sp-6);
   }
+
+  /* the explanation stays in view, under the header, while the long form scrolls past it */
+  .nw-what {
+    position: sticky;
+    inset-block-start: 4.5rem;
+  }
 }
 
 @media (min-width: 30rem) and (max-width: 63.99rem) {
