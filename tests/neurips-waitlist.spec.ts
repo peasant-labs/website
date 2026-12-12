@@ -36,10 +36,10 @@ function deps(fetchGoogle: typeof fetch, now: () => number = () => 0): WaitlistD
   return { fetch: fetchGoogle, limiter: createRateLimiter(WAITLIST_RATE), now };
 }
 
-function post(body: string, address = "203.0.113.7") {
+function post(body: string, address: string | null = "203.0.113.7") {
   return new Request("http://127.0.0.1/api/waitlist", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": address },
+    headers: { "content-type": "application/json", ...(address ? { "x-forwarded-for": address } : {}) },
     body,
   });
 }
@@ -120,8 +120,10 @@ test("an address is limited after its window's worth of sign-ups, and only sign-
   expect(await limited.json()).toEqual({ reason: "rate_limited", fields: [] });
   expect(sent).toHaveLength(WAITLIST_RATE.max);
 
-  // another address is not held back, and the first is let through once its window has passed
+  // another address is not held back, nor is a request the proxy gave no address, and the first
+  // address is let through once its window has passed
   expect((await handleWaitlist(post(validRequest, "198.51.100.4"), shared)).status).toBe(200);
+  expect((await handleWaitlist(post(validRequest, null), shared)).status).toBe(200);
   clock += WAITLIST_RATE.windowMs;
   expect((await handleWaitlist(post(validRequest), shared)).status).toBe(200);
 });

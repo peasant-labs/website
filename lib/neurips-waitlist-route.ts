@@ -52,12 +52,15 @@ export function createRateLimiter({ max, windowMs }: { max: number; windowMs: nu
   };
 }
 
-/** The sender's address as the hosting proxy reports it: its own header, else the last hop it appended. */
-export function clientAddress(request: Request): string {
+/**
+ * The sender's address as the hosting proxy reports it: its own header, else the last hop it
+ * appended. Null when neither is there; such a request is not limited, because putting every
+ * address-less request in one bucket would turn the whole venue away at once.
+ */
+export function clientAddress(request: Request): string | null {
   const real = request.headers.get("x-real-ip")?.trim();
   if (real) return real;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  return forwarded || "unknown";
+  return request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || null;
 }
 
 export type WaitlistDeps = {
@@ -107,7 +110,8 @@ export async function handleWaitlist(request: Request, deps: WaitlistDeps): Prom
   const { submission, invalid } = checkWaitlist(raw);
   if (!submission) return answer(failedWith(WaitlistFailure.Validation, invalid));
 
-  if (!deps.limiter.take(clientAddress(request), deps.now())) {
+  const address = clientAddress(request);
+  if (address !== null && !deps.limiter.take(address, deps.now())) {
     return answer(failedWith(WaitlistFailure.RateLimited));
   }
 
