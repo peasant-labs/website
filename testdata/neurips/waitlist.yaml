@@ -172,28 +172,42 @@ invalid:
       change: { website: "https://spam.example" }
       fields: []
 
-# what Google answers to a post, and whether the route counts the response as recorded.
-# The confirmation page is trimmed from Google's real answer of 2026-12-11.
+# what Google answers to a post, and whether the route counts the response as recorded. The
+# shapes are trimmed from Google's real answers of 2026-12-11: its confirmation page carries the
+# form's FB_PUBLIC_LOAD_DATA_ with no questions in it, and the form served again (a refusal)
+# carries the questions' ids.
 upstream:
   - name: the confirmation page
     status: 200
-    page: '<div class="vHW8K">Your response has been recorded.</div><div class="c2gzEf"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/viewform?usp=form_confirm">Submit another response</a></div>'
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,[],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><div class="vHW8K">Your response has been recorded.</div><div class="c2gzEf"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/viewform?usp=form_confirm">Submit another response</a></div>'
+    recorded: true
+  - name: the confirmation page with the submit-another link turned off
+    status: 200
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,[],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><div class="vHW8K">Your response has been recorded.</div>'
+    recorded: true
+  - name: the confirmation page answered with another 2xx
+    status: 201
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,[],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><div class="vHW8K">Your response has been recorded.</div><div class="c2gzEf"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/viewform?usp=form_confirm">Submit another response</a></div>'
     recorded: true
   - name: the form again, which is how Google refuses a response
     status: 400
-    page: '<form action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/formResponse" target="_self" method="POST">'
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,["Thanks for stopping by our NeurIPS poster!",[[643609559,"Name",null,0,[[1644610136,null,1]]],[1213434890,"Email",null,0,[[1993598323,null,1]]]]],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><form action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/formResponse" target="_self" method="POST"><input type="hidden" name="entry.1972406410_sentinel">'
     recorded: false
-  - name: a 200 that is not the confirmation page
+  - name: the form served again with status 200
     status: 200
-    page: "<title>Google Docs - error</title>"
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,["Thanks for stopping by our NeurIPS poster!",[[643609559,"Name",null,0,[[1644610136,null,1]]],[1213434890,"Email",null,0,[[1993598323,null,1]]]]],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><form action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/formResponse" target="_self" method="POST"><input type="hidden" name="entry.1972406410_sentinel">'
     recorded: false
   - name: a 200 that carries the questions as well as the link
     status: 200
-    page: '<form action="formResponse" method="POST"></form><a href="viewform?usp=form_confirm">Submit another response</a>'
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,["Thanks for stopping by our NeurIPS poster!",[[643609559,"Name",null,0,[[1644610136,null,1]]],[1213434890,"Email",null,0,[[1993598323,null,1]]]]],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><div class="vHW8K">Your response has been recorded.</div><div class="c2gzEf"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/viewform?usp=form_confirm">Submit another response</a></div>'
     recorded: false
-  - name: the confirmation text with a status other than 200
+  - name: a 200 that is not a page of this form
+    status: 200
+    page: "<title>Google Docs - error</title>"
+    recorded: false
+  - name: the confirmation page with a status other than 2xx
     status: 500
-    page: '<a href="viewform?usp=form_confirm">Submit another response</a>'
+    page: '<script>var FB_PUBLIC_LOAD_DATA_ = [null,[],"/forms","Peasant waitlist (NeurIPS 2026)",null,null,null,"",null,0,0,null,"",0,"e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",0,"[]",0,0,1];</script><div class="vHW8K">Your response has been recorded.</div><div class="c2gzEf"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/viewform?usp=form_confirm">Submit another response</a></div>'
     recorded: false
   - name: a redirect, to a sign-in page for example
     status: 302
@@ -249,8 +263,10 @@ required:
   - other use with no text
   - the hidden field filled in
   - the confirmation page
+  - the confirmation page with the submit-another link turned off
   - the form again, which is how Google refuses a response
-  - a 200 that is not the confirmation page
+  - the form served again with status 200
+  - a 200 that is not a page of this form
   - a redirect, to a sign-in page for example
   - Google cannot be reached
   - a reason the route never gives
