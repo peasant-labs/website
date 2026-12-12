@@ -1,0 +1,256 @@
+# The NeurIPS waitlist: what the page's form sends, what the route forwards to the team's Google
+# Form, and what it answers. Authored from the live form (its FB_PUBLIC_LOAD_DATA_, read
+# 2026-12-11) and from Google's real answers, independently of lib/neurips-waitlist.ts: when the
+# module drifts from the form, these go red.
+version: 1
+
+google:
+  action: https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/formResponse
+  # every option's exact text, in the form's order; the "other" choices post Google's own value
+  options:
+    employment:
+    - Student
+    - Academic researcher or faculty
+    - Industry engineer
+    - Industry researcher
+    - Founder or startup
+    - Not currently employed
+    - __other_option__
+    use:
+    - "Software engineering (my own or my team's coding agents)"
+    - "Research (sharing transcripts with a paper, or studying agent sessions)"
+    - "Security (checking what an agent actually did)"
+    - __other_option__
+    care:
+    - "Works with five coding agents, all in one format"
+    - "Each session is linked to the commit it produced"
+    - "Secrets and personal data are removed before anything leaves my machine"
+    - "Publishing stops if a redaction rule can't be met"
+    - "Encrypted storage on Village (the server only sees metadata)"
+    - "Attaching redacted transcripts to a paper so reviewers can check the work"
+    - "The licence and consent stay attached to the data"
+    - "An open dataset of licensed agent sessions for research"
+    - "Open source under Apache-2.0"
+
+# a request the page sends, and the body Google must receive, as ordered [key, value] pairs
+recorded:
+  - name: every answer, with other picked for employment and for use
+    request:
+      name: "  Ada   Example "
+      email: ada@example.org
+      employment: other
+      employmentOther: postdoc in residence
+      organization: Example University
+      use: [other, research, engineering]
+      useOther: teaching
+      care: [open-source, agents, license]
+      website: ""
+    google:
+      - [entry.1644610136, Ada Example]
+      - [entry.1993598323, ada@example.org]
+      - [entry.2009270952, __other_option__]
+      - [entry.2009270952.other_option_response, postdoc in residence]
+      - [entry.245353182, Example University]
+      - [entry.1972406410, "Software engineering (my own or my team's coding agents)"]
+      - [entry.1972406410, "Research (sharing transcripts with a paper, or studying agent sessions)"]
+      - [entry.1972406410, __other_option__]
+      - [entry.1972406410.other_option_response, teaching]
+      - [entry.1907472083, "Works with five coding agents, all in one format"]
+      - [entry.1907472083, "The licence and consent stay attached to the data"]
+      - [entry.1907472083, "Open source under Apache-2.0"]
+  - name: required answers only, and text for an other that was not picked is dropped
+    request:
+      name: Grace
+      email: g@example.com
+      employment: student
+      employmentOther: ignored
+      use: [security]
+      useOther: ignored
+      website: ""
+    google:
+      - [entry.1644610136, Grace]
+      - [entry.1993598323, g@example.com]
+      - [entry.2009270952, Student]
+      - [entry.1972406410, "Security (checking what an agent actually did)"]
+  - name: every care option, sent in the form's order
+    request:
+      name: Lin
+      email: lin@example.net
+      employment: academic
+      use: [research]
+      care: [open-source, dataset, license, papers, encrypted, fail-closed, redaction, commits, agents]
+    google:
+      - [entry.1644610136, Lin]
+      - [entry.1993598323, lin@example.net]
+      - [entry.2009270952, Academic researcher or faculty]
+      - [entry.1972406410, "Research (sharing transcripts with a paper, or studying agent sessions)"]
+      - [entry.1907472083, "Works with five coding agents, all in one format"]
+      - [entry.1907472083, "Each session is linked to the commit it produced"]
+      - [entry.1907472083, "Secrets and personal data are removed before anything leaves my machine"]
+      - [entry.1907472083, "Publishing stops if a redaction rule can't be met"]
+      - [entry.1907472083, "Encrypted storage on Village (the server only sees metadata)"]
+      - [entry.1907472083, "Attaching redacted transcripts to a paper so reviewers can check the work"]
+      - [entry.1907472083, "The licence and consent stay attached to the data"]
+      - [entry.1907472083, "An open dataset of licensed agent sessions for research"]
+      - [entry.1907472083, "Open source under Apache-2.0"]
+  - name: a box ticked twice is sent once
+    request:
+      name: Sam
+      email: sam@example.com
+      employment: industry-researcher
+      use: [engineering, engineering]
+      care: []
+    google:
+      - [entry.1644610136, Sam]
+      - [entry.1993598323, sam@example.com]
+      - [entry.2009270952, Industry researcher]
+      - [entry.1972406410, "Software engineering (my own or my team's coding agents)"]
+
+# requests the route refuses before anything reaches Google: `change` is laid over `base`, and
+# `fields` are the questions reported, in the form's order (none for the hidden field)
+invalid:
+  base:
+    name: Ada Example
+    email: ada@example.org
+    employment: student
+    employmentOther: ""
+    organization: ""
+    use: [research]
+    useOther: ""
+    care: []
+    website: ""
+  cases:
+    - name: an empty request
+      replace: {}
+      fields: [name, email, employment, use]
+    - name: a request that is not an object
+      replace: just text
+      fields: [name, email, employment, use]
+    - name: a name of only spaces and control characters
+      change: { name: " \t\u0007 " }
+      fields: [name]
+    - name: a name over 200 characters
+      change: { name: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa }
+      fields: [name]
+    - name: an email without a domain
+      change: { email: "ada@" }
+      fields: [email]
+    - name: an email with a space in it
+      change: { email: "ada lovelace@example.org" }
+      fields: [email]
+    - name: an employment that is not on the form
+      change: { employment: astronaut }
+      fields: [employment]
+    - name: an employment sent as its Google text instead of its value
+      change: { employment: Student }
+      fields: [employment]
+    - name: other employment with no text
+      change: { employment: other, employmentOther: "  " }
+      fields: [employmentOther]
+    - name: an organization over 200 characters
+      change: { organization: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa }
+      fields: [organization]
+    - name: no use picked
+      change: { use: [] }
+      fields: [use]
+    - name: a use that is not on the form
+      change: { use: [research, gardening] }
+      fields: [use]
+    - name: use sent as a string instead of a list
+      change: { use: research }
+      fields: [use]
+    - name: other use with no text
+      change: { use: [other], useOther: "" }
+      fields: [useOther]
+    - name: a care value that is not on the form
+      change: { care: [speed] }
+      fields: [care]
+    - name: several answers wrong at once
+      change: { email: nope, use: [], care: [speed] }
+      fields: [email, use, care]
+    - name: the hidden field filled in
+      change: { website: "https://spam.example" }
+      fields: []
+
+# what Google answers to a post, and whether the route counts the response as recorded.
+# The confirmation page is trimmed from Google's real answer of 2026-12-11.
+upstream:
+  - name: the confirmation page
+    status: 200
+    page: '<div class="vHW8K">Your response has been recorded.</div><div class="c2gzEf"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/viewform?usp=form_confirm">Submit another response</a></div>'
+    recorded: true
+  - name: the form again, which is how Google refuses a response
+    status: 400
+    page: '<form action="https://docs.google.com/forms/u/0/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/formResponse" target="_self" method="POST">'
+    recorded: false
+  - name: a 200 that is not the confirmation page
+    status: 200
+    page: "<title>Google Docs - error</title>"
+    recorded: false
+  - name: a 200 that carries the questions as well as the link
+    status: 200
+    page: '<form action="formResponse" method="POST"></form><a href="viewform?usp=form_confirm">Submit another response</a>'
+    recorded: false
+  - name: the confirmation text with a status other than 200
+    status: 500
+    page: '<a href="viewform?usp=form_confirm">Submit another response</a>'
+    recorded: false
+  - name: a redirect, to a sign-in page for example
+    status: 302
+    page: ""
+    recorded: false
+  - name: Google cannot be reached
+    throws: true
+    recorded: false
+
+# the route's answer as the page reads it: recorded, a failure with its questions, or unreadable (null)
+answers:
+  - name: recorded
+    raw: { ok: true }
+    recorded: true
+  - name: a validation failure keeps known questions in the form's order
+    raw: { reason: validation, fields: [email, nonsense, name] }
+    reason: validation
+    fields: [name, email]
+  - name: upstream
+    raw: { reason: upstream, fields: [] }
+    reason: upstream
+    fields: []
+  - name: rate limited without a field list
+    raw: { reason: rate_limited }
+    reason: rate_limited
+    fields: []
+  - name: a reason the route never gives
+    raw: { reason: teapot }
+    reason: null
+  - name: ok false without a reason
+    raw: { ok: false }
+    reason: null
+  - name: not an object
+    raw: oops
+    reason: null
+
+# the page as a reader meets it
+page:
+  heading: Naming the model isn't enough.
+  join: join the waitlist
+  submit: join the waitlist
+  done: you're on the list
+  what: what peasant does
+  privacy: { label: privacy notice, href: https://village.peasantlabs.org/privacy }
+
+# every case above that must exist; deleting one fails the loader
+required:
+  - every answer, with other picked for employment and for use
+  - required answers only, and text for an other that was not picked is dropped
+  - every care option, sent in the form's order
+  - an empty request
+  - other employment with no text
+  - other use with no text
+  - the hidden field filled in
+  - the confirmation page
+  - the form again, which is how Google refuses a response
+  - a 200 that is not the confirmation page
+  - a redirect, to a sign-in page for example
+  - Google cannot be reached
+  - a reason the route never gives
