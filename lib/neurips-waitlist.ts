@@ -15,6 +15,8 @@ const OTHER_OPTION = "__other_option__";
 export const GOOGLE_FORM = /*#__PURE__*/ Object.freeze({
   /** the form as Google renders it, for anyone who would rather answer there */
   responder: "https://forms.gle/7mmd7GYwPe7SXmko8",
+  /** the form's key, which every page Google serves for this form carries */
+  key: "1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g",
   /** where a response is posted, as application/x-www-form-urlencoded */
   action:
     "https://docs.google.com/forms/d/e/1FAIpQLSfmsuqmww_y7e4fz2vNlXb2oP4ZSMmcpjMEUXYFZu7HKuet6g/formResponse",
@@ -28,13 +30,11 @@ export const GOOGLE_FORM = /*#__PURE__*/ Object.freeze({
   }),
   otherResponseSuffix: ".other_option_response",
   /**
-   * How Google's answer says it recorded the response. Its confirmation page (status 200) links
-   * "Submit another response" to `viewform?usp=form_confirm`, so the form's setting "Show link to
-   * submit another response" has to stay on; turning it off means changing this marker. A response
-   * Google did not record comes back as the form itself (status 400, the questions in a `<form>`).
+   * The link Google's confirmation page gives to "Submit another response". It is there only while
+   * the form's setting "Show link to submit another response" is on, so `googleRecorded` does not
+   * depend on it alone.
    */
   confirmation: "usp=form_confirm",
-  rejection: "<form",
 });
 
 type OptionMeta = { readonly google: string; readonly takesText: boolean };
@@ -305,9 +305,19 @@ export function googleFormBody(submission: WaitlistSubmission): URLSearchParams 
   return body;
 }
 
-/** true only for the page Google shows after it has recorded the response */
+/**
+ * True when Google's answer says it recorded the response: a 2xx page that is not the form served
+ * again. Google refuses a response by serving the form again with its questions, whose ids then
+ * appear in the page. Its confirmation page carries none of them. That page is recognised by its
+ * "Submit another response" link, or, when the form's settings hide that link, by being a page of
+ * this form at all (it still carries the form's key, in its own `FB_PUBLIC_LOAD_DATA_`, which
+ * there lists no questions). Any other status, a redirect included, is a failure.
+ */
 export function googleRecorded(status: number, page: string): boolean {
-  return status === 200 && page.includes(GOOGLE_FORM.confirmation) && !page.includes(GOOGLE_FORM.rejection);
+  if (status < 200 || status > 299) return false;
+  const questionIds = Object.values(GOOGLE_FORM.entry).map((entry) => entry.slice("entry.".length));
+  if (questionIds.some((id) => new RegExp(`\\b${id}\\b`).test(page))) return false;
+  return page.includes(GOOGLE_FORM.confirmation) || page.includes(GOOGLE_FORM.key);
 }
 
 /** Why a sign-up did not go through. The label is what the page tells the person. */
