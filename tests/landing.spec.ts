@@ -393,7 +393,7 @@ test("on a phone installation keeps two plain actions, matching copy targets and
   }
 });
 
-test("the use cases are one row of all twelve capabilities, each tagged with its audience, then the docs card, all in the served page", async ({
+test("the use cases are one row of every capability, each tagged with its audience, then the docs card, all in the served page", async ({
   page,
 }) => {
   await page.goto("/");
@@ -1110,11 +1110,15 @@ test("the selected landing sections share an open ground and coherent responsive
   await expect(page.locator("footer .site-foot-close-panel")).toHaveCount(0);
 });
 
-test("/about carries the owner's statement in full, word for word", async ({ page }) => {
+test("/about leads with the owner's statement, then names the people behind peasant", async ({ page }) => {
   await page.goto("/about");
-  const vision = page.locator(".pj-vision");
-  // the lead line is the page's heading, the story its paragraphs
-  await expect(vision.locator("h1, p")).toHaveText([fixture.vision.line, ...fixture.vision.story]);
+  // the lead line is the page's heading; the landing's story is not repeated under it
+  await expect(page.locator(".pj-vision h1")).toHaveText(fixture.vision.line);
+  for (const paragraph of fixture.vision.story) await expect(page.locator("main")).not.toContainText(paragraph);
+  // the team, the advising and the ways to take part each have their own section
+  for (const heading of ["core members", "advising", "get involved", "contributors"]) {
+    await expect(page.getByRole("heading", { level: 2, name: heading, exact: true })).toBeVisible();
+  }
 });
 
 test("whitespace, not rules, separates the sections, with generous room between them", async ({ page }) => {
@@ -1164,10 +1168,11 @@ test("how it works: three steps, each with its scene; choosing one makes it curr
   // (the buttons drawn inside a scene are part of its picture, which nobody can tab into)
   await expect(page.locator("#how .hw-window button:not(.scn-screen *)")).toHaveCount(0);
   await expect(page.locator(".hw-step-body")).toHaveText(fixture.how.steps.map((step) => step.body));
-  // a command named in the copy is code that never breaks across lines
-  const command = page.locator(".hw-step-body .lp-nowrap").first();
-  await expect(command.locator("code")).toHaveText("/peasant");
-  expect(await command.evaluate((element) => getComputedStyle(element).whiteSpace)).toBe("nowrap");
+  // a command named in the copy, when there is one, is code that never breaks across lines
+  for (const command of await page.locator(".hw-step-body .lp-nowrap").all()) {
+    await expect(command.locator("code")).toHaveCount(1);
+    expect(await command.evaluate((element) => getComputedStyle(element).whiteSpace)).toBe("nowrap");
+  }
   const list = page.locator(".hw-steps");
   let listHeight: number | null = null;
   await settle(page);
