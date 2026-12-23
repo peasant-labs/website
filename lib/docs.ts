@@ -47,11 +47,9 @@ export const DOCS_NAV: readonly DocsNavGroup[] = [
   },
 ];
 
-/** The page a pathname belongs to. */
+/** The docs page a pathname belongs to; the blog is linked from the sidebar but is not in its frame. */
 export function currentDocsItem(pathname: string): string | null {
   if (pathname === "/docs") return "overview";
   const guide = DOCS_NAV.find((group) => group.id === "guides")?.items.find((item) => pathname === item.href);
-  if (guide) return guide.id;
-  if (pathname === "/blog" || pathname.startsWith("/blog/")) return "blog";
-  return null;
+  return guide?.id ?? null;
 }

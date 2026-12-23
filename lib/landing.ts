@@ -283,7 +283,7 @@ export const INSTALL = {
     { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" },
   ],
   prompt: "Open this session in Peasant.",
-  actions: ["paste in your terminal", "ask your agent"],
+  actions: ["paste in your terminal", "ask your harness"],
 } as const;
 
 /*

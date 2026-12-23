@@ -9,6 +9,7 @@ type Tutorials = {
   quickstart: { prompt: string; command: string };
   nextSteps: { primary: { label: string; href: string }; peers: string[] };
   guides: Array<{ label: string; path: string; heading: string }>;
+  pager: Array<{ path: string; previous: { label: string; href: string }; next?: { label: string; href: string } }>;
 };
 const fixture = parse(readFileSync(resolve("testdata/docs/tutorials.yaml"), "utf8")) as Tutorials;
 
@@ -56,4 +57,33 @@ test("use-case guides open from the mounted sidebar and are searchable", async (
     await expect(sidebar.getByRole("link", { name: guide.label, exact: true })).toHaveAttribute("aria-current", "page");
     expect(index.docs.some((entry) => entry.href === guide.path)).toBe(true);
   }
+});
+
+test("every guide names the pages before and after it as the sidebar does", async ({ page }) => {
+  for (const { path, previous, next } of fixture.pager) {
+    await page.goto(path);
+    const pager = page.getByRole("navigation", { name: "more guides" }).getByRole("link");
+    const shown = await pager.evaluateAll((links) =>
+      links.map((link) => ({
+        way: link.querySelector(".dx-page-way")!.textContent!.trim(),
+        label: link.querySelector(".dx-page-name")!.textContent!.trim(),
+        href: link.getAttribute("href"),
+      })),
+    );
+    expect(shown, path).toEqual([{ way: "previous", ...previous }, ...(next ? [{ way: "next", ...next }] : [])]);
+  }
+});
+
+test("the docs sidebar folded to its rail keeps a way to log in, named on hover", async ({ page }) => {
+  await page.goto("/docs");
+  const login = page.locator(".asb").getByRole("link", { name: "log in", exact: true });
+  await expect(login.locator(".asb-label")).toBeVisible();
+  await expect(login.locator(".asb-tip")).toBeHidden();
+  await page.getByRole("button", { name: "collapse the sidebar" }).click();
+  await expect(login.locator("svg")).toBeVisible();
+  const box = (await login.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await login.hover();
+  await expect.poll(() => login.locator(".asb-tip").evaluate((tip) => getComputedStyle(tip).opacity)).toBe("1");
+  await expect(login.locator(".asb-tip")).toHaveText("log in");
 });

@@ -3,7 +3,7 @@
 import { currentDocsItem, DOCS_NAV, type DocsIcon } from "@/lib/docs";
 import { LOGIN_URL } from "@/lib/site";
 import { applyTheme, currentTheme, subscribeToTheme, type Theme } from "@/lib/theme";
-import { BookOpen, FileText, FlaskConical, GitPullRequest } from "@peasant-labs/fairtrade/icons";
+import { BookOpen, FileText, FlaskConical, GitPullRequest, LogIn } from "@peasant-labs/fairtrade/icons";
 import { AppSidebar, type AppSidebarGroup } from "@peasant-labs/fairtrade/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -58,8 +58,13 @@ export function DocsSidebar() {
       LinkComponent={Link}
       accountSlot={
         <>
-          <a className="dx-login site-login" href={LOGIN_URL}>
-            log in
+          <a className="asb-account dx-login site-login" href={LOGIN_URL}>
+            <LogIn aria-hidden="true" focusable="false" />
+            <span className="asb-label">log in</span>
+            {/* the rail has no room for the words, so they show beside the icon */}
+            <span className="asb-tip" aria-hidden="true">
+              log in
+            </span>
           </a>
           <OnlineAccount />
         </>

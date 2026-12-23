@@ -16,6 +16,7 @@ import { Rich } from "@/components/docs/rich-text";
 import { BrandMark } from "@/components/fairtrade-client";
 import { DOCS_HOME, DOCS_HOME_TOC, DOCS_NEXT, DOCS_START } from "@/lib/docs-content";
 import { metadataForRoute } from "@/lib/projects";
+import { ArrowRight } from "@peasant-labs/fairtrade/icons";
 import Link from "next/link";
 
 export const metadata = metadataForRoute({
@@ -56,7 +57,15 @@ export default function DocsHome() {
           <section className="dx-sec dx-quickstart" id={quickstart.id} aria-labelledby={`${quickstart.id}-title`}>
             <div className="dx-prose"><h2 id={`${quickstart.id}-title`}>{quickstart.title}</h2></div>
             <GetStarted showGuide={false} />
-            <div className="dx-prose"><p>{quickstart.after} <Link href="#install">detailed setup</Link></p></div>
+            <div className="dx-prose">
+              <p>
+                {quickstart.after}{" "}
+                <Link className="dx-go" href="#install">
+                  detailed setup
+                  <ArrowRight aria-hidden="true" focusable="false" />
+                </Link>
+              </p>
+            </div>
           </section>
 
           <section className="dx-sec dx-prose" id={install.id} aria-labelledby={`${install.id}-title`}>

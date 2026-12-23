@@ -120,9 +120,9 @@ export const DOCS_HOME = {
     title: "set up with kickstart",
     command: "peasant kickstart",
     intro:
-      "Run it once. It finds the sessions your agents recorded on this computer, then walks you through:",
+      "Run it once. It finds the sessions your coding harnesses keep on this computer, then walks you through:",
     steps: [
-      "Connecting to peasant online, which signs you in with GitHub. You can skip it and [sign in](#sign-in) later.",
+      "Connecting to peasant online, which logs you in with GitHub. You can skip it and [log in](#sign-in) later.",
       "What to track: everything, or narrowed by project, branch or session.",
       "Whether you keep sessions local or publish later, and whether to publish automatically. It only saves your answers.",
       "Standard redaction, shown on examples.",
@@ -138,9 +138,9 @@ export const DOCS_HOME = {
   // internal/defaults/config.go (default folders); cmd/peasant/cmd_harvest.go (selection scope)
   record: {
     id: "record",
-    title: "record sessions",
+    title: "index sessions",
     intro: [
-      "`peasant harvest` finds the sessions your agents keep on this computer and adds them to peasant, ready to browse and search. Kickstart runs it when you save. `peasant ingest` is the same command.",
+      "`peasant harvest` finds the sessions your harnesses keep on this computer and adds them to peasant, ready to browse and search. Kickstart runs it when you save. `peasant ingest` is the same command.",
     ],
     command: "peasant harvest",
     flags: [
@@ -148,12 +148,12 @@ export const DOCS_HOME = {
       "`--dry-run`: show what would be processed, without writing.",
       "`--all`: process every session again.",
     ],
-    single: "`/peasant` in Claude Code and `peasant open` record one session.",
+    single: "`/peasant` in Claude Code and `peasant open` index one session.",
     emptyIntro: "If nothing shows up:",
     empty: [
-      "Strike is off by default. Turn an agent on in the local web's **settings**, under **sources**.",
-      "Peasant reads each agent's default folder: `~/.claude/projects`, `~/.local/share/opencode`, `~/.codex/sessions`, `~/.cursor/projects`, `~/.strike/sessions` and `~/.pi/agent/sessions`. For another folder, pass `--source-harness <agent> --source-path <folder>`.",
-      "A saved selection records only the projects it admits. Run `peasant kickstart` to change it.",
+      "Strike is off by default. Turn a harness on in the local web's **settings**, under **sources**.",
+      "Peasant reads each harness's default folder: `~/.claude/projects`, `~/.local/share/opencode`, `~/.codex/sessions`, `~/.cursor/projects`, `~/.strike/sessions` and `~/.pi/agent/sessions`. For another folder, pass `--source-harness <harness> --source-path <folder>`.",
+      "A saved selection indexes only the projects it admits. Run `peasant kickstart` to change it.",
     ],
   },
 
@@ -161,17 +161,17 @@ export const DOCS_HOME = {
   // local web VillageAccountRow (log out is local only); fairtrade SignIn; village settings (connections)
   signIn: {
     id: "sign-in",
-    toc: "sign in",
-    title: "sign in to peasant online",
-    intro: "Sign in with GitHub:",
+    toc: "log in",
+    title: "log in to peasant online",
+    intro: "Log in with GitHub to share your sessions with others:",
     command: "peasant village login",
     body: [
       "Peasant keeps a key in `credentials.json` in your [config folder](#configuration).",
-      "Or sign in from the publish window: choose **continue with GitHub**.",
+      "Or log in from the publish window: choose **continue with GitHub**.",
     ],
-    logout: "To sign this computer out and revoke its key on peasant online:",
+    logout: "To log this computer out and revoke its key on peasant online:",
     logoutCommand: "peasant village logout",
-    note: "**log out** in the local web's settings removes the key from this computer only. To sign out every computer, use **sign out everywhere** in your settings on peasant online, under **connections**.",
+    note: "**log out** in the local web's settings removes the key from this computer only. To log out every computer, use **sign out everywhere** in your settings on peasant online, under **connections**.",
   },
 
   // peasant-plugins README; peasant `open --help`; fairtrade Publish (the publish window)
@@ -179,7 +179,7 @@ export const DOCS_HOME = {
     id: "publish",
     title: "publish a session",
     before: [
-      "Before you publish: [install peasant](#install), run [kickstart](#kickstart) and [sign in](#sign-in).",
+      "Before you publish: [install peasant](#install), run [kickstart](#kickstart) and [log in](#sign-in).",
       "Read [peasant online's privacy notice](https://village.peasantlabs.org/privacy).",
     ],
     claude: {
@@ -193,11 +193,11 @@ export const DOCS_HOME = {
           ],
         },
         {
-          text: "Type `/peasant` in a session. Peasant records it, starts the local dashboard if it is not running, and opens the session in your browser. Claude does not reply, so no tokens are spent.",
+          text: "Type `/peasant` in a session. Peasant indexes it, starts the local dashboard if it is not running, and opens the session in your browser. Claude does not reply, so no tokens are spent.",
           commands: [],
         },
         {
-          text: "On the session page, choose **publish**. The window shows what leaves your computer, the redaction check and its matches, and who can read it: the collectives you add.",
+          text: "On the session page, choose **publish**. The window shows what leaves your computer, the redaction check and its matches, and who can read it: only you, until you add a collective.",
           commands: [],
         },
         {
@@ -205,11 +205,11 @@ export const DOCS_HOME = {
           commands: [],
         },
       ] satisfies readonly DocStep[],
-      after: "A publish from here is private, carries no license, and can be read by the collectives you chose.",
+      after: "A publish from here is private and carries no license. Only you can read it until you add a collective.",
     },
     others: {
-      title: "from other agents",
-      body: "`/peasant` is for Claude Code. With other agents, run `peasant web start`, open the session, and publish from its page.",
+      title: "from another harness",
+      body: "`/peasant` is for Claude Code. In any other harness, run `peasant web start`, open the session, and publish from its page.",
     },
     // `peasant village login --help`, `peasant village push --help`
     terminal: {
@@ -289,9 +289,9 @@ export const DOCS_HOME = {
   changes: {
     id: "changes",
     title: "read changes",
-    intro: "The local web's **changes** page draws a project's git history. Each line of work (a branch) is a lane, and each row is a commit.",
+    intro: "The local web's **changes** page draws a project's git history. Each line of work (a Git branch) is a lane, and each row is a commit.",
     legend: [
-      "A star marks a recorded session. Select its commit to open it.",
+      "A star marks an indexed session. Select its commit to open it.",
       "**sessions not linked to a commit** and **sessions linked outside this visible commit window** list the rest.",
       "**show older** loads more history.",
     ],
@@ -300,8 +300,8 @@ export const DOCS_HOME = {
   // peasant internal/ingest/adapter.go (the reader registry) and internal/config defaults
   agents: {
     id: "agents",
-    title: "agents",
-    intro: "Peasant reads the sessions these coding agents keep on your computer:",
+    title: "harnesses",
+    intro: "Peasant reads the sessions these coding harnesses keep on your computer:",
     list: [
       { name: "Claude Code", brand: "claude", note: null },
       { name: "Codex", brand: "codex", note: null },
@@ -391,13 +391,13 @@ export const DOCS_HOME = {
   prune: {
     id: "prune",
     toc: "remove sessions",
-    title: "remove recorded sessions",
+    title: "remove indexed sessions",
     intro: [
       "`peasant prune` permanently deletes sessions from this computer: their database rows and their files. It needs at least one filter and asks before it deletes.",
     ],
     command: "peasant prune --before 2026-01-01 --dry-run",
     filters: [
-      "`--session <id>`, `--project <hash>` or `--harness <agent>`.",
+      "`--session <id>`, `--project <hash>` or `--harness <harness>`.",
       "`--before` or `--after` a date (YYYY-MM-DD).",
       "`--unselected`: the sessions your saved selection leaves out.",
       "`--all`: every session.",
@@ -406,7 +406,7 @@ export const DOCS_HOME = {
     notes: [
       "Prune deletes nothing online: published transcripts stay.",
       "A saved selection never deletes. It only filters lists and search.",
-      "`peasant kickstart --reset` also deletes the database and recorded files, along with your settings and key.",
+      "`peasant kickstart --reset` also deletes the database and indexed files, along with your settings and key.",
     ],
   },
 
@@ -438,8 +438,8 @@ export const DOCS_HOME = {
     intro: "These are the commands most people need. For any of them, run `peasant <command> --help`.",
     commands: [
       { command: "peasant kickstart", does: "Run the first-time setup wizard." },
-      { command: "peasant harvest", does: "[Record](#record) the sessions on this computer." },
-      { command: "peasant open", does: "Record one session and open its transcript in the web dashboard." },
+      { command: "peasant harvest", does: "[Index](#record) the sessions on this computer." },
+      { command: "peasant open", does: "Index one session and open its transcript in the web dashboard." },
       { command: "peasant web start", does: "Start the web dashboard server. `peasant web stop` stops it." },
       { command: "peasant village login", does: "Log in to peasant online with GitHub." },
       { command: "peasant village logout", does: "Log out, and revoke this computer's key online." },

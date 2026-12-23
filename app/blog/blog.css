@@ -1,0 +1,408 @@
+/*
+ * The blog: the docs' reading style (app/docs.css) in the site's own frame, one
+ * centred column between its header and footer. Tokens only.
+ */
+
+.bx-page {
+  /* the post's column; the list is wider, for the pictures beside its words */
+  --dx-col: 42.5rem;
+  --dx-wide: 42.5rem;
+  --bx-list: 55rem;
+  --bx-gap: var(--sp-7);
+
+  padding-block-end: calc(var(--sp-8) * 2);
+}
+
+.dx-page.bx-page > .bx-columns {
+  width: 100%;
+}
+
+.bx-col {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-7);
+  width: min(100%, var(--dx-col));
+  margin-inline: auto;
+}
+
+.dx-page.bx-page > .bx-index {
+  width: min(100%, var(--bx-list));
+}
+
+/* the contents stand in the right margin, so the column itself stays centred */
+.bx-contents {
+  display: none;
+}
+
+@container dx-page (min-width: 75rem) {
+  .bx-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--dx-col) minmax(0, 1fr);
+    column-gap: var(--bx-gap);
+    align-items: start;
+  }
+
+  .bx-columns > .bx-col {
+    grid-column: 2;
+  }
+
+  /* it stays in view under the header, and scrolls on its own when it is long */
+  .bx-contents {
+    position: sticky;
+    inset-block-start: calc(4rem + var(--sp-5));
+    display: block;
+    max-inline-size: 15rem;
+    max-height: calc(100dvh - 4rem - 2 * var(--sp-5));
+    margin-block-start: calc(var(--sp-8) * 2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .bx-page .dx-jump {
+    display: none;
+  }
+}
+
+.bx-page .dx-jump {
+  width: 100%;
+  margin-inline-start: 0;
+}
+
+/* ---------- a title, and the lines around it ---------- */
+
+.bx-title {
+  color: var(--ink-strong);
+  font-family: var(--font-display);
+  font-size: clamp(var(--fs-xl), 5vw, var(--fs-hero));
+  font-weight: 700;
+  line-height: 1.3;
+  outline: none;
+  text-wrap: balance;
+}
+
+.bx-head {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: start;
+}
+
+.bx-head > .bx-back {
+  margin-block-end: var(--sp-4);
+}
+
+.bx-byline,
+.bx-credit {
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+}
+
+/* a way back: an arrow and a word, underlined where it stands alone in the text */
+.bx-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--target-comfortable);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.bx-back svg {
+  width: var(--ic-md);
+  height: var(--ic-md);
+}
+
+.bx-all {
+  justify-self: start;
+  color: var(--ink-strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* a post's line about itself: the label style */
+.dx-meta {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0;
+}
+
+/* an authored title keeps its own capitals; only chrome is lowercase */
+.dx-authored {
+  text-transform: none;
+}
+
+/* a byline's name is the author's, so it keeps its capitals inside the lowercase label */
+.bx-author {
+  text-transform: none;
+}
+
+/* ---------- the list ---------- */
+
+.bx-posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bx-posts > li {
+  padding-block: var(--sp-6);
+  border-block-start: var(--bd);
+}
+
+.bx-post {
+  display: grid;
+  gap: var(--sp-4);
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* the picture sits on a panel at the blog's 4:3 */
+.bx-post-art {
+  display: grid;
+  place-items: center;
+  width: 11rem;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-2);
+}
+
+.bx-post-art .art-img {
+  width: 100%;
+  height: auto;
+}
+
+.bx-post-text {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.bx-post-title {
+  color: var(--ink-strong);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+/* a row's summary keeps to three lines; the post itself has the rest */
+.bx-post-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  color: var(--ink-2);
+  font-size: var(--fs-body);
+  letter-spacing: var(--tracking-prose);
+  word-spacing: var(--word-spacing-prose);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bx-post:hover .bx-post-title,
+  .bx-back:hover {
+    color: var(--amber);
+  }
+}
+
+@container dx-page (min-width: 34rem) {
+  .bx-post {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--sp-6);
+  }
+}
+
+/* ---------- a post ---------- */
+
+/* its own picture, straight on the page */
+.bx-lead {
+  justify-self: center;
+  width: min(100%, 27rem);
+}
+
+.bx-lead .art-img {
+  width: 100%;
+  height: auto;
+}
+
+/* one column, so a part needs no rule under its name */
+.bx-prose > h2 {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.bx-prose > :is(h2, h3)[id] {
+  scroll-margin-top: calc(4rem + var(--sp-5));
+}
+
+/* ---------- how a post ends ---------- */
+
+.bx-end {
+  display: grid;
+  gap: var(--sp-6);
+  margin-block-start: var(--sp-7);
+  padding-block-start: var(--sp-6);
+  border-block-start: var(--bd);
+}
+
+.bx-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-6);
+  padding: var(--sp-5);
+  border: var(--bd-strong);
+  font-size: var(--fs-body);
+}
+
+@media (max-width: 47.99rem) {
+  .bx-action .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* a quote: a hairline on its left, the words in the secondary ink */
+.essay-aside {
+  padding-inline-start: var(--sp-4);
+  border-inline-start: var(--bd-strong);
+}
+
+.dx-prose .essay-aside p {
+  color: var(--ink-2);
+}
+
+/* the essay's nested points read as docs bullets */
+.essay-problems ul {
+  display: grid;
+  gap: var(--sp-2);
+  margin-block-start: var(--sp-2);
+  padding-inline-start: 1.5em;
+  list-style: circle;
+}
+
+.essay-problems li {
+  letter-spacing: var(--tracking-prose);
+  word-spacing: var(--word-spacing-prose);
+  text-wrap: pretty;
+}
+
+.essay-problems ul li::marker {
+  color: var(--ink-3);
+}
+
+/* ---------- a guest essay: its credit, lists, figures and notes ---------- */
+
+/* where a guest post first appeared, above its first words, in the label style */
+.dx-prose > .bx-origin {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+
+.bx-origin .dx-link {
+  text-transform: none;
+}
+
+/* an essay's lists nest as deep as the author wrote them, each level a docs bullet */
+.bx-list {
+  display: grid;
+  gap: var(--sp-3);
+  padding-inline-start: 1.5em;
+  list-style: disc;
+}
+
+ol.bx-list {
+  list-style: decimal;
+}
+
+.bx-list .bx-list {
+  margin-block-start: var(--sp-3);
+  list-style: circle;
+}
+
+.bx-list .bx-list .bx-list {
+  list-style: square;
+}
+
+.bx-list li {
+  max-inline-size: var(--dx-col);
+  padding-inline-start: var(--sp-1);
+  color: var(--ink);
+  letter-spacing: var(--tracking-prose);
+  word-spacing: var(--word-spacing-prose);
+  text-wrap: pretty;
+}
+
+.bx-list li::marker {
+  color: var(--ink-3);
+}
+
+/* a figure fills the reading column; its caption sits under it in the secondary ink */
+/* only the browser's side margins go: the space above comes from the prose rhythm, like every other block */
+.bx-essay-figure {
+  display: grid;
+  gap: var(--sp-3);
+  margin-inline: 0;
+  margin-block-end: 0;
+}
+
+.bx-essay-figure img {
+  width: 100%;
+  height: auto;
+  border: var(--bd);
+}
+
+.bx-essay-figure figcaption {
+  color: var(--ink-2);
+  letter-spacing: var(--tracking-prose);
+  word-spacing: var(--word-spacing-prose);
+  text-wrap: pretty;
+}
+
+/* a reference to a note: a raised number, never smaller than the label size */
+.bx-note-ref {
+  font-size: max(var(--fs-label), 0.75em);
+  line-height: 0;
+}
+
+.bx-note-ref a {
+  padding-inline: 0.15em;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.bx-notes {
+  display: grid;
+  gap: var(--sp-4);
+  padding-inline-start: 1.5em;
+  list-style: decimal;
+}
+
+.bx-notes li {
+  max-inline-size: var(--dx-col);
+  scroll-margin-top: var(--sp-5);
+}
+
+.bx-notes li::marker {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.bx-notes p + p {
+  margin-block-start: var(--sp-3);
+}
+
+.bx-note-back {
+  display: inline-block;
+  margin-block-start: var(--sp-2);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}

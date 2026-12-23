@@ -162,7 +162,7 @@ install:
     - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: installs Peasant and starts setup }
     - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" }
   prompt: Open this session in Peasant.
-  actions: [paste in your terminal, ask your agent]
+  actions: [paste in your terminal, ask your harness]
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: more ways to install and run, href: "/docs#install" }
   phoneWidths: [390, 360, 320]

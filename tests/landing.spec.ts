@@ -486,8 +486,7 @@ test("every picture on the site is addressed by its content hash, so a redrawn p
   for (const name of readdirSync(folder)) {
     hashes.set(name, createHash("sha256").update(readFileSync(resolve(folder, name))).digest("hex").slice(0, 8));
   }
-  // a post opens with its words; its picture is on its card in the blog index
-  for (const path of ["/", "/docs", "/blog"]) {
+  for (const path of ["/", "/docs", "/blog", `/blog/${fixture.posts[0]!.slug}`]) {
     await page.goto(path);
     const sources = await page
       .locator('img[src^="/art/"]')
@@ -2155,7 +2154,8 @@ test("the docs sidebar lists only destinations that exist and marks the page you
     }
   }
 
-  for (const item of fixture.docsNav.filter((entry) => !entry.href.includes("#"))) {
+  // the blog wears the site's own frame, so its item leads out of the docs
+  for (const item of fixture.docsNav.filter((entry) => !entry.href.includes("#") && entry.href !== "/blog")) {
     await page.goto(item.href);
     await expect(
       page.getByRole("complementary", { name: "docs" }).locator('nav:not(.asb-utils) [aria-current="page"]'),
@@ -2223,9 +2223,9 @@ test("every post names its author, and a guest post credits and points search en
   }
   for (const post of fixture.posts) {
     await page.goto(`/blog/${post.slug}`);
-    const author = page.locator(".dx-head .dx-meta .bx-author");
+    const author = page.locator(".bx-head .bx-author");
     await expect(author).toHaveText(post.author);
-    // a name is the author's own: it keeps its capitals inside the lowercase label
+    // a name is the author's own: it keeps its capitals
     expect(await author.evaluate((name) => getComputedStyle(name).textTransform)).toBe("none");
     const canonical = page.locator('link[rel="canonical"]');
     const origin = page.locator("main article .bx-origin a");
