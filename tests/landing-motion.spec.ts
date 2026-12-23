@@ -346,14 +346,20 @@ test("a heading that mounts after load is still revealed", async ({ page }) => {
 /** what the hero film did on the page: every state it wore, and the layout shift the reader saw */
 async function watchFilm(page: Page) {
   await page.addInitScript(() => {
-    const log = { shift: 0 };
+    const log = { shift: 0, largest: [] as string[] };
     Object.assign(window, { filmLog: log });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) log.largest.push((entry as unknown as { element?: Element }).element?.className ?? "");
+    }).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number }>) log.shift += entry.value;
     }).observe({ type: "layout-shift", buffered: true });
   });
 }
 const shiftOf = (page: Page) => page.evaluate(() => (window as unknown as { filmLog: { shift: number } }).filmLog.shift);
+/** what the browser timed the page's arrival by, each larger than the one before */
+const largestOf = (page: Page) =>
+  page.evaluate(() => (window as unknown as { filmLog: { largest: string[] } }).filmLog.largest);
 /** the film's files as they are asked for, by name */
 function filmRequests(page: Page) {
   const names: string[] = [];
@@ -397,6 +403,7 @@ for (const { name, width, colorScheme, file } of fixture.hero.film.layouts) {
     await expect.poll(() => clockOf(film)).toBeGreaterThan(0.3);
     expect(new Set(requests), "one file, the one for this width").toEqual(new Set([file]));
     expect(await placeOf(film)).toEqual(before);
+    expect(await largestOf(page), "the page has arrived without the film").not.toContain("lp-film-video");
     expect(await shiftOf(page), "nothing on the page moved").toBeLessThan(0.01);
     // it is a picture that moves: nothing to press, nothing to stop at
     await expect(film.locator("button, a, [tabindex='0'], video[controls]")).toHaveCount(0);

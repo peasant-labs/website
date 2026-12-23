@@ -60,10 +60,10 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <HeroFilm style={fade(3)} />
+            <HeroFilm />
           </div>
           <div className="site-wrap">
-            <ul className="lp-pillars" data-fade style={fade(4)}>
+            <ul className="lp-pillars" data-fade style={fade(3)}>
               {HERO.pillars.map((pillar) => (
                 <li key={pillar.text}>
                   <LandingIcon name={pillar.icon} className="lp-pillar-ic" />

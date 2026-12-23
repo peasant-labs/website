@@ -252,6 +252,13 @@
   transition: opacity var(--dur-3) ease;
 }
 
+/* a hair smaller than the still, so that the film never counts as a new, larger thing to have waited for */
+.lp-film-video {
+  inset: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+}
+
 .lp-film[data-film="still"] .lp-film-video,
 .lp-film:not([data-film="still"]) .lp-film-still {
   opacity: 0;

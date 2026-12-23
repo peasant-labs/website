@@ -4,7 +4,7 @@ import { useOnScreen, useReducedMotion } from "@/components/landing/use-motion";
 import { artSrc } from "@/lib/art-src";
 import { HERO } from "@/lib/landing";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** what the hero shows: the still, or the film running or holding its frame */
 const FILM_STATE = { still: "still", playing: "playing", paused: "paused" } as const;
@@ -35,7 +35,9 @@ function useRoomForFilm() {
  * shared with a collective.
  *
  * The page carries a still, the film's own last frame, in the film's place and
- * shape, so nothing waits and nothing moves. The film is asked for once the
+ * shape, so nothing waits and nothing moves. It does not fade in with the words
+ * beside it: a browser times the page by the largest thing it can already see,
+ * and a still that arrives late hands that place to the film. The film is asked for once the
  * page has loaded and the still is on screen; it plays once without sound,
  * holds while nobody can see it, and ends on the frame it started from.
  * Reduced motion, data saving and a film that cannot play keep the still.
@@ -43,7 +45,7 @@ function useRoomForFilm() {
  * It has no frame: its black ground blends into the page's own colour, and in
  * the light theme it turns to ink on paper (app/landing.css).
  */
-export function HeroFilm({ style }: { style?: CSSProperties }) {
+export function HeroFilm() {
   const figure = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
@@ -78,8 +80,6 @@ export function HeroFilm({ style }: { style?: CSSProperties }) {
       role="img"
       aria-label={HERO.film.label}
       data-film={wanted ? state : FILM_STATE.still}
-      data-fade
-      style={style}
     >
       <Image
         src={artSrc(HERO.film.still)}
