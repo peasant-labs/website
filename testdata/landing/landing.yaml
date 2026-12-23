@@ -144,7 +144,7 @@ how:
     - title: record
       body: "Peasant reads coding agent sessions on your computer."
     - title: review
-      body: Before anything leaves your computer, peasant hides keys, personal details, file paths and project names, and shows you what it hid.
+      body: Before anything leaves your computer, peasant hides keys, emails and your username in file paths, and shows you what it hid. Names of people and projects stay.
     - title: publish
       body: Pick who can read it, like your team or a research group, and publish. Nothing leaves until you do.
   publishLabel: publish
