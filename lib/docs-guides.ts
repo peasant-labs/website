@@ -133,7 +133,7 @@ export const EVALS_GUIDE: GuideData = {
         { p: "Each contributor runs:" },
         { p: "Follow [the quick setup](/docs#quickstart), including kickstart on Windows." },
         {
-          p: "In kickstart they connect to peasant online, which signs them in with GitHub, and choose the projects to track.",
+          p: "In setup they choose **online** and log in with GitHub. After it is saved, they choose their first sessions.",
         },
         { p: "Claude Code users also add the plugin:" },
         { cmds: ["/plugin marketplace add peasant-labs/peasant-plugins", "/plugin install peasant@peasant-plugins"] },

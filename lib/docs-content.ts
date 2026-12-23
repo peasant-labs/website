@@ -114,24 +114,24 @@ export const DOCS_HOME = {
     ],
   },
 
-  // peasant docs/KICKSTART.md; internal/tui/kickstart
+  // peasant docs/KICKSTART.md; internal/onboarding/setup.go (the three steps, terminal and browser)
   kickstart: {
     id: "kickstart",
     title: "set up with kickstart",
     command: "peasant kickstart",
     intro:
-      "Run it once. It finds the sessions your coding harnesses keep on this computer, then walks you through:",
+      "Run it once. In the browser, peasant asks the same three things the first time you open it:",
     steps: [
-      "Connecting to peasant online, which logs you in with GitHub. You can skip it and [log in](#sign-in) later.",
-      "What to track: everything, or narrowed by project, branch or session.",
-      "Whether you keep sessions local or publish later, and whether to publish automatically. It only saves your answers.",
-      "Standard redaction, shown on examples.",
-      "A default license (none unless you pick one) and a default visibility (private).",
-      "If you use Claude Code: how long Claude Code keeps its own transcript files.",
-      "A review screen. Saving imports the sessions you chose.",
+      "**How you'll use peasant**: on this computer only, or with peasant online.",
+      "**Import & privacy**: whether sessions on new Git branches come in by themselves, what peasant hides, and how long Claude Code keeps its sessions.",
+      "**Review & save**.",
+    ],
+    after: [
+      "Then choose your first sessions to import, or skip that.",
+      "You only need to [log in to peasant online](#sign-in) to share sessions with others.",
     ],
     never:
-      "Kickstart never publishes, never installs a git hook and never saves an auto-publish rule. It does not install the Claude Code plugin.",
+      "Setup never publishes and never installs a git hook. It does not install the Claude Code plugin.",
   },
 
   // peasant docs/cli/peasant_harvest.md; internal/config/config.go (Strike off by default);
@@ -140,7 +140,7 @@ export const DOCS_HOME = {
     id: "record",
     title: "index sessions",
     intro: [
-      "`peasant harvest` finds the sessions your harnesses keep on this computer and adds them to peasant, ready to browse and search. Kickstart runs it when you save. `peasant ingest` is the same command.",
+      "`peasant harvest` finds the sessions your harnesses keep on this computer and adds them to peasant, ready to browse and search. Setup runs it for the first sessions you choose. `peasant ingest` is the same command.",
     ],
     command: "peasant harvest",
     flags: [
@@ -378,7 +378,7 @@ export const DOCS_HOME = {
         name: "licenses",
         items: [
           "None by default, or CC0-1.0, CC-BY-4.0 or CC-BY-SA-4.0.",
-          "A terminal push attaches your kickstart default, or the license you pass with `--license`.",
+          "A terminal push attaches your default license from settings, or the license you pass with `--license`.",
           "Publishing from the browser or automatically attaches none.",
           "A license you granted can be changed to another one but not removed: Creative Commons grants cannot be withdrawn.",
         ],
