@@ -259,7 +259,7 @@ export const HOW = {
       id: "review",
       title: "review",
       icon: "review",
-      body: "Before anything leaves your computer, peasant hides keys, personal details, file paths and project names, and shows you what it hid.",
+      body: "Before anything leaves your computer, peasant hides keys and passwords, emails and phone numbers, and your username in file paths, and shows you what it hid.",
       scene:
         "the redaction review finds an AWS key, an email address and a home folder path, and shows each as it will leave, replaced by its placeholder: 3 matches",
     },
