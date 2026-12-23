@@ -89,8 +89,6 @@ export default async function Image() {
             <path d="M9 7l4-3" />
             <path d="M9 11 5 8" />
             <path d="M9 11l4-3" />
-            <path d="M9 15l-4-3" />
-            <path d="M9 15l4-3" />
           </svg>
           <div style={{ fontSize: 30, fontWeight: 700, color: C.primary }}>peasant</div>
         </div>
