@@ -147,6 +147,7 @@ latest_tag() {
       ;;
   esac
 
+  # shellcheck disable=SC2337 # the caller keeps the tag even if curl was cut short
   curl -fsSL "https://api.github.com/repos/${REPO}/releases" 2>/dev/null |
     grep -m1 '"tag_name"' |
     sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/'
@@ -154,6 +155,7 @@ latest_tag() {
 
 # A path the way a person writes it, with ~ for their home.
 short() {
+  # shellcheck disable=SC2088 # shown to the person, never used as a path
   case "$1" in
     "$HOME"/*) printf '~/%s' "${1#"$HOME"/}" ;;
     *) printf '%s' "$1" ;;
