@@ -30,6 +30,14 @@
   width: min(100%, var(--bx-list));
 }
 
+/* folded above the words until the margin has room for the contents: wider than
+   the docs need, because the column is centred between two margins */
+.bx-page .dx-jump {
+  display: block;
+  width: 100%;
+  margin-inline-start: 0;
+}
+
 /* the contents stand in the right margin, so the column itself stays centred */
 .bx-contents {
   display: none;
@@ -62,11 +70,6 @@
   .bx-page .dx-jump {
     display: none;
   }
-}
-
-.bx-page .dx-jump {
-  width: 100%;
-  margin-inline-start: 0;
 }
 
 /* ---------- a title, and the lines around it ---------- */

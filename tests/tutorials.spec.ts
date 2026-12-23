@@ -82,7 +82,10 @@ test("the docs sidebar folded to its rail keeps a way to log in, named on hover"
   await page.getByRole("button", { name: "collapse the sidebar" }).click();
   await expect(login.locator("svg")).toBeVisible();
   const box = (await login.boundingBox())!;
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  // a full target: as tall as the rail's other items, and at least as wide
+  const item = (await page.locator(".asb .asb-item:visible").first().boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(item.height);
+  expect(box.width).toBeGreaterThanOrEqual(item.height);
   await login.hover();
   await expect.poll(() => login.locator(".asb-tip").evaluate((tip) => getComputedStyle(tip).opacity)).toBe("1");
   await expect(login.locator(".asb-tip")).toHaveText("log in");
