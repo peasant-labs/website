@@ -75,14 +75,14 @@ export function DocProcedure({ steps, ordered = true }: { steps: readonly DocSte
  * "On this page" for a narrow screen, where the list beside the article is
  * hidden: folded under the header until the reader opens it.
  */
-export function DocJump({ items }: { items: readonly TocItem[] }) {
+export function DocJump({ items, label = "on this page" }: { items: readonly TocItem[]; label?: string }) {
   return (
     <details className="dx-jump">
       <summary>
-        on this page
+        {label}
         <ChevronDown className="dx-jump-ic" aria-hidden="true" focusable="false" />
       </summary>
-      <nav aria-label="on this page">
+      <nav aria-label={label}>
         <ul>
           {items.map((item) => (
             <li key={item.id} className={item.sub ? "dx-jump-sub" : undefined}>
@@ -154,29 +154,23 @@ export function DocNote({ children }: { children: ReactNode }) {
 }
 
 /**
- * A page header: where it sits, its title, and one line saying what it is for,
- * or a post's byline. A guide's picture sits beside the title on a wide
- * screen, so the first step starts in the first view. An authored title (a
- * blog post's) keeps its own capitals.
+ * A page header: where it sits, its title, and one line saying what it is for.
+ * A guide's picture sits beside the title on a wide screen, so the first step
+ * starts in the first view.
  */
 export function DocHead({
   crumb,
   title,
   lede,
-  meta,
   art,
   columns = false,
-  authored = false,
 }: {
   crumb?: { label: string; href: string; here: string };
   title: string;
   lede?: string;
-  /** a post's byline, in the label style */
-  meta?: ReactNode;
   art?: ArtSource;
   /** the page has "on this page" beside its content: the header keeps the same two columns */
   columns?: boolean;
-  authored?: boolean;
 }) {
   return (
     <header className={columns ? "dx-head dx-head-cols" : "dx-head"}>
@@ -188,11 +182,10 @@ export function DocHead({
             <span>{crumb.here}</span>
           </nav>
         ) : null}
-        <h1 id="page-heading" tabIndex={-1} className={authored ? "dx-authored" : undefined}>
+        <h1 id="page-heading" tabIndex={-1}>
           {title}
         </h1>
         {lede ? <p className="dx-lede">{lede}</p> : null}
-        {meta ? <p className="dx-meta">{meta}</p> : null}
       </div>
       {art ? <Art art={art} className="dx-pic dx-head-art" important /> : null}
     </header>

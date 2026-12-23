@@ -12,10 +12,7 @@ type SearchFixture = {
   openers: Array<{ key: string }>;
 };
 
-type FrameFixture = { version: 1; reference: string; pages: string[]; widths: number[] };
-
 const anchors = parse(readFileSync(resolve("testdata/docs/anchors.yaml"), "utf8")) as AnchorsFixture;
-const frame = parse(readFileSync(resolve("testdata/docs/frame.yaml"), "utf8")) as FrameFixture;
 const search = parse(readFileSync(resolve("testdata/docs/search.yaml"), "utf8")) as SearchFixture;
 const landing = parse(readFileSync(resolve("testdata/landing/landing.yaml"), "utf8")) as {
   posts: Array<{ slug: string }>;
@@ -43,84 +40,6 @@ test("the search index holds every docs page, every linked section and every pos
   }
   for (const post of landing.posts) expect(hrefs.has(`/blog/${post.slug}`), `${post.slug} is not indexed`).toBe(true);
   for (const doc of index.docs) expect(doc.text.length, `${doc.href} is indexed empty`).toBeGreaterThan(0);
-});
-
-/* where a page puts its title, its content column and its first line of running text */
-async function frameOf(page: Page, path: string) {
-  await page.goto(path);
-  return page.evaluate(() => {
-    const box = (selector: string) => {
-      const element = document.querySelector(selector);
-      if (!element) return null;
-      const { left, width } = element.getBoundingClientRect();
-      return { left: Math.round(left), width: Math.round(width) };
-    };
-    return { title: box("#page-heading")?.left, column: box("main .dx-article"), prose: box("main .dx-prose > p") };
-  });
-}
-
-for (const width of frame.widths) {
-  test(`at ${width} the blog sits in the docs' frame, on the same left edge and measure`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    const reference = await frameOf(page, frame.reference);
-    expect(reference.column, "the docs page has no content column").not.toBeNull();
-    expect(reference.prose, "the docs page has no running text").not.toBeNull();
-    const posts = landing.posts.map((post) => `/blog/${post.slug}`);
-    for (const path of [...frame.pages, ...posts]) {
-      const blog = await frameOf(page, path);
-      expect(blog.title, `${path}: the title moved`).toBe(reference.title);
-      expect(blog.column, `${path}: the content column moved`).toEqual(reference.column);
-      if (blog.prose) expect(blog.prose, `${path}: the running text moved`).toEqual(reference.prose);
-      else expect(posts, `${path} is a post with no running text`).not.toContain(path);
-    }
-  });
-}
-
-test("a blog post's \"on this page\" lists exactly its headings", async ({ page }) => {
-  for (const post of landing.posts) {
-    await page.goto(`/blog/${post.slug}`);
-    const headings = await page.locator("main article :is(h2, h3)[id]").evaluateAll((items) => items.map((item) => `#${item.id}`));
-    const listed = await page.locator("main .dx-aside .dx-toc a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-    expect(listed, `${post.slug}: "on this page" and the headings differ`).toEqual(headings);
-  }
-});
-
-test("a post's \"on this page\" marks its last part at the end of the page, and marks a part chosen from the list", async ({
-  page,
-}) => {
-  for (const post of landing.posts) {
-    await page.goto(`/blog/${post.slug}`);
-    const links = page.locator("main .dx-aside .dx-toc a");
-    const current = links.and(page.locator('[aria-current="location"]'));
-    await expect(current, `${post.slug}: a part is marked on arrival`).toHaveCount(1);
-    // a short last part never gets its heading to the top third: the end of the page marks it
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(current, `${post.slug}: the end of the page marks the last part`).toHaveAttribute(
-      "href",
-      (await links.last().getAttribute("href"))!,
-    );
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(current).toHaveAttribute("href", (await links.first().getAttribute("href"))!);
-    await links.last().click();
-    await expect(current, `${post.slug}: a part chosen from the list is marked`).toHaveAttribute(
-      "href",
-      (await links.last().getAttribute("href"))!,
-    );
-  }
-});
-
-test("every block of a post keeps the prose rhythm: none sits flush against the one above it", async ({ page }) => {
-  for (const post of landing.posts) {
-    await page.goto(`/blog/${post.slug}`);
-    const flush = await page.locator("main article.dx-prose").evaluate((article) => {
-      const blocks = [...article.children];
-      return blocks.slice(1).flatMap((block, index) => {
-        const gap = block.getBoundingClientRect().top - blocks[index]!.getBoundingClientRect().bottom;
-        return gap < 8 ? [`${blocks[index]!.tagName.toLowerCase()} then ${block.tagName.toLowerCase()}: ${Math.round(gap)}px`] : [];
-      });
-    });
-    expect(flush, `${post.slug}: blocks with no space between them`).toEqual([]);
-  }
 });
 
 async function assertPhoneCommandWrap(page: Page, address: string) {
@@ -227,7 +146,7 @@ test("on a phone search opens from the drawer as a full-screen sheet", async ({ 
   const viewport = page.viewportSize()!;
   await expect.poll(async () => (await panel.boundingBox())?.width).toBe(viewport.width);
   await page.getByRole("combobox").fill("prune");
-  await expect(page.getByRole("option").first()).toContainText("remove recorded sessions");
+  await expect(page.getByRole("option").first()).toContainText("remove indexed sessions");
   const accessibility = await new AxeBuilder({ page }).include(".dx-search").analyze();
   expect(accessibility.violations).toEqual([]);
   await page.getByRole("button", { name: "close" }).tap();

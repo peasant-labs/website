@@ -331,6 +331,12 @@ html {
   padding-block-end: var(--sp-7);
 }
 
+/* a page that ended on its own call to action: only the links, under a rule */
+.site-foot-quiet {
+  padding-block-start: var(--sp-7);
+  border-block-start: var(--bd);
+}
+
 /* the call to action every page ends with: one line, then install and the docs */
 .site-foot-cta-row {
   margin-block-end: var(--sp-7);

@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
  * scrolled to its end the last part is marked. A part chosen from the list is
  * marked at once and stays marked until the reader scrolls on their own.
  */
-export function OnThisPage({ items }: { items: readonly TocItem[] }) {
+export function OnThisPage({ items, label = "on this page" }: { items: readonly TocItem[]; label?: string }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
   const chosen = useRef<string | null>(null);
 
@@ -58,8 +58,8 @@ export function OnThisPage({ items }: { items: readonly TocItem[] }) {
   }, [items]);
 
   return (
-    <nav className="dx-toc" aria-label="on this page">
-      <span className="dx-glabel">on this page</span>
+    <nav className="dx-toc" aria-label={label}>
+      <span className="dx-glabel">{label}</span>
       {items.map((item) => (
         <a
           key={item.id}

@@ -9,16 +9,19 @@ import { SiteHeader } from "@/components/site-header";
 export function SiteShell({
   children,
   landing = false,
+  cta = true,
 }: {
   children: React.ReactNode;
   /** the landing page: the footer's install stays on the page */
   landing?: boolean;
+  /** false where the page has just asked for the same thing, as a post does at its end */
+  cta?: boolean;
 }) {
   return (
     <div className="project-shell site-shell" data-project-shell>
       <SiteHeader />
       {children}
-      <SiteFooter landing={landing} />
+      <SiteFooter landing={landing} cta={cta} />
     </div>
   );
 }

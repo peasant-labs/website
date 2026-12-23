@@ -12,5 +12,5 @@ export const metadata = metadataForRoute({
 });
 
 export default function GuidePage() {
-  return <Guide guide={ONBOARDING_GUIDE} previous={{ label: "classroom", href: "/docs/guides/classroom" }} next={{ label: "find-sessions", href: "/docs/guides/find-sessions" }} />;
+  return <Guide guide={ONBOARDING_GUIDE} />;
 }
