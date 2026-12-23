@@ -122,14 +122,15 @@ export const DOCS_HOME = {
     title: "set up with kickstart",
     command: "peasant kickstart",
     intro:
-      "Run it once. In the browser, peasant asks the same three things the first time you open it:",
+      "Run it once and choose where to set up: in your browser or in the terminal. Both ask the same three things:",
     steps: [
       "**How you'll use peasant**: on this computer only, or with peasant online.",
-      "**Import & privacy**: whether sessions on new Git branches come in by themselves, what peasant hides, and how long Claude Code keeps its sessions.",
+      "**Import & privacy**: whether sessions on new Git branches come in by themselves, what peasant hides and, if you use Claude Code, how long it keeps its sessions.",
       "**Review & save**.",
     ],
     after: [
-      "Then choose your first sessions to import, or skip that.",
+      "Then choose your first sessions to import. What you leave out stays out. Choose it any time in settings.",
+      "If you skip that, the next `peasant harvest` follows the choice you saved before. With none saved, it imports every session.",
       "You only need to [log in to peasant online](#sign-in) to share sessions with others.",
     ],
     never:
@@ -155,7 +156,7 @@ export const DOCS_HOME = {
     empty: [
       "Strike is off by default. Turn a harness on in the local web's **settings**, under **sources**.",
       "Peasant reads each harness's default folder: `~/.claude/projects`, `~/.local/share/opencode`, `~/.codex/sessions`, `~/.cursor/projects`, `~/.strike/sessions` and `~/.pi/agent/sessions`. For another folder, pass `--source-harness <harness> --source-path <folder>`.",
-      "A saved selection indexes only the projects it admits. Run `peasant kickstart` to change it.",
+      "A saved selection indexes only the sessions it admits. Change it with `peasant config`, then run `peasant harvest`.",
     ],
   },
 
@@ -429,7 +430,7 @@ export const DOCS_HOME = {
     ],
     editors: [
       "Edit settings in the local web's **settings**, or in the terminal with `peasant config`.",
-      "Your project selection changes only with `peasant kickstart` or `peasant config`.",
+      "Change which sessions come in there too, or run `peasant kickstart` again.",
     ],
   },
 
@@ -439,7 +440,7 @@ export const DOCS_HOME = {
     title: "cli",
     intro: "These are the commands most people need. For any of them, run `peasant <command> --help`.",
     commands: [
-      { command: "peasant kickstart", does: "Run the first-time setup wizard." },
+      { command: "peasant kickstart", does: "Set peasant up, then import your first sessions." },
       { command: "peasant harvest", does: "[Index](#record) the sessions on this computer." },
       { command: "peasant open", does: "Index one session and open its transcript in the web dashboard." },
       { command: "peasant web start", does: "Open peasant in your browser. It runs in that terminal until you press `ctrl+c`. `--background` keeps it running, and `peasant web stop` stops it." },
