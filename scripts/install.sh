@@ -333,10 +333,10 @@ show_windows_path() {
 # One finished step: what was done, then the detail.
 step_done() { printf '  %s✓%s %-26s%s%s%s\n' "$GREEN" "$RESET" "$1" "$DIM" "$2" "$RESET"; }
 
-# Add the PATH line to the profile the plan named. A profile that already
-# mentions the folder is left alone: the person or an earlier install did it.
+# Add the PATH line to the profile the plan named. A profile that already puts
+# the folder on PATH is left alone: the person or an earlier install did it.
 add_to_path() {
-  if [ -f "$PROFILE" ] && grep -q '\.local/bin' "$PROFILE"; then
+  if [ -f "$PROFILE" ] && grep -Eq '^[^#]*PATH.*\.local/bin' "$PROFILE"; then
     step_done "on your PATH" "$(short "$PROFILE") already has the line"
     return 0
   fi

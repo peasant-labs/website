@@ -1,5 +1,5 @@
 version: 1
-requiredNames: [bare-install, plan-spacing, plan-details, update-names-itself, choose-browser, choose-terminal, choose-later, menu-wraps, browser-setup-failure, profile-already-has-line, bash-profile, unknown-shell-prints-line, unattended-leaves-profile, kickstart-approved, kickstart-declined, checksum-failure, missing-binary, missing-terminal, setup-failure, unknown-option, windows-git-bash, windows-msys2, windows-cygwin, windows-arm-runs-amd64, windows-kickstart-approved, windows-checksum-failure, windows-missing-binary, windows-tar-fallback, windows-no-extractor, windows-no-profile, windows-unreachable-profile]
+requiredNames: [bare-install, plan-spacing, plan-details, update-names-itself, choose-browser, choose-terminal, choose-later, menu-wraps, browser-setup-failure, profile-already-has-line, profile-only-mentions-folder, bash-profile, unknown-shell-prints-line, unattended-leaves-profile, kickstart-approved, kickstart-declined, checksum-failure, missing-binary, missing-terminal, setup-failure, unknown-option, windows-git-bash, windows-msys2, windows-cygwin, windows-arm-runs-amd64, windows-kickstart-approved, windows-checksum-failure, windows-missing-binary, windows-tar-fallback, windows-no-extractor, windows-no-profile, windows-unreachable-profile]
 cases:
   - { name: bare-install, tty: false, yes: true, args: [], installed: true, setup: false, exit: 0 }
   - { name: kickstart-approved, tty: true, reply: y, args: [--kickstart], installed: true, setup: true, pathLine: true, exit: 0 }
@@ -13,6 +13,8 @@ cases:
   - { name: menu-wraps, tty: true, reply: y, menu: wrap, args: [], installed: true, setup: true, runs: web start, pathLine: true, exit: 0 }
   - { name: browser-setup-failure, tty: true, reply: y, menu: enter, args: [], setupExit: 7, installed: true, setup: true, runs: web start, pathLine: true, exit: 7 }
   - { name: profile-already-has-line, tty: true, reply: y, args: [], profileText: "alias ll='ls -l'\nexport PATH=\"$HOME/.local/bin:$PATH\"\n", installed: true, setup: false, pathLine: true, exit: 0, output: ["~/.zshrc already has the line"] }
+  # A comment or an alias that names the folder does not put it on PATH.
+  - { name: profile-only-mentions-folder, tty: true, reply: y, args: [], profileText: "# PATH notes: ~/.local/bin\nalias p=~/.local/bin/p\n", installed: true, setup: false, pathLine: true, exit: 0, output: ["added to your PATH"] }
   - { name: bash-profile, tty: true, reply: y, shell: /bin/bash, profileFile: bash, profileText: "alias ll='ls -l'", args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["added to your PATH"] }
   - { name: unknown-shell-prints-line, tty: true, reply: y, shell: /usr/bin/fish, args: [], installed: true, setup: false, exit: 0, output: ["is not on your PATH yet", "add this line to your shell configuration file"] }
   # Nobody said yes to a change in the profile, so the line is printed.
