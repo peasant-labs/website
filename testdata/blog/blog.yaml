@@ -1,0 +1,27 @@
+# The blog's reading pages, authored here independently of lib/. The posts themselves are listed in
+# testdata/landing/landing.yaml, newest first.
+version: 1
+# each page is one centred column between the site's header and footer: its width in px, and whether a post's
+# contents stand beside it or fold under its title
+frames:
+  - { width: 1728, index: 880, post: 680, contentsBeside: true }
+  - { width: 1440, index: 880, post: 680, contentsBeside: true }
+  - { width: 1280, index: 880, post: 680, contentsBeside: true }
+  - { width: 1024, index: 880, post: 680, contentsBeside: false }
+  - { width: 768, index: 704, post: 680, contentsBeside: false }
+  - { width: 390, index: 358, post: 358, contentsBeside: false }
+# how a post ends: who wrote it, one thing to do, and the next post, which is the one published before it
+action: { line: Share a session. Peasant hides your secrets first., label: install, href: "/#install" }
+ends:
+  - slug: reclaiming-data-autonomy-as-a-peasant
+    credit: Written by David Huu Pham for Peasant Labs.
+    next: a-short-guide-to-data-strikes
+  - slug: a-short-guide-to-data-strikes
+    credit: Written by Nick Vincent for Data Leverage.
+    next: the-coding-agent-data-deal
+  - slug: the-coding-agent-data-deal
+    credit: Written by Nick Vincent for Data Leverage.
+    next: coding-agents-are-a-big-deal
+  # the oldest post has nothing after it
+  - slug: coding-agents-are-a-big-deal
+    credit: Written by Nick Vincent for Data Leverage.

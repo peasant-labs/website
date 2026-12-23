@@ -41,7 +41,7 @@ export const EVALS_GUIDE: GuideData = {
   "toc": "prepare one repeatable task",
   "body": [
     {
-      "p": "This worked example is synthetic. You will ask two agent configurations to implement the same duration parser, run an independent checker, and keep the sessions behind both results. Peasant records and shares the work; it does not run the eval or calculate a score."
+      "p": "This worked example is synthetic. You will ask two agent configurations to implement the same duration parser, run an independent checker, and keep the sessions behind both results. Peasant indexes and shares the work; it does not run the eval or calculate a score."
     },
     {
       "p": "You need Python 3, Git, a coding agent, and a disposable directory. These setup commands use a macOS, Linux or WSL shell. Create the task and its fixture before opening either agent session:"
@@ -144,7 +144,7 @@ export const EVALS_GUIDE: GuideData = {
       title: "invite them",
       toc: "invite them",
       body: [
-        { p: "A curated collective is invite-only. Once a contributor has signed in:" },
+        { p: "A curated collective is invite-only. Once a contributor has logged in:" },
         { ol: ["Open the collective's settings.", "Under **members**, choose **invite by github username**."] },
         {
           p: "They join as members. To keep contributors from reading each other's sessions, change their role to **contributor**.",
@@ -209,7 +209,7 @@ export const EVALS_GUIDE: GuideData = {
         },
         { p: "Each transcript lands in its own folder, kept apart from your own sessions:" },
         { path: "~/.local/share/peasant/village-pulls/<village host>/<transcript id>/" },
-        { p: "It holds `transcript.jsonl` and `metadata.json`. Every agent's sessions arrive in the same shape." },
+        { p: "It holds `transcript.jsonl` and `metadata.json`. Every harness's sessions arrive in the same shape." },
       ],
     },
 {
@@ -233,7 +233,7 @@ export const EVALS_GUIDE: GuideData = {
       "ul": [
         "Nothing to pull: confirm the author published to duration-eval and its owner approved the contribution. Publishing a private transcript without that collective does not add it to the set.",
         "Only part of the set appears in a listing: use --all; the remote list shows one page by default.",
-        "Access denied: sign in as an account allowed to read the collective. Knowing its name or URL does not grant access.",
+        "Access denied: log in as an account allowed to read the collective. Knowing its name or URL does not grant access.",
         "A run cannot be reproduced: check the base commit, environment and unmodified checker before attributing the difference to the model."
       ]
     }
@@ -424,7 +424,7 @@ export const CLASSROOM_GUIDE: GuideData = {
         {
           "ol": [
             "As the class collective owner, create a collective named duration-class. Set who can publish to curated and who can read to members only.",
-            "Ask students to complete [setup](/docs#quickstart) and sign in. Invite them by GitHub username in collective settings.",
+            "Ask students to complete [setup](/docs#quickstart) and log in. Invite them by GitHub username in collective settings.",
             "Change student roles to contributor when they should submit without reading other students’ work. Keep teaching reviewers as members."
           ]
         },
@@ -590,7 +590,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
       "toc": "make your saved sessions searchable",
       "body": [
         {
-          "p": "Worked example: you remember fixing retries in a repository called billing, but cannot remember the agent or day. First import the sessions your supported agents still have on this computer."
+          "p": "Worked example: you remember fixing retries in a repository called billing, but cannot remember the harness or day. First index the sessions your harnesses still have on this computer."
         },
         {
           "cmds": [
@@ -603,7 +603,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
           "p": "Open the local web at [localhost:8690](http://localhost:8690). Browse your sessions and use search to look for a distinctive instruction or phrase from the work, such as permanent error. Nothing needs to be published."
         },
         {
-          "note": "Peasant can import source files that still exist. It cannot recover sessions your agent already deleted. [Recording help](/docs#record) covers source locations and selection."
+          "note": "Peasant can index source files that still exist. It cannot recover sessions your harness already deleted. [Indexing help](/docs#record) covers source locations and selection."
         }
       ]
     },
@@ -621,7 +621,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
           ]
         },
         {
-          "p": "This lists local ingested sessions from the last two weeks. If you know the agent, add its supported --harness filter; use peasant sessions list --help for the accepted values. Widen the date or remove the project filter when the result is empty."
+          "p": "This lists the sessions indexed from the last two weeks. If you know the harness, add its --harness filter; use peasant sessions list --help for the accepted values. Widen the date or remove the project filter when the result is empty."
         },
         {
           "p": "Copy the actual session id from the result. To inspect the opening entries in the terminal:"
@@ -669,8 +669,8 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
         {
           "ul": [
             "Check the saved project selection with peasant kickstart. Selection scopes discovery and lists; it does not erase already-stored sessions.",
-            "Check that the agent’s source is enabled in local settings and that its saved files exist. For a custom source folder, follow [record sessions](/docs#record).",
-            "Run harvest again after the agent writes more of its source transcript. Importing an active session does not make later turns appear without another import.",
+            "Check that the harness is turned on in local settings and that its saved files exist. For a custom source folder, follow [index sessions](/docs#record).",
+            "Run harvest again after the harness writes more of its transcript. Importing an active session does not make later turns appear without another import.",
             "A transcript pulled from peasant online is separate: use peasant village transcripts list --local and peasant village transcripts context <transcript-id> instead."
           ]
         }

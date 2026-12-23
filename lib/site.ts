@@ -7,9 +7,9 @@ export const site = {
   name: "peasant",
   url: "https://peasantlabs.org",
   title: "peasant: the open-source commons for agent transcripts",
-  description: "Record, publish, and share agent sessions with people you trust.",
+  description: "Publish and share agent sessions with people you trust.",
   /* the short line used on social cards */
-  tagline: "Record, publish, and share agent sessions with people you trust.",
+  tagline: "Publish and share agent sessions with people you trust.",
 } as const;
 
 /** the hosted app; signed-out visitors of any of its pages are sent to this site's log-in dialog. */

@@ -28,17 +28,17 @@ site:
       h1: the open-source commons for agent transcripts
       metadata:
         title: "peasant: the open-source commons for agent transcripts"
-        description: Record, publish, and share agent sessions with people you trust.
+        description: Publish and share agent sessions with people you trust.
         canonical: https://peasantlabs.org
         openGraph:
           title: "peasant: the open-source commons for agent transcripts"
-          description: Record, publish, and share agent sessions with people you trust.
+          description: Publish and share agent sessions with people you trust.
           url: https://peasantlabs.org
           type: website
         twitter:
           card: summary_large_image
           title: "peasant: the open-source commons for agent transcripts"
-          description: Record, publish, and share agent sessions with people you trust.
+          description: Publish and share agent sessions with people you trust.
     - id: projects
       path: /projects
       h1: a commons for AI coding transcripts

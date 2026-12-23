@@ -12,11 +12,5 @@ export const metadata = metadataForRoute({
 });
 
 export default function EvalsGuide() {
-  return (
-    <Guide
-      guide={EVALS_GUIDE}
-      previous={{ label: "docs home", href: "/docs" }}
-      next={{ label: "next: review pull requests", href: "/docs/guides/reviews" }}
-    />
-  );
+  return <Guide guide={EVALS_GUIDE} />;
 }

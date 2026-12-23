@@ -486,8 +486,7 @@ test("every picture on the site is addressed by its content hash, so a redrawn p
   for (const name of readdirSync(folder)) {
     hashes.set(name, createHash("sha256").update(readFileSync(resolve(folder, name))).digest("hex").slice(0, 8));
   }
-  // a post opens with its words; its picture is on its card in the blog index
-  for (const path of ["/", "/docs", "/blog"]) {
+  for (const path of ["/", "/docs", "/blog", `/blog/${fixture.posts[0]!.slug}`]) {
     await page.goto(path);
     const sources = await page
       .locator('img[src^="/art/"]')
@@ -1016,8 +1015,8 @@ test("every section opens on its title alone on a row, in one style at one edge,
 });
 
 test("the selected landing sections share an open ground and coherent responsive reading order", async ({ page }) => {
-  for (const layout of fixture.hero.flow.layouts) {
-    const { width, colorScheme, missionBeside, missionArtMax, titleLines } = layout;
+  for (const layout of fixture.hero.film.layouts) {
+    const { width, colorScheme, beside, missionBeside, missionArtMax } = layout;
     const at = `${width}, ${colorScheme}`;
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
@@ -1028,7 +1027,6 @@ test("the selected landing sections share an open ground and coherent responsive
     await expect(page.locator(".lp-lede")).toHaveText(fixture.hero.lede);
     const composition = await page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON();
-      const midpoint = (selector: string) => { const box = rect(selector); return (box.left + box.right) / 2; };
       const lines = (selector: string) => {
         const root = document.querySelector(selector)!;
         const range = document.createRange();
@@ -1057,8 +1055,9 @@ test("the selected landing sections share an open ground and coherent responsive
         titleLeading: parseFloat(titleStyle.lineHeight) / parseFloat(titleStyle.fontSize),
         closingLines: lines(".site-foot-close .site-foot-line"),
         closingLeading: parseFloat(closingStyle.lineHeight) / parseFloat(closingStyle.fontSize),
-        centered: ["#hero-title", ".lp-lede", ".lp-ctas"].map((selector) => Math.abs(midpoint(selector) - innerWidth / 2)),
-        open: [".hf-panel", ".lp-vision-inner"].map(unframed),
+        lefts: ["#hero-title", ".lp-lede", ".lp-ctas", ".lp-pillars", "#install-title"].map((selector) => Math.round(rect(selector).left)),
+        heroWords: rect(".lp-hero-words"), film: rect(".lp-film"), pillars: rect(".lp-pillars"),
+        open: [".lp-film", ".lp-vision-inner"].map(unframed),
         missionWords: rect(".lp-vision-words"), missionArt: rect(".lp-vision-art"),
         closeWords: rect(".site-foot-close .site-foot-line"),
         closeActions: rect(".site-foot-close .site-foot-actions"),
@@ -1074,10 +1073,17 @@ test("the selected landing sections share an open ground and coherent responsive
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    expect(composition.titleLines, at).toEqual(titleLines);
+    expect(composition.titleLines, at).toEqual(fixture.hero.titleLines);
     if (composition.titleLines.length > 1) expect(composition.titleLeading, `wrapped hero leading ${at}`).toBeGreaterThanOrEqual(1.4);
     if (composition.closingLines.length > 1) expect(composition.closingLeading, `wrapped closing leading ${at}`).toBeGreaterThanOrEqual(1.4);
-    for (const offset of composition.centered) expect(offset, `centered hero and final CTA ${at}`).toBeLessThanOrEqual(1);
+    expect(new Set(composition.lefts).size, `the hero and the sections share one left edge ${at}`).toBe(1);
+    if (beside) {
+      expect(composition.heroWords.right, `the film stands beside the words ${at}`).toBeLessThanOrEqual(composition.film.left);
+      expect(composition.film.width, `the film leads the hero ${at}`).toBeGreaterThan(composition.heroWords.width);
+    } else {
+      expect(composition.heroWords.bottom, `the words come before the film ${at}`).toBeLessThanOrEqual(composition.film.top);
+    }
+    expect(composition.film.bottom, `the tags close the hero ${at}`).toBeLessThanOrEqual(composition.pillars.top);
     expect(composition.open, `the hero and mission share the page ground ${at}`).toEqual([true, true]);
     if (missionBeside) {
       expect(composition.missionWords.right, `mission text leads left ${at}`).toBeLessThan(composition.missionArt.left);
@@ -2148,7 +2154,8 @@ test("the docs sidebar lists only destinations that exist and marks the page you
     }
   }
 
-  for (const item of fixture.docsNav.filter((entry) => !entry.href.includes("#"))) {
+  // the blog wears the site's own frame, so its item leads out of the docs
+  for (const item of fixture.docsNav.filter((entry) => !entry.href.includes("#") && entry.href !== "/blog")) {
     await page.goto(item.href);
     await expect(
       page.getByRole("complementary", { name: "docs" }).locator('nav:not(.asb-utils) [aria-current="page"]'),
@@ -2216,9 +2223,9 @@ test("every post names its author, and a guest post credits and points search en
   }
   for (const post of fixture.posts) {
     await page.goto(`/blog/${post.slug}`);
-    const author = page.locator(".dx-head .dx-meta .bx-author");
+    const author = page.locator(".bx-head .bx-author");
     await expect(author).toHaveText(post.author);
-    // a name is the author's own: it keeps its capitals inside the lowercase label
+    // a name is the author's own: it keeps its capitals
     expect(await author.evaluate((name) => getComputedStyle(name).textTransform)).toBe("none");
     const canonical = page.locator('link[rel="canonical"]');
     const origin = page.locator("main article .bx-origin a");

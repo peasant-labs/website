@@ -3,7 +3,7 @@ import { DocsSearchProvider } from "@/components/docs/docs-search";
 import { AppSidebarLayout } from "@/components/fairtrade-client";
 
 /**
- * The docs and blog frame: fairtrade's app layout with the docs sidebar beside
+ * The docs frame: fairtrade's app layout with the docs sidebar beside
  * the page, and the docs search, which the sidebar's "search" item and ⌘K, Ctrl+K
  * or "/" open. It replaces the marketing header and footer; the mark at the top
  * of the sidebar leads home.

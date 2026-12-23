@@ -8,9 +8,10 @@ import Link from "next/link";
  * every destination that is not in the header.
  *
  * The landing closes with a quiet band: one invitation and its two actions.
- * Other pages keep the compact footer row.
+ * Other pages keep the compact footer row, and a page that ends on its own
+ * call to action keeps only the links.
  */
-export function SiteFooter({ landing = false }: { landing?: boolean }) {
+export function SiteFooter({ landing = false, cta = true }: { landing?: boolean; cta?: boolean }) {
   const size = landing ? "site-btn-xl" : "site-btn-lg";
   const words = (
     <>
@@ -29,12 +30,14 @@ export function SiteFooter({ landing = false }: { landing?: boolean }) {
     </>
   );
   return (
-    <footer className="site-foot">
-      <div className={`site-foot-cta-row${landing ? " site-foot-close" : ""}`} data-footer-cta>
-        <div className="site-wrap site-foot-cta">
-          {words}
+    <footer className={cta ? "site-foot" : "site-foot site-foot-quiet"}>
+      {cta ? (
+        <div className={`site-foot-cta-row${landing ? " site-foot-close" : ""}`} data-footer-cta>
+          <div className="site-wrap site-foot-cta">
+            {words}
+          </div>
         </div>
-      </div>
+      ) : null}
       <div className="site-wrap site-foot-inner">
         <Link className="site-brand site-foot-brand" href="/">
           <Mark className="site-brand-mark" />

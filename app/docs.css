@@ -1,26 +1,40 @@
 /*
- * The docs and blog shell: the docs sidebar, articles, guides and posts.
- * Tokens only, like the frame in app/site.css; loaded by the docs and blog routes.
+ * The docs shell: the docs sidebar, articles and guides, and the reading style
+ * the blog shares (app/blog/blog.css). Tokens only, like the frame in
+ * app/site.css; loaded by the docs and blog routes.
  */
 
-/* ---------- docs and blog ---------- */
+/* ---------- docs ---------- */
 
 /* fairtrade's AppSidebarLayout draws the frame; the docs only set the page ground */
 .dx-app {
   background: var(--canvas);
 }
 
-.dx-login {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-comfortable);
-  padding-inline: var(--sp-3);
+/* the account row for a reader who is not signed in: an icon and "log in", or the icon alone in the rail */
+.dx-login.asb-account {
+  position: relative;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-2);
   color: var(--amber);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  letter-spacing: 0;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
+}
+
+.dx-login svg {
+  flex: none;
+  width: var(--ic-md);
+  height: var(--ic-md);
+}
+
+.asb:not([data-collapsed="true"]) .dx-login .asb-tip {
+  display: none;
+}
+
+.asb[data-collapsed="true"] .dx-login.asb-account {
+  width: var(--target-comfortable);
+}
+
+.dx-login:focus-visible .asb-tip {
+  opacity: 1;
 }
 
 .dx-glabel {
@@ -69,9 +83,16 @@
     color: var(--amber);
   }
 
-  .dx-crumb a:hover,
-  .dx-login:hover {
+  .dx-crumb a:hover {
     color: var(--ink-strong);
+  }
+
+  .dx-login:hover .asb-tip {
+    opacity: 1;
+  }
+
+  .dx-page-link:hover {
+    background: var(--surface-hover);
   }
 }
 
@@ -913,228 +934,72 @@
   min-width: 0;
 }
 
-.dx-pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
-  padding-block-start: var(--sp-5);
-  border-top: var(--bd);
-}
-
-.dx-pager > a:not(.btn) {
+/* a link that leads on from a sentence: underlined, with an arrow */
+.dx-page .dx-go {
   display: inline-flex;
   align-items: center;
-  min-height: var(--target-comfortable);
+  gap: var(--sp-1);
+  margin-inline-start: var(--sp-2);
+  color: var(--ink-strong);
   font-family: var(--font-mono);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-body);
   letter-spacing: 0;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
 }
 
-/* ---------- blog: the docs' reading style, with a post's own pieces ---------- */
-
-/* a post's byline, and a card's: the label style */
-.dx-meta {
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0;
+.dx-go svg,
+.dx-page-way svg {
+  width: var(--ic-md);
+  height: var(--ic-md);
 }
 
-/* an authored title keeps its own capitals; only chrome is lowercase */
-.dx-authored {
-  text-transform: none;
-}
-
-/* a byline's name is the author's, so it keeps its capitals inside the lowercase label */
-.bx-author {
-  text-transform: none;
-}
-
-/* the blog lists its posts one to a row, each a docs card with a small picture beside its words, so several fit on a screen */
-.bx-posts.dx-guides {
+/* the pages before and after a guide, by the names the sidebar gives them */
+.dx-pager {
+  display: grid;
+  gap: var(--sp-4);
   grid-template-columns: minmax(0, 1fr);
 }
 
-.bx-post.dx-guide {
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  grid-template-rows: auto;
-}
-
-.bx-post.dx-guide .dx-pic {
-  --dx-pic-w: 100%;
-
-  min-height: 0;
-  padding: var(--sp-2);
-  border-block-end: 0;
-  border-inline-end: var(--bd);
-}
-
-.bx-post .dx-guide-text {
-  padding: var(--sp-3) var(--card-pad);
-}
-
-/* a card's summary keeps to three lines; the post itself has the rest */
-.bx-post .dx-guide-desc {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
-
-@container dx-page (min-width: 34rem) {
-  .bx-post.dx-guide {
-    grid-template-columns: 12rem minmax(0, 1fr);
-  }
-
-  .bx-post.dx-guide .dx-pic {
-    padding: var(--sp-3);
-  }
-}
-
-/* a quote: a hairline on its left, the words in the secondary ink */
-.essay-aside {
-  padding-inline-start: var(--sp-4);
-  border-inline-start: var(--bd-strong);
-}
-
-.dx-prose .essay-aside p {
-  color: var(--ink-2);
-}
-
-/* the essay's nested points read as docs bullets */
-.essay-problems ul {
+.dx-page-link {
   display: grid;
-  gap: var(--sp-2);
-  margin-block-start: var(--sp-2);
-  padding-inline-start: 1.5em;
-  list-style: circle;
-}
-
-.essay-problems li {
-  letter-spacing: var(--tracking-prose);
-  word-spacing: var(--word-spacing-prose);
-  text-wrap: pretty;
-}
-
-.essay-problems ul li::marker {
-  color: var(--ink-3);
-}
-
-/* ---------- a guest essay: its credit, lists, figures and notes ---------- */
-
-/* where a guest post first appeared, above its first words, in the label style */
-.dx-prose > .bx-origin {
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0;
-  word-spacing: normal;
-}
-
-.bx-origin .dx-link {
-  text-transform: none;
-}
-
-/* an essay's lists nest as deep as the author wrote them, each level a docs bullet */
-.bx-list {
-  display: grid;
-  gap: var(--sp-3);
-  padding-inline-start: 1.5em;
-  list-style: disc;
-}
-
-ol.bx-list {
-  list-style: decimal;
-}
-
-.bx-list .bx-list {
-  margin-block-start: var(--sp-3);
-  list-style: circle;
-}
-
-.bx-list .bx-list .bx-list {
-  list-style: square;
-}
-
-.bx-list li {
-  max-inline-size: var(--dx-col);
-  padding-inline-start: var(--sp-1);
-  color: var(--ink);
-  letter-spacing: var(--tracking-prose);
-  word-spacing: var(--word-spacing-prose);
-  text-wrap: pretty;
-}
-
-.bx-list li::marker {
-  color: var(--ink-3);
-}
-
-/* a figure fills the reading column; its caption sits under it in the secondary ink */
-/* only the browser's side margins go: the space above comes from the prose rhythm, like every other block */
-.bx-essay-figure {
-  display: grid;
-  gap: var(--sp-3);
-  margin-inline: 0;
-  margin-block-end: 0;
-}
-
-.bx-essay-figure img {
-  width: 100%;
-  height: auto;
-  border: var(--bd);
-}
-
-.bx-essay-figure figcaption {
-  color: var(--ink-2);
-  letter-spacing: var(--tracking-prose);
-  word-spacing: var(--word-spacing-prose);
-  text-wrap: pretty;
-}
-
-/* a reference to a note: a raised number, never smaller than the label size */
-.bx-note-ref {
-  font-size: max(var(--fs-label), 0.75em);
-  line-height: 0;
-}
-
-.bx-note-ref a {
-  padding-inline: 0.15em;
+  gap: var(--sp-1);
+  align-content: center;
+  padding: var(--sp-4);
+  border: var(--bd-strong);
   color: var(--ink-strong);
-  font-variant-numeric: tabular-nums;
-}
-
-.bx-notes {
-  display: grid;
-  gap: var(--sp-4);
-  padding-inline-start: 1.5em;
-  list-style: decimal;
-}
-
-.bx-notes li {
-  max-inline-size: var(--dx-col);
-  scroll-margin-top: var(--sp-5);
-}
-
-.bx-notes li::marker {
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.bx-notes p + p {
-  margin-block-start: var(--sp-3);
-}
-
-.bx-note-back {
-  display: inline-block;
-  margin-block-start: var(--sp-2);
-  color: var(--ink-3);
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.dx-page-way {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+.dx-page-name {
+  font-size: var(--fs-body);
+  font-weight: 700;
+}
+
+.dx-page-next {
+  justify-items: end;
+  text-align: end;
+}
+
+@media (min-width: 30rem) {
+  .dx-pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dx-page-next {
+    grid-column: 2;
+  }
 }
 
 /* ---------- docs search: fairtrade's command palette, with a snippet under each hit ---------- */

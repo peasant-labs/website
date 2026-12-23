@@ -29,8 +29,8 @@ footer:
     - { label: contact, href: "mailto:hello@peasantlabs.org" }
 hero:
   title: the open-source commons for agent transcripts
-  lede: Peasant gathers the sessions your coding agents save on your computer. Before you share one, Peasant hides its secrets and personal details.
-  pillars: [permissioned sharing, open source, works with many agents, data attribution]
+  lede: Share the sessions from your coding harness. Peasant hides secrets and personal details first.
+  pillars: [permissioned sharing, open source, works with many harnesses, data attribution]
   # how the four tags sit at each width, as tags per line: one row, two and two, or one column; never a lone tag
   # after a pair
   tagRows:
@@ -38,52 +38,28 @@ hero:
     - { width: 768, rows: [2, 2] }
     - { width: 390, rows: [1, 1, 1, 1] }
     - { width: 360, rows: [1, 1, 1, 1] }
-  # the picture under the buttons shows no words; its accessible name names the agents peasant reads
-  flow:
-    agents: [Claude Code, Codex, Cursor]
-    members: [back-reader, front-reader, printer]
-    duration: 8000
-    rest: 0.9
-    # 134.5-cell wide journey / 2.56s, smoothstep peak speed, plus one RAF interval.
-    motionMaxStep: 1.4
-    motionSampleMs: 16
-    logoTransition:
-      - { name: outgoing, time: 7680, provider: openai, minOpacity: 0.65, maxOpacity: 0.85 }
-      - { name: faded, time: 7920, provider: openai, minOpacity: 0.01, maxOpacity: 0.15 }
-      - { name: seam, time: 8032, provider: cursor, minOpacity: 0, maxOpacity: 0.03 }
-      - { name: entering, time: 8160, provider: cursor, minOpacity: 0.15, maxOpacity: 0.4 }
-      - { name: returning, time: 8320, provider: cursor, minOpacity: 0.6, maxOpacity: 0.85 }
-      - { name: ready, time: 8480, provider: cursor, minOpacity: 0.98, maxOpacity: 1 }
-    logoMinScreenRatio: { compact: 0.23, wide: 0.19 }
-    # One physical sheet per cycle is the visual contract, from screen to stamp.
-    sheetCount: 1
-    providerOrder: [claude, openai, cursor]
-    visibilityCases:
-      - { name: transparent-sheet, target: .hf-transcript, property: opacity, value: "0", hit: true, painted: false }
-      - { name: transparent-ancestor, target: .hf-scene, property: opacity, value: "0", hit: true, painted: false }
-      - { name: hidden-sheet, target: .hf-transcript, property: visibility, value: hidden, hit: false, painted: false }
-    compositionBoundary: 620
-    boundaryWidths: [599, 600, 619, 620, 651, 652, 684]
-    marks: [claude, cursor, openai]
-    journeyFrames:
-      - { name: screen, time: 960 }
-      - { name: emerging, time: 2400 }
-      - { name: travel, time: 3200 }
-      - { name: entered, time: 4000 }
-      - { name: press, time: 4800 }
-      - { name: delivery, time: 6400 }
-      - { name: stamp, time: 7200 }
-      - { name: settled, time: 7600 }
-    # Relative geometry protects a compact wide scene and the readable phone arrangement.
+  # the film beside the words: a still in the page, the film once the page has loaded. Its accessible name tells what
+  # happens in it, in these words.
+  film:
+    label: [Claude Code, key, hidden, published, collective]
+    # what each file may weigh, in bytes
+    budgets:
+      - { file: hero-film-still.webp, max: 40000 }
+      - { file: hero-film.mp4, max: 1450000 }
+      - { file: hero-film-small.mp4, max: 850000 }
+    # the film stands beside the words from 1024 wide and under them below that; a phone gets the small file
     layouts:
-      - { name: phone-light, interaction: true, width: 390, colorScheme: light, compact: true, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
-      - { name: phone-dark, interaction: true, width: 390, colorScheme: dark, compact: true, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
-      - { name: tablet-light, interaction: false, width: 768, colorScheme: light, compact: false, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-      - { name: tablet-dark, interaction: false, width: 768, colorScheme: dark, compact: false, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-      - { name: desktop-light, interaction: true, width: 1440, colorScheme: light, compact: false, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-      - { name: desktop-dark, interaction: true, width: 1440, colorScheme: dark, compact: false, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-  primary: { label: install now, target: install }
-  secondary: { label: learn more, target: how }
+      - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, beside: false, missionBeside: false, missionArtMax: 224 }
+      - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, beside: false, missionBeside: false, missionArtMax: 224 }
+      - { name: tablet-light, width: 768, colorScheme: light, file: hero-film.mp4, beside: false, missionBeside: true, missionArtMax: 448 }
+      - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film.mp4, beside: false, missionBeside: true, missionArtMax: 448 }
+      - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film.mp4, beside: true, missionBeside: true, missionArtMax: 448 }
+      - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film.mp4, beside: true, missionBeside: true, missionArtMax: 448 }
+      - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film.mp4, beside: true, missionBeside: true, missionArtMax: 448 }
+  # the title keeps its three lines at every width
+  titleLines: [the open-source, commons for, agent transcripts]
+  primary: { label: share a session, target: install }
+  secondary: { label: see one, target: session }
 # the band under the hero: the harnesses peasant reads, each led by its mark
 agents:
   label: works with
@@ -186,7 +162,7 @@ install:
     - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: installs Peasant and starts setup }
     - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" }
   prompt: Open this session in Peasant.
-  actions: [paste in your terminal, ask your agent]
+  actions: [paste in your terminal, ask your harness]
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: more ways to install and run, href: "/docs#install" }
   phoneWidths: [390, 360, 320]

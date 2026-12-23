@@ -22,7 +22,7 @@ export type Post = Readonly<{
    * canonical address points there, so search engines credit the original
    */
   origin?: Readonly<{ name: string; href: string }>;
-  /* the picture on the post's card in the blog index; the post itself opens with its words */
+  /* the picture on the post's row in the list, and under its title */
   art: Art;
 }>;
 
@@ -94,8 +94,24 @@ export function postBySlug(slug: string): Post | undefined {
   return POSTS.find((post) => post.slug === slug);
 }
 
+/** the post to read next: the one published before this one; the oldest has none */
+export function postAfter(slug: string): Post | undefined {
+  return POSTS[POSTS.findIndex((post) => post.slug === slug) + 1];
+}
+
+/** who a post was written for when it first appeared here */
+export const PUBLISHER = "Peasant Labs";
+
+/** the one thing a post asks for, at its end */
+export const POST_ACTION = {
+  line: "Share a session. Peasant hides your secrets first.",
+  label: "install",
+  href: "/#install",
+} as const;
+
+/** "may 20, 2026" */
 export function formatPostDate(iso: string): string {
-  return new Intl.DateTimeFormat("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+  return new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
     .format(new Date(`${iso}T00:00:00Z`))
     .toLowerCase();
 }
