@@ -1,13 +1,34 @@
 version: 1
-requiredNames: [bare-install, kickstart-approved, kickstart-declined, checksum-failure, missing-binary, missing-terminal, setup-failure, unknown-option, windows-git-bash, windows-msys2, windows-cygwin, windows-arm-runs-amd64, windows-kickstart-approved, windows-checksum-failure, windows-missing-binary, windows-tar-fallback, windows-no-extractor, windows-no-profile, windows-unreachable-profile]
+requiredNames: [bare-install, plan-spacing, plan-details, update-names-itself, choose-browser, choose-terminal, choose-later, menu-wraps, browser-setup-failure, profile-already-has-line, profile-only-mentions-folder, bash-profile, bash-keeps-dot-profile, stray-enter-is-dropped, update-while-running, unknown-shell-prints-line, unattended-leaves-profile, kickstart-approved, kickstart-declined, checksum-failure, missing-binary, missing-terminal, setup-failure, unknown-option, windows-git-bash, windows-msys2, windows-cygwin, windows-arm-runs-amd64, windows-kickstart-approved, windows-checksum-failure, windows-missing-binary, windows-tar-fallback, windows-no-extractor, windows-no-profile, windows-unreachable-profile]
 cases:
   - { name: bare-install, tty: false, yes: true, args: [], installed: true, setup: false, exit: 0 }
-  - { name: kickstart-approved, tty: true, reply: y, args: [--kickstart], installed: true, setup: true, exit: 0 }
+  - { name: kickstart-approved, tty: true, reply: y, args: [--kickstart], installed: true, setup: true, pathLine: true, exit: 0 }
+  # An empty line closes the plan before the question, and one follows the answer.
+  - { name: plan-spacing, tty: true, reply: y, args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["\n  install peasant v0.0.0 for ", "to ~/.local/bin, and one line in ~/.zshrc\n\n  continue? [y/N, d for details] y\n\n  ✓ downloaded and verified", "✓ added to your PATH"], absent: ["https://github.com"] }
+  - { name: plan-details, tty: true, details: true, reply: y, args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["every step", "1. download   peasant_0.0.0_", "https://github.com/peasant-labs/peasant/releases/download/v0.0.0/checksums.txt", "4. PATH       adds one line to "] }
+  - { name: update-names-itself, tty: true, existing: true, reply: y, args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["update peasant v0.0.0 for "] }
+  - { name: choose-browser, tty: true, reply: y, menu: enter, args: [], installed: true, setup: true, runs: web start, pathLine: true, exit: 0, output: ["› open setup in your browser", "nothing is published during setup"] }
+  - { name: choose-terminal, tty: true, reply: y, menu: down, args: [], installed: true, setup: true, runs: kickstart, pathLine: true, exit: 0, output: ["› set up here in the terminal"] }
+  - { name: choose-later, tty: true, reply: y, menu: up, args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["› not now", "~/.local/bin/peasant kickstart"] }
+  - { name: menu-wraps, tty: true, reply: y, menu: wrap, args: [], installed: true, setup: true, runs: web start, pathLine: true, exit: 0 }
+  - { name: browser-setup-failure, tty: true, reply: y, menu: enter, args: [], setupExit: 7, installed: true, setup: true, runs: web start, pathLine: true, exit: 7 }
+  - { name: profile-already-has-line, tty: true, reply: y, args: [], profileText: "alias ll='ls -l'\nexport PATH=\"$HOME/.local/bin:$PATH\"\n", installed: true, setup: false, pathLine: true, exit: 0, output: ["~/.zshrc already has the line"] }
+  # A comment or an alias that names the folder does not put it on PATH.
+  - { name: profile-only-mentions-folder, tty: true, reply: y, args: [], profileText: "# PATH notes: ~/.local/bin\nalias p=~/.local/bin/p\n", installed: true, setup: false, pathLine: true, exit: 0, output: ["added to your PATH"] }
+  - { name: bash-profile, tty: true, reply: y, shell: /bin/bash, profileFile: bash, profileText: "alias ll='ls -l'", args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["added to your PATH"] }
+  # macOS bash reads only the first of its login files. Linux bash reads .bashrc.
+  - { name: bash-keeps-dot-profile, tty: true, reply: y, shell: /bin/bash, profileFile: login, profileText: "export KEPT=1\n", args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["added to your PATH"] }
+  # An enter pressed during the download does not answer the menu after it.
+  - { name: stray-enter-is-dropped, tty: true, reply: y, stray: "\r", menu: later, args: [], installed: true, setup: false, pathLine: true, exit: 0, output: ["~/.local/bin/peasant kickstart"] }
+  - { name: update-while-running, tty: true, existing: true, reply: y, menu: enter, setupExit: 1, args: [], installed: true, setup: true, runs: web start, pathLine: true, exit: 1, output: ["peasant is updated. if the older version is still running", "~/.local/bin/peasant web stop"] }
+  - { name: unknown-shell-prints-line, tty: true, reply: y, shell: /usr/bin/fish, args: [], installed: true, setup: false, exit: 0, output: ["is not on your PATH yet", "add this line to your shell configuration file"] }
+  # Nobody said yes to a change in the profile, so the line is printed.
+  - { name: unattended-leaves-profile, tty: false, yes: true, args: [], installed: true, setup: false, exit: 0, output: ["add this line to ~/.zshrc", "peasant kickstart"], absent: ["and one line in", "›"] }
   - { name: kickstart-declined, tty: true, reply: n, args: [--kickstart], installed: false, setup: false, exit: 0 }
   - { name: checksum-failure, tty: true, reply: y, args: [--kickstart], badChecksum: true, installed: false, setup: false, exit: 1 }
   - { name: missing-binary, tty: true, reply: y, args: [--kickstart], missingBinary: true, installed: false, setup: false, exit: 1 }
   - { name: missing-terminal, tty: false, yes: true, args: [--kickstart], installed: false, setup: false, exit: 1 }
-  - { name: setup-failure, tty: true, reply: y, args: [--kickstart], setupExit: 7, installed: true, setup: true, exit: 7 }
+  - { name: setup-failure, tty: true, reply: y, args: [--kickstart], setupExit: 7, installed: true, setup: true, pathLine: true, exit: 7 }
   - { name: unknown-option, tty: false, args: [--unknown], installed: false, setup: false, exit: 2 }
   # Git Bash, MSYS2 and Cygwin: the native Windows build, installed where install.ps1 puts it.
   - { name: windows-git-bash, uname: MINGW64_NT-10.0-19045, tty: false, yes: true, args: [], installed: true, setup: false, exit: 0, output: [windows/amd64, peasant_0.0.0_windows_amd64.zip, peasant.exe, "[Environment]::SetEnvironmentVariable('Path'"] }

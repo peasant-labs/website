@@ -168,7 +168,7 @@ export const EVALS_GUIDE: GuideData = {
           p: "The session then waits for your approval, because the collective is curated. They see it on their peasant online home under **waiting for approval**.",
         },
         {
-          note: "Redaction runs on each contributor's computer before anything is sent. Credentials, personal details, paths and project identifiers are replaced with placeholders.",
+          note: "Redaction runs on each contributor's computer before anything is sent. Credentials, emails, phone numbers and usernames in file paths are replaced with placeholders. Names of people and projects stay, so read a session over before you publish it.",
         },
       ],
     },
