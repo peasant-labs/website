@@ -16,7 +16,12 @@ export type LandingFixture = {
     lede: string;
     pillars: string[];
     tagRows: Array<{ width: number; rows: number[] }>;
-    flow: { agents: string[]; members: string[]; duration: number; rest: number; motionMaxStep: number; motionSampleMs: number; logoTransition: Array<{ name: string; time: number; provider: string; minOpacity: number; maxOpacity: number }>; logoMinScreenRatio: { compact: number; wide: number }; sheetCount: number; providerOrder: string[]; visibilityCases: Array<{ name: string; target: string; property: string; value: string; hit: boolean; painted: boolean }>; compositionBoundary: number; boundaryWidths: number[]; marks: string[]; journeyFrames: Array<{ name: string; time: number }>; layouts: Array<{ name: string; interaction: boolean; width: number; colorScheme: "light" | "dark"; compact: boolean; titleLines: string[]; missionBeside: boolean; missionArtMax: number }> };
+    film: {
+      label: string[];
+      budgets: Array<{ file: string; max: number }>;
+      layouts: Array<{ name: string; width: number; colorScheme: "light" | "dark"; file: string; beside: boolean; missionBeside: boolean; missionArtMax: number }>;
+    };
+    titleLines: string[];
     primary: { label: string; target: string };
     secondary: { label: string; target: string };
   };
@@ -115,29 +120,16 @@ export function loadLandingFixture(): LandingFixture {
   if (root?.version !== 1) {
     throw new Error("testdata/landing/landing.yaml: expected version 1; update the loader with the fixture.");
   }
-  if (JSON.stringify([...root.hero.flow.marks].sort()) !== JSON.stringify(["claude", "cursor", "openai"])) throw new Error("The computer must retain its three canonical provider marks.");
-  if (JSON.stringify(root.hero.flow.agents) !== JSON.stringify(["Claude Code", "Codex", "Cursor"])) throw new Error("The illustration must name the three identities shown on its computer.");
-  if (JSON.stringify(root.hero.flow.logoTransition.map(row => row.name)) !== JSON.stringify(["outgoing", "faded", "seam", "entering", "returning", "ready"])) {
-    throw new Error("The provider fixture must retain the soft transition on both sides of the cycle seam.");
-  }
-  const requiredJourneyFrames = ["screen", "emerging", "travel", "entered", "press", "delivery", "stamp", "settled"];
-  if (JSON.stringify(root.hero.flow.visibilityCases.map((row) => row.name)) !== JSON.stringify(["transparent-sheet", "transparent-ancestor", "hidden-sheet"])) {
-    throw new Error("The transcript fixture must reject transparent sheets, transparent ancestors and hidden sheets.");
-  }
-  if (JSON.stringify(root.hero.flow.providerOrder) !== JSON.stringify(["claude", "openai", "cursor"])) {
-    throw new Error("Each completed transcript must advance the actual provider glyph in order.");
-  }
-  if (JSON.stringify([...root.hero.flow.members].sort()) !== JSON.stringify(["back-reader", "front-reader", "printer"])) throw new Error("The village must retain its printer and both readers.");
   const requiredGraphs = ["landing-light", "landing-dark", "projects-light", "projects-dark"];
   if (JSON.stringify(root.graphs?.map((graph) => graph.name)) !== JSON.stringify(requiredGraphs)) {
     throw new Error("The graph fixture must retain both real viewer hosts in both themes.");
   }
-  if (JSON.stringify(root.hero.flow.journeyFrames?.map((frame) => frame.name)) !== JSON.stringify(requiredJourneyFrames)) {
-    throw new Error("The hero fixture must retain every named stage of the village handoff.");
+  const requiredHeroLayouts = ["phone-light", "phone-dark", "tablet-light", "tablet-dark", "laptop-dark", "desktop-light", "desktop-dark"];
+  if (JSON.stringify(root.hero.film.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredHeroLayouts)) {
+    throw new Error("The hero fixture must retain both themes on phone, tablet and desktop, and the narrowest screen with the film beside the words.");
   }
-  const requiredHeroLayouts = ["phone-light", "phone-dark", "tablet-light", "tablet-dark", "desktop-light", "desktop-dark"];
-  if (JSON.stringify(root.hero.flow.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredHeroLayouts)) {
-    throw new Error("The hero fixture must retain both themes on phone, tablet and desktop.");
+  if (JSON.stringify(root.hero.film.budgets.map((row) => row.file).sort()) !== JSON.stringify(["hero-film-small.mp4", "hero-film-still.webp", "hero-film.mp4"])) {
+    throw new Error("The hero fixture must hold a budget for the still and for both films.");
   }
   const requiredDemoWindows = ["term", "front", "x"];
   if (JSON.stringify(root.session.windows.order) !== JSON.stringify(requiredDemoWindows)

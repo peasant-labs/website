@@ -1,7 +1,7 @@
 import { Art } from "@/components/art";
 import { AgentMarquee } from "@/components/landing/agent-marquee";
 import { GetStarted } from "@/components/landing/get-started";
-import { HeroFlow } from "@/components/landing/hero-flow";
+import { HeroFilm } from "@/components/landing/hero-film";
 import { LandingIcon } from "@/components/landing/icons";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { SessionWindows } from "@/components/landing/session-windows";
@@ -40,25 +40,30 @@ export default function Home() {
       <main id="content" className="lp" tabIndex={-1}>
         <section className="lp-sec lp-hero" aria-labelledby="hero-title">
           <div className="site-wrap lp-hero-inner">
-            <h1 id="hero-title" data-fade>
-              {HERO.titlePhrases.map((phrase, index) => (
-                <span key={phrase} className="lp-hero-phrase">
-                  {index > 0 ? " " : ""}{phrase}
-                </span>
-              ))}
-            </h1>
-            <p className="lp-lede" data-fade style={fade(1)}>
-              {HERO.lede}
-            </p>
-            <div className="lp-ctas" data-fade style={fade(2)}>
-              <a className="btn btn-primary site-btn site-btn-xl" href={HERO.primary.href}>
-                {HERO.primary.label}
-              </a>
-              <a className="btn btn-secondary site-btn site-btn-xl" href={HERO.secondary.href}>
-                {HERO.secondary.label}
-              </a>
+            <div className="lp-hero-words">
+              <h1 id="hero-title" data-fade>
+                {HERO.titlePhrases.map((phrase, index) => (
+                  <span key={phrase} className="lp-hero-phrase">
+                    {index > 0 ? " " : ""}{phrase}
+                  </span>
+                ))}
+              </h1>
+              <p className="lp-lede" data-fade style={fade(1)}>
+                {HERO.lede}
+              </p>
+              <div className="lp-ctas" data-fade style={fade(2)}>
+                <a className="btn btn-primary site-btn site-btn-xl" href={HERO.primary.href}>
+                  {HERO.primary.label}
+                </a>
+                <a className="btn btn-secondary site-btn site-btn-xl" href={HERO.secondary.href}>
+                  {HERO.secondary.label}
+                </a>
+              </div>
             </div>
-            <ul className="lp-pillars" data-fade style={fade(3)}>
+            <HeroFilm style={fade(3)} />
+          </div>
+          <div className="site-wrap">
+            <ul className="lp-pillars" data-fade style={fade(4)}>
               {HERO.pillars.map((pillar) => (
                 <li key={pillar.text}>
                   <LandingIcon name={pillar.icon} className="lp-pillar-ic" />
@@ -66,9 +71,6 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className="site-wrap lp-hero-flow" data-fade style={fade(4)}>
-            <HeroFlow />
           </div>
         </section>
 

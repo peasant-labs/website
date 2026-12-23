@@ -20,36 +20,35 @@ function art(name: string, alt: string, width: number, height: number): Art {
 
 /*
  * The hero says the mission in the owner's words: the open-source commons for
- * agent transcripts. Everything under it is in plain words. The tags name the
- * four promises the product stands on: a session is shared only with the
- * people its owner permits, peasant and village are Apache-2.0, peasant reads
- * six agents' sessions, and a published session stays credited to the person
- * who made it. The
- * lede says where the sessions come from (the agents write them, peasant
- * gathers them) and that secrets and personal details are hidden on the
- * computer before a session is shared.
+ * agent transcripts. The lede says the one thing to do and why it is safe. The
+ * tags name the four promises the product stands on: a session is shared only
+ * with the people its owner permits, peasant and village are Apache-2.0,
+ * peasant reads six harnesses' sessions, and a published session stays credited
+ * to the person who made it. "share a session" leads to the install section,
+ * where sharing starts; "see one" to the published session on this page, which
+ * needs no account.
  */
 export const HERO = {
   title: "the open-source commons for agent transcripts",
   titlePhrases: ["the open-source", "commons for", "agent transcripts"],
-  lede: "Peasant gathers the sessions your coding agents save on your computer. Before you share one, Peasant hides its secrets and personal details.",
+  lede: "Share the sessions from your coding harness. Peasant hides secrets and personal details first.",
   pillars: [
     { text: "permissioned sharing", icon: "lock" },
     { text: "open source", icon: "code" },
-    { text: "works with many agents", icon: "bot" },
+    { text: "works with many harnesses", icon: "bot" },
     { text: "data attribution", icon: "stamp" },
   ],
-  primary: { label: "install now", href: "#install" },
-  secondary: { label: "learn more", href: "#how" },
-  /* The accessible description follows the computer-to-printing-workshop scene. */
-  flow: {
+  primary: { label: "share a session", href: "#install" },
+  secondary: { label: "see one", href: "#session" },
+  /* the film, silent and seventeen seconds long; the still is the frame it ends on */
+  film: {
     label:
-      "A modern computer cycles through the Claude Code, Codex and Cursor logos. One transcript forms on its screen, travels into a medieval timber printing press and is stamped by a printer beside two village readers.",
-    agents: [
-      { mark: "claude", name: "Claude Code" },
-      { mark: "codex", name: "Codex" },
-      { mark: "cursor", name: "Cursor" },
-    ],
+      "A Claude Code session opens in Peasant. The key in it is hidden, then the session is published and shared with a collective.",
+    still: "/art/hero-film-still.webp",
+    wide: "/art/hero-film.mp4",
+    small: "/art/hero-film-small.mp4",
+    width: 1280,
+    height: 720,
   },
 } as const;
 

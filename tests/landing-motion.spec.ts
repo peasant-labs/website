@@ -1,32 +1,8 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { loadLandingFixture, PHONE } from "./landing-fixture";
 import { openViewerFilters } from "./landing-viewer";
 
 const fixture = loadLandingFixture();
-
-async function transcriptGeometry(art: Locator) {
-  return art.evaluate((svg) => {
-    const sheet = svg.querySelector(".hf-transcript") as SVGGElement;
-    const path = sheet.querySelector("path") as SVGGeometryElement;
-    const box = (element: Element) => {
-      const rect = element.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
-    };
-    const bounds = box(sheet), inverse = path.getScreenCTM()!.inverse();
-    let opacity = 1, rendered = getComputedStyle(path).visibility === "visible";
-    for (let node: Element | null = path; node; node = node.parentElement) {
-      const style = getComputedStyle(node);
-      opacity *= Number(style.opacity);
-      if (style.display === "none") rendered = false;
-    }
-    let hit = false;
-    for (let x = 1; x < 8 && !hit; x++) for (let y = 1; y < 8 && !hit; y++) {
-      const point = new DOMPoint(bounds.left + bounds.width * x / 8, bounds.top + bounds.height * y / 8);
-      if (path.isPointInFill(point.matrixTransform(inverse))) hit = document.elementFromPoint(point.x, point.y)?.closest(".hf-transcript") === sheet;
-    }
-    return { sheet: bounds, screen: box(svg.querySelector(".hf-screen")!), platen: box(svg.querySelector('[data-part="press-platen"]')!), bench: box(svg.querySelector(".hf-feed-bench")!), count: svg.querySelectorAll(".hf-transcript").length, opacity, hit, painted: rendered && opacity > 0 && hit };
-  });
-}
 
 test("on a phone the header is the mark and one menu button, and the menu behaves", async ({ browser }) => {
   const context = await browser.newContext(PHONE);
@@ -367,224 +343,113 @@ test("a heading that mounts after load is still revealed", async ({ page }) => {
   await expect(page.locator("#late")).toHaveAttribute("data-shown", "true");
 });
 
-for (const { name, width, colorScheme, compact } of fixture.hero.flow.layouts) {
-  test(`the village handoff keeps its two anchors and grounded readers: ${name}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
-    await page.setViewportSize({ width, height: 900 });
-    await page.clock.install();
-    await page.goto("/");
-    const panel = page.locator(".hf-panel"), flow = panel.locator(".hf");
-    await panel.scrollIntoViewIfNeeded();
-    await expect(page.locator(".lp-hero-flow")).toHaveAttribute("data-shown", "true");
-    await page.clock.runFor(1000); // finish the existing section reveal before measuring planted geometry
-    const art = flow.locator(".hf-art:visible");
-    await expect(art).toHaveAttribute("viewBox", compact ? "0 0 480 360" : "0 0 960 360");
-    const picture = flow.getByRole("img");
-    for (const agent of fixture.hero.flow.agents) await expect(picture).toHaveAttribute("aria-label", new RegExp(agent));
-    expect((await picture.innerText()).trim()).toBe("");
-    await expect(art.locator(".hf-screen-marks [data-brand]")).toHaveCount(1);
-    await expect(art.locator(".hf-screen-marks [data-brand]")).toHaveAttribute("data-brand", fixture.hero.flow.providerOrder[0]);
-    await expect(art.locator(".hf-screen-marks")).not.toContainText(/./);
-    const members = art.locator("[data-member]");
-    expect((await members.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-member")))).sort()).toEqual([...fixture.hero.flow.members].sort());
-    const anchored = await members.evaluateAll((nodes) => nodes.map((node) => { const svg = node as SVGGraphicsElement, matrix = svg.getCTM()!, bounds = svg.getBBox(); return { bounds: [bounds.x, bounds.y, bounds.width, bounds.height], matrix: [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f] }; }));
-    const composition = await art.evaluate((svg) => {
-      const computer = svg.querySelector(".hf-laptop")!.getBoundingClientRect();
-      const press = svg.querySelector(".hf-workshop")!.getBoundingClientRect();
-      const frame = svg.getBoundingClientRect();
-      return { computerCenter: (computer.left + computer.width / 2 - frame.left) / frame.width, pressCenter: (press.left + press.width / 2 - frame.left) / frame.width, ratio: frame.width / frame.height };
-    });
-    expect(composition.computerCenter, "computer remains the left anchor").toBeLessThan(.5);
-    expect(composition.pressCenter, "village workshop remains the right anchor").toBeGreaterThan(.5);
-    expect(composition.ratio).toBeCloseTo(compact ? 480 / 360 : 960 / 360, 2);
-    const before = await flow.evaluate((node) => ({ width: node.clientWidth, height: node.clientHeight }));
-    await expect(flow).toHaveAttribute("data-playing", "true");
-    await expect(panel.locator(".hf-play")).toHaveCount(0);
-    const screen = (await art.locator(".hf-screen").boundingBox())!;
-    for (const logo of await art.locator(".hf-screen-marks [data-brand]").all()) {
-      const box = (await logo.boundingBox())!;
-      expect(box.width / screen.width, "provider marks are legible at the screen's scale").toBeGreaterThanOrEqual(compact ? fixture.hero.flow.logoMinScreenRatio.compact : fixture.hero.flow.logoMinScreenRatio.wide);
-      expect(box.x).toBeGreaterThan(screen.x);
-      expect(box.y).toBeGreaterThan(screen.y);
-      expect(box.x + box.width).toBeLessThan(screen.x + screen.width);
-      expect(box.y + box.height).toBeLessThan(screen.y + screen.height);
-    }
-    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 100)));
-    // Start the next transcript, then follow that exact DOM sheet through the press.
-    const current = Number(await flow.getAttribute("data-progress"));
-    await page.clock.runFor((1 - current) * fixture.hero.flow.duration + 32);
-    const activeProvider = fixture.hero.flow.providerOrder[1];
-    await expect(art.locator(".hf-screen-marks [data-brand]")).toHaveAttribute("data-brand", activeProvider);
-    const sheet = await art.locator(".hf-transcript").elementHandle();
-    const outline = await art.locator(".hf-transcript path").first().getAttribute("d");
-    let elapsed = 32, previousLeft = -Infinity;
-    for (const frame of fixture.hero.flow.journeyFrames) {
-      await page.clock.runFor(frame.time - elapsed); elapsed = frame.time;
-      const paper = await transcriptGeometry(art);
-      await expect(art.locator(".hf-transcript path").first(), "paper edges stay fixed instead of being redrawn as it moves").toHaveAttribute("d", outline!);
-      const matrix = await sheet!.evaluate(node => { const m = (node as SVGGraphicsElement).transform.baseVal.consolidate()!.matrix; return { a: m.a, b: m.b, c: m.c, d: m.d, x: m.e, y: m.f }; });
-      expect(matrix.a * matrix.d - matrix.b * matrix.c, "the sheet never collapses or turns inside out").toBeGreaterThan(0);
-      if (frame.name === "travel") {
-        await page.clock.runFor(fixture.hero.flow.motionSampleMs); elapsed += fixture.hero.flow.motionSampleMs;
-        const nextX = await sheet!.evaluate(node => (node as SVGGraphicsElement).transform.baseVal.consolidate()!.matrix.e);
-        expect(nextX, "the paper advances between adjacent frames").toBeGreaterThan(matrix.x);
-        expect(nextX - matrix.x, "the paper glides without whole-cell jumps").toBeLessThan(fixture.hero.flow.motionMaxStep);
-        expect(Math.abs(nextX - Math.round(nextX)), "translation retains subcell precision").toBeGreaterThan(.001);
-      }
-      expect(paper.count, "one physical transcript is conserved throughout the cycle").toBe(fixture.hero.flow.sheetCount);
-      expect(await sheet!.evaluate(node => node.isConnected && node === (node as SVGElement).ownerSVGElement!.querySelector(".hf-transcript")), `the same sheet reaches ${frame.name}`).toBe(true);
-      await expect(art.locator(".hf-feed, .hf-feed-sheet")).toHaveCount(0);
-      await expect(art.locator(".hf-screen-marks [data-brand]")).toHaveAttribute("data-brand", activeProvider);
-      expect(paper.painted, `the same transcript is visible during ${frame.name}`).toBe(true);
-      expect(paper.sheet.top, "the transcript stays below the top of the display").toBeGreaterThanOrEqual(paper.screen.top);
-      expect(paper.sheet.bottom, "the transcript stays on the low route").toBeLessThanOrEqual(paper.bench.bottom + 1);
-      if (frame.name === "screen") {
-        expect(paper.sheet.left).toBeGreaterThan(paper.screen.left);
-        expect(paper.sheet.right).toBeLessThan(paper.screen.right);
-        expect(paper.sheet.top).toBeGreaterThan(paper.screen.top);
-        expect(paper.sheet.bottom).toBeLessThan(paper.screen.bottom);
-        for (const row of fixture.hero.flow.visibilityCases) {
-          const target = art.locator(row.target);
-          const original = await target.evaluate((node, property) => (node as SVGElement).style.getPropertyValue(property), row.property);
-          try {
-            await target.evaluate((node, value) => (node as SVGElement).style.setProperty(value.property, value.value), row);
-            const hidden = await transcriptGeometry(art);
-            expect(hidden.hit, `${row.name} exercises the intended hit-test distinction`).toBe(row.hit);
-            expect(hidden.painted, `${row.name} must not count as visible paper`).toBe(row.painted);
-          } finally {
-            await target.evaluate((node, value) => {
-              if (value.original) (node as SVGElement).style.setProperty(value.property, value.original);
-              else (node as SVGElement).style.removeProperty(value.property);
-            }, { property: row.property, original });
-          }
-        }
-        expect((await transcriptGeometry(art)).painted).toBe(true);
-      }
-      if (frame.name === "emerging") {
-        expect(paper.sheet.left, "the sheet still overlaps its source display").toBeLessThan(paper.screen.right);
-        expect(paper.sheet.right, "the sheet crosses the actual screen edge").toBeGreaterThan(paper.screen.right);
-      }
-      if (frame.name === "travel") expect(paper.sheet.left).toBeGreaterThan(paper.screen.right);
-      if (frame.name === "entered" || frame.name === "press") {
-        const overlap = Math.min(paper.sheet.right, paper.platen.right) - Math.max(paper.sheet.left, paper.platen.left);
-        expect(overlap, "the same sheet enters beneath the machine's platen").toBeGreaterThan(paper.sheet.width * .7);
-      }
-      if (frame.name !== "screen") expect(paper.sheet.left, "the sheet advances towards the press and printer").toBeGreaterThanOrEqual(previousLeft);
-      previousLeft = paper.sheet.left;
-      const escaped = await art.evaluate((svg) => {
-        const bounds = (svg as SVGSVGElement).getBBox(), view = (svg as SVGSVGElement).viewBox.baseVal;
-        return bounds.x < -1 || bounds.y < -1 || bounds.x + bounds.width > view.width + 1 || bounds.y + bounds.height > view.height + 1;
-      });
-      expect(escaped, `the full artwork stays inside its viewBox at ${name}, ${frame.name}`).toBe(false);
-      expect(await members.evaluateAll((nodes) => nodes.map((node) => { const svg = node as SVGGraphicsElement, matrix = svg.getCTM()!, bounds = svg.getBBox(); return { bounds: [bounds.x, bounds.y, bounds.width, bounds.height], matrix: [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f] }; })), `people stay planted during ${frame.name}`).toEqual(anchored);
-      expect(await flow.evaluate((node) => ({ width: node.clientWidth, height: node.clientHeight })), `the picture does not resize during ${frame.name}`).toEqual(before);
-      if (frame.name === "press") await expect(art.locator('[data-part="press-platen"]')).not.toHaveAttribute("transform", "translate(0 0)");
-      if (frame.name === "stamp") {
-        await expect(art.locator('[data-part="approval-stamp"]')).toHaveAttribute("transform", "translate(0 3)");
-        await expect(art.locator('[data-part="approval-seal"]')).toHaveAttribute("opacity", "1");
-      }
-    }
-    for (const frame of fixture.hero.flow.logoTransition) {
-      await page.clock.runFor(frame.time - elapsed); elapsed = frame.time;
-      const mark = art.locator(".hf-screen-marks");
-      await expect(mark.locator("[data-brand]")).toHaveAttribute("data-brand", frame.provider);
-      const opacity = await mark.evaluate(node => Number(getComputedStyle(node).opacity));
-      expect(opacity, frame.name).toBeGreaterThanOrEqual(frame.minOpacity);
-      expect(opacity, frame.name).toBeLessThanOrEqual(frame.maxOpacity);
-      if (frame.name === "seam") expect((await transcriptGeometry(art)).painted, "the completed sheet leaves before the next one forms").toBe(false);
-    }
-    await expect(flow).toHaveAttribute("data-playing", "true");
-    expect(await sheet!.evaluate(node => node.isConnected && node === (node as SVGElement).ownerSVGElement!.querySelector(".hf-transcript"))).toBe(true);
-    await page.clock.runFor(fixture.hero.flow.duration + fixture.hero.flow.journeyFrames[0].time - elapsed);
-    expect((await transcriptGeometry(art)).painted, "the next provider creates the next transcript on screen").toBe(true);
+/** what the hero film did on the page: every state it wore, and the layout shift the reader saw */
+async function watchFilm(page: Page) {
+  await page.addInitScript(() => {
+    const log = { shift: 0 };
+    Object.assign(window, { filmLog: log });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number }>) log.shift += entry.value;
+    }).observe({ type: "layout-shift", buffered: true });
   });
 }
+const shiftOf = (page: Page) => page.evaluate(() => (window as unknown as { filmLog: { shift: number } }).filmLog.shift);
+/** the film's files as they are asked for, by name */
+function filmRequests(page: Page) {
+  const names: string[] = [];
+  page.on("request", (request) => {
+    const name = new URL(request.url()).pathname.split("/").at(-1)!;
+    if (name.endsWith(".mp4")) names.push(name);
+  });
+  return names;
+}
+/** where layout puts the film, whatever its entrance is doing to it */
+const placeOf = (film: Locator) =>
+  film.evaluate((figure: HTMLElement) => ({ top: figure.offsetTop, left: figure.offsetLeft, width: figure.offsetWidth, height: figure.offsetHeight }));
+const clockOf = (film: Locator) => film.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime);
 
-test("the village composition and frame share the same container boundary", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  for (const width of fixture.hero.flow.boundaryWidths) {
-    await page.setViewportSize({ width, height: 900 });
-    const flow = page.locator(".hf"), art = flow.locator(".hf-art:visible");
-    await expect(flow).toHaveAttribute("data-playing", "false");
-    await expect(flow).toHaveAttribute("data-progress", fixture.hero.flow.rest.toFixed(3));
-    const hostWidth = await flow.evaluate((node) => node.clientWidth);
-    const compact = hostWidth < fixture.hero.flow.compositionBoundary;
-    await expect(art).toHaveAttribute("viewBox", compact ? "0 0 480 360" : "0 0 960 360");
-    const box = (await art.boundingBox())!;
-    expect(box.width / box.height, `viewBox and aspect ratio agree at host width${hostWidth}`).toBeCloseTo(compact ? 480 / 360 : 960 / 360, 2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+test("the hero's film stays inside its budget", async ({ request }) => {
+  for (const { file, max } of fixture.hero.film.budgets) {
+    const response = await request.get(`/art/${file}`);
+    expect(response.status(), file).toBe(200);
+    expect((await response.body()).length, `${file} grew past its budget`).toBeLessThanOrEqual(max);
   }
 });
 
-test("the village loops automatically, suspends out of view and offers a static reduced-motion scene", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.clock.install();
+for (const { name, width, colorScheme, file } of fixture.hero.film.layouts) {
+  test(`the hero shows a still, then plays its film without moving the page: ${name}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
+    await page.setViewportSize({ width, height: 900 });
+    await watchFilm(page);
+    const requests = filmRequests(page);
+    const html = await (await page.request.get("/")).text();
+    expect(html, "the still is in the page itself").toContain("hero-film-still.webp");
+    expect(html, "the film is not").not.toContain(".mp4");
+
+    await page.goto("/");
+    const film = page.locator(".lp-film");
+    const picture = page.getByRole("img", { name: new RegExp(fixture.hero.film.label.join(".*")) });
+    await expect(picture).toHaveCount(1);
+    await film.scrollIntoViewIfNeeded();
+    const before = await placeOf(film);
+    expect(before.width / before.height, "the film's place is held in its own shape").toBeCloseTo(16 / 9, 1);
+    await expect(film).toHaveAttribute("data-film", "playing");
+    await expect.poll(() => clockOf(film)).toBeGreaterThan(0.3);
+    expect(new Set(requests), "one file, the one for this width").toEqual(new Set([file]));
+    expect(await placeOf(film)).toEqual(before);
+    expect(await shiftOf(page), "nothing on the page moved").toBeLessThan(0.01);
+    // it is a picture that moves: nothing to press, nothing to stop at
+    await expect(film.locator("button, a, [tabindex='0'], video[controls]")).toHaveCount(0);
+    expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.muted)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  });
+}
+
+test("the hero's film holds while it is out of view and rests on its still at the end", async ({ page }) => {
   await page.goto("/");
-  const panel = page.locator(".hf-panel"), flow = panel.locator(".hf"), art = flow.locator(".hf-art:visible");
-  await panel.scrollIntoViewIfNeeded();
-  await expect(flow).toHaveAttribute("data-playing", "true");
-  await expect(panel.locator(".hf-play")).toHaveCount(0);
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 100)));
-  const first = Number(await flow.getAttribute("data-progress"));
-  const firstProvider = await art.locator(".hf-screen-marks [data-brand]").getAttribute("data-brand");
-  const providerIndex = fixture.hero.flow.providerOrder.indexOf(firstProvider!);
-  for (let step = 1; step <= fixture.hero.flow.providerOrder.length; step++) {
-    await page.clock.runFor(fixture.hero.flow.duration);
-    await expect(art.locator(".hf-screen-marks [data-brand]")).toHaveAttribute("data-brand", fixture.hero.flow.providerOrder[(providerIndex + step) % fixture.hero.flow.providerOrder.length]);
-    expect(Number(await flow.getAttribute("data-progress"))).toBeCloseTo(first, 1);
-  }
-  await expect(flow).not.toHaveAttribute("role", "button");
-  await expect(flow).not.toHaveAttribute("tabindex", "0");
-  await expect(panel.getByRole("button")).toHaveCount(0);
-  await expect(panel.locator("[tabindex]")).toHaveCount(0);
-  expect(await flow.evaluate((node) => getComputedStyle(node).cursor)).not.toBe("pointer");
-  const manuscript = await art.locator(".hf-transcript").getAttribute("transform");
-  await page.clock.runFor(fixture.hero.flow.duration + 1600);
-  const next = Number(await flow.getAttribute("data-progress"));
-  expect(next).toBeCloseTo((first + .2) % 1, 1);
-  await expect(art.locator(".hf-transcript")).not.toHaveAttribute("transform", manuscript!);
-  await expect(flow).toHaveAttribute("data-playing", "true");
-
-  const beforeClick = Number(await flow.getAttribute("data-progress"));
-  await flow.click();
-  await page.clock.runFor(1000);
-  await expect(flow).toHaveAttribute("data-playing", "true");
-  expect(Number(await flow.getAttribute("data-progress"))).toBeCloseTo((beforeClick + .125) % 1, 1);
-
+  const film = page.locator(".lp-film");
+  await expect(film).toHaveAttribute("data-film", "playing");
   await page.locator("#install").scrollIntoViewIfNeeded();
-  await expect(flow).toHaveAttribute("data-playing", "false");
-  const offscreen = await flow.getAttribute("data-progress");
-  await page.clock.runFor(1000);
-  await expect(flow).toHaveAttribute("data-progress", offscreen!);
-  await panel.scrollIntoViewIfNeeded();
-  await expect(flow).toHaveAttribute("data-playing", "true");
-  await page.clock.runFor(1000);
-  expect(Number(await flow.getAttribute("data-progress"))).toBeCloseTo((Number(offscreen) + .125) % 1, 1);
+  await page.evaluate(() => window.scrollBy(0, 400));
+  await expect(film).toHaveAttribute("data-film", "paused");
+  const held = await clockOf(film);
+  await page.waitForTimeout(400);
+  expect(await clockOf(film)).toBe(held);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(film).toHaveAttribute("data-film", "playing");
 
-  await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });
-  await expect(flow).toHaveAttribute("data-playing", "false");
-  const hidden = await flow.getAttribute("data-progress");
-  await page.clock.runFor(1000);
-  await expect(flow).toHaveAttribute("data-progress", hidden!);
-  await page.evaluate(() => { delete (document as unknown as { visibilityState?: string }).visibilityState; document.dispatchEvent(new Event("visibilitychange")); });
-  await expect(flow).toHaveAttribute("data-playing", "true");
-  await page.clock.runFor(1000);
-  expect(Number(await flow.getAttribute("data-progress"))).toBeCloseTo((Number(hidden) + .125) % 1, 1);
+  await film.locator("video").evaluate((video: HTMLVideoElement) => { video.currentTime = video.duration - 0.2; });
+  await expect(film).toHaveAttribute("data-film", "still");
+  expect(await film.locator("img").evaluate((image) => getComputedStyle(image).opacity)).not.toBe("0");
+  // once is enough: coming back to it does not start it again
+  await page.locator("#install").scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
+  await expect(film).toHaveAttribute("data-film", "still");
+});
 
+test("reduced motion gets the still alone, and stops a film that is playing", async ({ page }) => {
+  const requests = filmRequests(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(flow).toHaveAttribute("data-playing", "false");
-  await expect(flow).not.toHaveAttribute("role", "button");
-  await expect(flow).not.toHaveAttribute("tabindex", "0");
-  await expect(flow).toHaveAttribute("data-progress", fixture.hero.flow.rest.toFixed(3));
-  const staticFrame = await art.locator(".hf-transcript").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("transform")));
-  await page.clock.runFor(fixture.hero.flow.duration);
-  await expect(flow).toHaveAttribute("data-progress", fixture.hero.flow.rest.toFixed(3));
-  expect(await art.locator(".hf-transcript").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("transform")))).toEqual(staticFrame);
+  await page.goto("/", { waitUntil: "networkidle" });
+  const film = page.locator(".lp-film");
+  await expect(film.locator("img")).toBeVisible();
+  await expect(film).toHaveAttribute("data-film", "still");
+  expect(requests, "the film is never fetched").toEqual([]);
+
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(flow).toHaveAttribute("data-playing", "true");
-  await page.clock.runFor(1000);
-  expect(Number(await flow.getAttribute("data-progress"))).not.toBe(fixture.hero.flow.rest);
+  await expect(film).toHaveAttribute("data-film", "playing");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(film).toHaveAttribute("data-film", "still");
+  expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+});
+
+test("a film that cannot play leaves the still", async ({ page }) => {
+  await page.route("**/*.mp4*", (route) => route.abort());
+  await page.goto("/", { waitUntil: "networkidle" });
+  const film = page.locator(".lp-film");
+  await expect(film).toHaveAttribute("data-film", "still");
+  await expect(film.locator("img")).toBeVisible();
 });
 
 for (const theme of fixture.session.windows.themes) {
