@@ -47,6 +47,13 @@ try:
         raise RuntimeError("installer terminal fixture timed out")
 finally:
     os.close(terminal)
+    # A closed terminal means the installer is exiting, not that it has exited.
+    while status is None and time.monotonic() < deadline:
+        done, candidate = os.waitpid(pid, os.WNOHANG)
+        if done:
+            status = candidate
+        else:
+            time.sleep(0.01)
     if status is None:
         done, candidate = os.waitpid(pid, os.WNOHANG)
         if done:

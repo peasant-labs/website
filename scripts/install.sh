@@ -174,8 +174,16 @@ find_profile() {
   case "${SHELL:-}" in
     */zsh) PROFILE="${ZDOTDIR:-$HOME}/.zshrc" ;;
     */bash)
-      # A macOS terminal starts bash as a login shell, which skips .bashrc.
-      if [ "$os" = "darwin" ]; then PROFILE="${HOME}/.bash_profile"; else PROFILE="${HOME}/.bashrc"; fi
+      PROFILE="${HOME}/.bashrc"
+      # A macOS terminal starts bash as a login shell, which skips .bashrc and
+      # reads the first of these that exists. A new .bash_profile in front of a
+      # .profile would switch off everything the person keeps there.
+      if [ "$os" = "darwin" ]; then
+        for PROFILE in "${HOME}/.bash_profile" "${HOME}/.bash_login" "${HOME}/.profile"; do
+          [ -f "$PROFILE" ] && return 0
+        done
+        PROFILE="${HOME}/.bash_profile"
+      fi
       ;;
   esac
 }
@@ -383,16 +391,30 @@ show_result() {
 # does not read the new PATH line until it is reopened.
 run_as() { if on_path; then printf '%s' "$BIN"; else short "${BIN_DIR}/${EXE}"; fi; }
 
+# Drop what was typed while the download ran, so a stray enter does not answer
+# a question that was not on the screen yet.
+drop_typed_input() {
+  stty -icanon -echo min 0 time 0 < /dev/tty 2>/dev/null || return 0
+  dd bs=1024 count=1 < /dev/tty >/dev/null 2>&1 || true
+  stty "$1" < /dev/tty 2>/dev/null || true
+}
+
 # Setup, in the browser or here. One row is marked; the arrows move the mark
 # and enter takes it. Sets CHOICE to browser, terminal or later.
 CHOICE=""
 choose_setup() {
-  local at=0 key rest row mark
+  local at=0 key rest row mark terminal=""
   local rows=(
     "open setup in your browser"
     "set up here in the terminal"
     "not now"
   )
+  if command -v stty >/dev/null 2>&1 && terminal="$(stty -g < /dev/tty 2>/dev/null)"; then
+    # ctrl+c inside a silent read would leave the terminal without echo.
+    # shellcheck disable=SC2064 # the settings of now are the ones to restore
+    trap "stty '$terminal' < /dev/tty 2>/dev/null; exit 130" INT
+    drop_typed_input "$terminal"
+  fi
   say "  ${BOLD}next step: set up peasant.${RESET} nothing is published during setup."
   say ""
   while :; do
@@ -546,6 +568,7 @@ main() {
     CHOICE="terminal"
   elif [ "$ASKED" = "1" ] && [ "${TERM:-dumb}" != "dumb" ]; then
     choose_setup
+    trap - INT
   else
     CHOICE="later"
   fi
@@ -553,7 +576,19 @@ main() {
   # standard input is the download that is still being read.
   case "$CHOICE" in
     # The server stays in this window until ctrl+c. A first run opens on setup.
-    browser) "${BIN_DIR}/${EXE}" web start </dev/tty >/dev/tty 2>&1 ;;
+    browser)
+      "${BIN_DIR}/${EXE}" web start </dev/tty >/dev/tty 2>&1 || {
+        local code=$?
+        if [ "$verb" = "update" ]; then
+          err ""
+          err "  peasant is updated. if the older version is still running, stop it and start the new one:"
+          err ""
+          err "      $(run_as) web stop"
+          err "      $(run_as) web start"
+        fi
+        exit "$code"
+      }
+      ;;
     terminal) "${BIN_DIR}/${EXE}" kickstart </dev/tty >/dev/tty 2>&1 ;;
     *)
       say "  set up peasant when you are ready:"

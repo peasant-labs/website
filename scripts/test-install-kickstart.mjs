@@ -72,10 +72,10 @@ for (const row of fixture.cases) {
     // A bare reply answers the plan. `menu` is what the person then presses on
     // the setup menu; without one they leave it.
     const plan = { after: 'for details] ', type: `${row.reply ?? 'n'}\n` };
-    const types = [...(row.details ? [{ ...plan, type: 'd\n' }] : []), plan];
+    const types = [...(row.details ? [{ ...plan, type: 'd\n' }] : []), { ...plan, type: `${plan.type}${row.stray ?? ''}` }];
     if (!row.args.includes('--kickstart')) types.push({ after: 'not now', type: { enter: '\r', down: '\x1b[B\r', up: '\x1b[A\r', wrap: '\x1b[B\x1b[B\x1b[B\r', later: 'q' }[row.menu ?? 'later'] });
     env.PEASANT_TEST_TYPES = JSON.stringify(types);
-    const profileFile = join(home, row.profileFile === 'bash' ? (process.platform === 'darwin' ? '.bash_profile' : '.bashrc') : '.zshrc');
+    const profileFile = join(home, { bash: ['.bash_profile', '.bashrc'], login: ['.profile', '.bashrc'] }[row.profileFile]?.[process.platform === 'darwin' ? 0 : 1] ?? '.zshrc');
     if (row.profileText) writeFileSync(profileFile, row.profileText);
     delete env.USERPROFILE;
     delete env.SYSTEMROOT;
