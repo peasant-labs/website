@@ -13,7 +13,10 @@ if pid == 0:
     command = json.loads(sys.argv[1])
     os.execvpe(command[0], command, os.environ)
 output = bytearray()
-answered = False
+# What the person types, in order: each reply goes out once its prompt has
+# appeared after the last one.
+steps = json.loads(os.environ["PEASANT_TEST_TYPES"])
+seen = 0
 status = None
 try:
     deadline = time.monotonic() + 10
@@ -31,9 +34,11 @@ try:
             output.extend(chunk)
             if len(output) > 65536:
                 raise RuntimeError("installer output exceeded fixture budget")
-            if not answered and b"[y/N]" in output:
-                os.write(terminal, (os.environ.get("PEASANT_TEST_REPLY", "n") + "\n").encode())
-                answered = True
+            if steps:
+                at = output.find(steps[0]["after"].encode(), seen)
+                if at >= 0:
+                    seen = len(output)
+                    os.write(terminal, steps.pop(0)["type"].encode())
         done, candidate = os.waitpid(pid, os.WNOHANG)
         if done:
             status = candidate

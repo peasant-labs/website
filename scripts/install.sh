@@ -8,8 +8,9 @@
 # Says what it is about to do and waits for a yes before doing any of it. Then
 # downloads the release build for this machine, verifies it against the
 # release's own checksums.txt, and installs it to ~/.local/bin. It never
-# escalates and never edits a shell profile; where PATH needs a line added, it
-# prints the line for you to add.
+# escalates. Where PATH needs a line added, the plan names the shell profile
+# before it asks, and the yes covers it; an install without the prompt prints
+# the line instead. At the end it offers to open setup.
 #
 # On Windows it runs from Git Bash, MSYS2 or Cygwin and installs the native
 # build: peasant.exe, into %USERPROFILE%\.local\bin — the folder install.ps1
@@ -38,6 +39,18 @@ EXE="$BIN"
 # and a temp directory left behind every time.
 WORK_DIR=""
 RUN_KICKSTART=0
+
+# The shell profile that gets the PATH line, or empty when none is needed or
+# none is known. Set by `find_profile`.
+PROFILE=""
+# 1 once a person at a terminal has said yes.
+ASKED=0
+
+# Colour and the two marks, on a terminal only. NO_COLOR turns colour off.
+BOLD="" DIM="" GREEN="" ACCENT="" RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != "dumb" ]; then
+  BOLD=$'\033[1m' DIM=$'\033[2m' GREEN=$'\033[32m' ACCENT=$'\033[33m' RESET=$'\033[0m'
+fi
 
 say() { printf '%s\n' "$*"; }
 err() { printf '%s\n' "$*" >&2; }
@@ -139,29 +152,74 @@ latest_tag() {
     sed -E 's/.*"tag_name"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/'
 }
 
+# A path the way a person writes it, with ~ for their home.
+short() {
+  case "$1" in
+    "$HOME"/*) printf '~/%s' "${1#"$HOME"/}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# The line that puts the install folder on PATH, for a POSIX shell profile.
+# shellcheck disable=SC2016 # the profile expands it, not this script
+PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
+
+# Which profile a new terminal reads, when the folder is not on PATH yet. Only
+# zsh and bash are named: any other shell gets the line printed instead.
+find_profile() {
+  local os="$1"
+  PROFILE=""
+  [ "$os" = "windows" ] && return 0
+  on_path && return 0
+  case "${SHELL:-}" in
+    */zsh) PROFILE="${ZDOTDIR:-$HOME}/.zshrc" ;;
+    */bash)
+      # A macOS terminal starts bash as a login shell, which skips .bashrc.
+      if [ "$os" = "darwin" ]; then PROFILE="${HOME}/.bash_profile"; else PROFILE="${HOME}/.bashrc"; fi
+      ;;
+  esac
+}
+
+# The profile changes only on a person's yes, never under PEASANT_YES=1.
+edits_profile() { [ -n "$PROFILE" ] && [ "${PEASANT_YES:-}" != "1" ]; }
+
+on_path() {
+  case ":${PATH}:" in *":${BIN_DIR}:"*) return 0 ;; *) return 1 ;; esac
+}
+
 # Everything that is about to happen, before any of it does. Reading a plan is
 # the only way to consent to one, and an installer that has already started is
 # not asking.
 show_plan() {
-  local tag="$1" os="$2" arch="$3" asset="$4" verb="$5" url="$6" sums_url="$7" home="$8"
+  local tag="$1" os="$2" arch="$3" verb="$4"
+  local change=""
+  edits_profile && change=", and one line in $(short "$PROFILE")"
 
   say ""
-  say "  peasant ${tag}"
+  say "  ${BOLD}${verb} peasant ${tag}${RESET} for ${os}/${arch}"
   say ""
-  say "  home found     ${home}"
-  say "  machine        ${os}/${arch}"
-  say "  checksum       ${sums_url}"
-  say "  source         ${url}"
-  say "  download to    ${TMPDIR:-/tmp}  (temporary, removed when finished)"
-  say "  install to     ${BIN_DIR}/${EXE}"
+  say "  from github.com/${REPO}, checked against its checksums"
+  say "  to $(short "$BIN_DIR")${change}"
+  [ "$RUN_KICKSTART" = "1" ] && say "  then set up peasant here. nothing is published during setup."
   say ""
-  say "  here are the steps we will take to install on your machine:"
-  # The origin is stated in full as `source` above, so the step just names the file.
-  say "    1. download  ${asset}"
-  say "    2. verify    against checksums.txt published with the release"
-  say "    3. ${verb}   ${BIN_DIR}/${EXE}"
-  if [ "$RUN_KICKSTART" = "1" ]; then
-    say "    4. open      interactive local setup (nothing published)"
+}
+
+# Every step with its full addresses, for the person who asks.
+show_details() {
+  local asset="$1" url="$2" sums_url="$3"
+
+  say ""
+  say "  ${BOLD}every step${RESET}"
+  say ""
+  say "  1. download   ${asset}"
+  say "                ${url}"
+  say "                into ${TMPDIR:-/tmp}, removed when done"
+  say "  2. verify     sha256 against checksums.txt from the same release"
+  say "                ${sums_url}"
+  say "  3. install    ${BIN_DIR}/${EXE}"
+  if edits_profile; then
+    say "  4. PATH       adds one line to ${PROFILE}"
+    say "                ${PATH_LINE}"
   fi
   say ""
 }
@@ -174,7 +232,9 @@ show_plan() {
 # consent it never got. `-t 1` is the signal: piping the script in leaves stdin
 # a pipe but stdout still a terminal.
 confirm() {
+  local asset="$1" url="$2" sums_url="$3"
   if [ "${PEASANT_YES:-}" = "1" ]; then
+    show_details "$asset" "$url" "$sums_url"
     say "  continuing without asking (PEASANT_YES=1)"
     say ""
     return 0
@@ -187,17 +247,23 @@ confirm() {
   fi
 
   local reply=""
-  printf '  continue? [y/N] '
-  read -r reply < /dev/tty || true
-  say ""
-
-  case "$reply" in
-    y | Y | yes | YES) return 0 ;;
-    *)
-      say "  nothing was changed."
-      exit 0
-      ;;
-  esac
+  while :; do
+    printf '  continue? [y/N, d for details] '
+    read -r reply < /dev/tty || true
+    case "$reply" in
+      y | Y | yes | YES)
+        ASKED=1
+        say ""
+        return 0
+        ;;
+      d | D) show_details "$asset" "$url" "$sums_url" ;;
+      *)
+        say ""
+        say "  nothing was changed."
+        exit 0
+        ;;
+    esac
+  done
 }
 
 # Refuse to install anything whose hash we have not matched against the one
@@ -262,64 +328,103 @@ show_windows_path() {
   say "  and for this shell, now:"
   say ""
   say "      export PATH=\"${BIN_DIR}:\$PATH\""
-  say ""
-  say "  next:  ${BIN} kickstart"
 }
 
-# What happened, in the same shape as what was promised.
-show_result() {
-  local sum="$1" size="$2" os="$3"
-  local profile
+# One finished step: what was done, then the detail.
+step_done() { printf '  %s✓%s %-26s%s%s%s\n' "$GREEN" "$RESET" "$1" "$DIM" "$2" "$RESET"; }
 
-  say ""
-  say "  done."
-  say ""
-  say "  installed  ${BIN_DIR}/${EXE}${size:+  (${size})}"
-  say "  verified   sha256 ${sum:0:16}…"
-  say ""
-
-  if [ "$RUN_KICKSTART" = "1" ]; then
-    say "  starting local setup…"
-    say ""
+# Add the PATH line to the profile the plan named. A profile that already
+# mentions the folder is left alone: the person or an earlier install did it.
+add_to_path() {
+  if [ -f "$PROFILE" ] && grep -q '\.local/bin' "$PROFILE"; then
+    step_done "on your PATH" "$(short "$PROFILE") already has the line"
     return 0
   fi
+  if printf '\n# peasant\n%s\n' "$PATH_LINE" 2>/dev/null >> "$PROFILE"; then
+    step_done "added to your PATH" "new terminals will find peasant"
+    return 0
+  fi
+  return 1
+}
 
-  case ":${PATH}:" in
-    *":${BIN_DIR}:"*)
-      say "  next:  ${BIN} kickstart"
-      ;;
-    *)
-      if [ "$os" = "windows" ]; then
-        show_windows_path
+# What a person adds by hand when this script did not.
+show_path_hint() {
+  local os="$1"
+  if [ "$os" = "windows" ]; then
+    say ""
+    show_windows_path
+    return 0
+  fi
+  say ""
+  say "  $(short "$BIN_DIR") is not on your PATH yet."
+  if [ -n "$PROFILE" ]; then
+    say "  add this line to $(short "$PROFILE"):"
+  else
+    say "  add this line to your shell configuration file:"
+  fi
+  say ""
+  say "      ${PATH_LINE}"
+}
+
+show_result() {
+  local sum="$1" size="$2" os="$3"
+
+  step_done "downloaded and verified" "sha256 ${sum:0:16}…"
+  step_done "installed" "$(short "${BIN_DIR}/${EXE}")${size:+  ${size}}"
+  if ! on_path; then
+    if [ "$ASKED" != "1" ] || [ -z "$PROFILE" ] || ! add_to_path; then
+      show_path_hint "$os"
+    fi
+  fi
+  say ""
+}
+
+# The command that finds this install from the terminal the person is in, which
+# does not read the new PATH line until it is reopened.
+run_as() { if on_path; then printf '%s' "$BIN"; else short "${BIN_DIR}/${EXE}"; fi; }
+
+# Setup, in the browser or here. One row is marked; the arrows move the mark
+# and enter takes it. Sets CHOICE to browser, terminal or later.
+CHOICE=""
+choose_setup() {
+  local at=0 key rest row mark
+  local rows=(
+    "open setup in your browser"
+    "set up here in the terminal"
+    "not now"
+  )
+  say "  ${BOLD}next step: set up peasant.${RESET} nothing is published during setup."
+  say ""
+  while :; do
+    for row in 0 1 2; do
+      mark="    ${rows[$row]}"
+      [ "$row" = "$at" ] && mark="  ${ACCENT}${BOLD}› ${rows[$row]}${RESET}    ${DIM}enter${RESET}"
+      printf '\033[2K%s\n' "$mark"
+    done
+    IFS= read -rsn1 key < /dev/tty || { CHOICE="later"; return 0; }
+    case "$key" in
+      "")
+        case "$at" in 0) CHOICE="browser" ;; 1) CHOICE="terminal" ;; *) CHOICE="later" ;; esac
         say ""
         return 0
-      fi
-      case "${SHELL:-}" in
-        */zsh) profile="${HOME}/.zshrc" ;;
-        */bash) profile="${HOME}/.bashrc" ;;
-        *) profile="" ;;
-      esac
-
-      say "  ${BIN_DIR} is not on your PATH yet."
-      if [ -n "$profile" ]; then
-        say "  run these commands:"
-        say ""
-        say "      printf '\\nexport PATH=\"\$HOME/.local/bin:\$PATH\"\\n' >> \"${profile}\""
-        say "      source \"${profile}\""
-      else
-        say "  add this line to your shell configuration file:"
-        say ""
-        say "      export PATH=\"\$HOME/.local/bin:\$PATH\""
-        say ""
-        say "  then run it in this terminal:"
-        say ""
-        say "      export PATH=\"\$HOME/.local/bin:\$PATH\""
-      fi
-      say ""
-      say "  next:  ${BIN} kickstart"
-      ;;
-  esac
-  say ""
+        ;;
+      $'\033')
+        # An arrow is escape, a bracket and a letter. bash 3.2 has whole-second
+        # timeouts only, so a lone escape waits one.
+        rest=""
+        IFS= read -rsn2 -t 1 rest < /dev/tty || true
+        case "$rest" in
+          "[A" | "OA") at=$(((at + 2) % 3)) ;;
+          "[B" | "OB") at=$(((at + 1) % 3)) ;;
+          "") CHOICE="later"; say ""; return 0 ;;
+        esac
+        ;;
+      k) at=$(((at + 2) % 3)) ;;
+      j) at=$(((at + 1) % 3)) ;;
+      q) CHOICE="later"; say ""; return 0 ;;
+    esac
+    printf '\033[3A'
+  done
 }
 
 main() {
@@ -398,17 +503,18 @@ main() {
   url="https://github.com/${REPO}/releases/download/${tag}/${asset}"
   sums_url="https://github.com/${REPO}/releases/download/${tag}/checksums.txt"
 
-  # Say "replace" when there is something there to replace, so an upgrade never
+  # Say "update" when there is something there to replace, so an upgrade never
   # looks like a first install.
-  if [ -e "${BIN_DIR}/${EXE}" ]; then verb="replace"; else verb="install"; fi
+  if [ -e "${BIN_DIR}/${EXE}" ]; then verb="update"; else verb="install"; fi
 
-  show_plan "$tag" "$os" "$arch" "$asset" "$verb" "$url" "$sums_url" "$home"
-  confirm
+  find_profile "$os"
+  show_plan "$tag" "$os" "$arch" "$verb"
+  confirm "$asset" "$url" "$sums_url"
 
   WORK_DIR="$(mktemp -d)"
   trap 'rm -rf "${WORK_DIR:-}"' EXIT
 
-  say "  downloading…"
+  [ "$ASKED" = "1" ] || say "  downloading…"
   curl -fsSL "$url" -o "${WORK_DIR}/${asset}" || {
     err "peasant: could not download ${asset}"
     err "  ${url}"
@@ -416,7 +522,6 @@ main() {
     exit 1
   }
 
-  say "  verifying…"
   sum="$(verify "$WORK_DIR" "$asset" "$tag" "$sums_url")"
 
   unpack "${WORK_DIR}/${asset}" "$WORK_DIR" "$tool"
@@ -438,8 +543,25 @@ main() {
   size="$(du -h "${BIN_DIR}/${EXE}" 2>/dev/null | awk '{ print $1 }' || true)"
   show_result "$sum" "$size" "$os"
   if [ "$RUN_KICKSTART" = "1" ]; then
-    "${BIN_DIR}/${EXE}" kickstart </dev/tty >/dev/tty 2>&1
+    CHOICE="terminal"
+  elif [ "$ASKED" = "1" ] && [ "${TERM:-dumb}" != "dumb" ]; then
+    choose_setup
+  else
+    CHOICE="later"
   fi
+  # Setup talks to the person, so it gets the terminal: this script's own
+  # standard input is the download that is still being read.
+  case "$CHOICE" in
+    # The server stays in this window until ctrl+c. A first run opens on setup.
+    browser) "${BIN_DIR}/${EXE}" web start </dev/tty >/dev/tty 2>&1 ;;
+    terminal) "${BIN_DIR}/${EXE}" kickstart </dev/tty >/dev/tty 2>&1 ;;
+    *)
+      say "  set up peasant when you are ready:"
+      say ""
+      say "      ${BOLD}$(run_as) kickstart${RESET}"
+      say ""
+      ;;
+  esac
 }
 
 main "$@"

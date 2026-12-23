@@ -64,8 +64,19 @@ for (const row of fixture.cases) {
     script(join(tools, 'curl'), `#!/bin/bash\nset -eu\nurl=""; out=""\nwhile [ "$#" -gt 0 ]; do case "$1" in -o) out="$2"; shift 2;; -*) shift;; *) url="$1"; shift;; esac; done\ncase "$url" in */checksums.txt) cp "$PEASANT_TEST_SUMS" "$out";; */${asset}) cp "$PEASANT_TEST_ARCHIVE" "$out";; *) echo "unexpected download: $url" >&2; exit 22;; esac\n`);
     script(join(tools, 'peasant'), '#!/bin/sh\necho wrong-binary >> "$PEASANT_TEST_TRACE"\nexit 99\n');
     script(join(tools, 'peasant.exe'), '#!/bin/sh\necho wrong-binary >> "$PEASANT_TEST_TRACE"\nexit 99\n');
-    const env = { ...process.env, HOME: home, PATH: `${tools}${delimiter}${process.env.PATH}`, PEASANT_VERSION: 'v0.0.0', PEASANT_TEST_ARCHIVE: archive, PEASANT_TEST_SUMS: sums, PEASANT_TEST_TRACE: trace, PEASANT_TEST_SETUP_EXIT: String(row.setupExit ?? 0), PEASANT_TEST_REPLY: row.reply ?? 'n' };
+    if (row.existing) { mkdirSync(join(home, '.local/bin'), { recursive: true }); script(join(home, '.local/bin', exe), binary); }
+    const env = { ...process.env, HOME: home, PATH: `${tools}${delimiter}${process.env.PATH}`, PEASANT_VERSION: 'v0.0.0', PEASANT_TEST_ARCHIVE: archive, PEASANT_TEST_SUMS: sums, PEASANT_TEST_TRACE: trace, PEASANT_TEST_SETUP_EXIT: String(row.setupExit ?? 0), TERM: 'xterm-256color', SHELL: row.shell ?? '/bin/zsh' };
     delete env.PEASANT_YES;
+    delete env.ZDOTDIR;
+    delete env.NO_COLOR;
+    // A bare reply answers the plan. `menu` is what the person then presses on
+    // the setup menu; without one they leave it.
+    const plan = { after: 'for details] ', type: `${row.reply ?? 'n'}\n` };
+    const types = [...(row.details ? [{ ...plan, type: 'd\n' }] : []), plan];
+    if (!row.args.includes('--kickstart')) types.push({ after: 'not now', type: { enter: '\r', down: '\x1b[B\r', up: '\x1b[A\r', wrap: '\x1b[B\x1b[B\x1b[B\r', later: 'q' }[row.menu ?? 'later'] });
+    env.PEASANT_TEST_TYPES = JSON.stringify(types);
+    const profileFile = join(home, row.profileFile === 'bash' ? (process.platform === 'darwin' ? '.bash_profile' : '.bashrc') : '.zshrc');
+    if (row.profileText) writeFileSync(profileFile, row.profileText);
     delete env.USERPROFILE;
     delete env.SYSTEMROOT;
     if (row.yes) env.PEASANT_YES = '1';
@@ -102,8 +113,14 @@ for (const row of fixture.cases) {
     assert.equal(existsSync(installed), row.installed, `${row.name}: ${result.output}`);
     if (windows) assert(!existsSync(join(home, '.local/bin')), `${row.name}: installed under HOME instead of USERPROFILE`);
     assert.equal(existsSync(trace), row.setup, row.name);
-    if (row.setup) assert.equal(readFileSync(trace, 'utf8'), 'args:kickstart tty:yyy\n', row.name);
-    for (const text of row.output ?? []) assert(result.output.includes(text), `${row.name}: output lacks ${JSON.stringify(text)}:\n${result.output}`);
+    if (row.setup) assert.equal(readFileSync(trace, 'utf8'), `args:${row.runs ?? 'kickstart'} tty:yyy\n`, row.name);
+    const line = 'export PATH="$HOME/.local/bin:$PATH"';
+    const written = existsSync(profileFile) ? readFileSync(profileFile, 'utf8') : '';
+    assert.equal(written.split(line).length - 1, row.pathLine ? 1 : 0, `${row.name}: PATH line in ${profileFile}:\n${written}`);
+    if (row.profileText) assert(written.startsWith(row.profileText), `${row.name}: the profile's own text changed:\n${written}`);
+    const plain = result.output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replaceAll('\r\n', '\n');
+    for (const text of row.absent ?? []) assert(!plain.includes(text), `${row.name}: output has ${JSON.stringify(text)}:\n${plain}`);
+    for (const text of row.output ?? []) assert(plain.includes(text), `${row.name}: output lacks ${JSON.stringify(text)}:\n${result.output}`);
     console.log(`PASS ${row.name}`);
   } finally {
     rmSync(work, { recursive: true, force: true });
