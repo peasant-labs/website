@@ -90,6 +90,11 @@ export default function DocsHome() {
             <DocCommand command={kickstart.command} />
             <p>{kickstart.intro}</p>
             <DocList items={kickstart.steps} ordered />
+            {kickstart.after.map((text) => (
+              <p key={text}>
+                <Rich text={text} />
+              </p>
+            ))}
             <DocNote>
               <Rich text={kickstart.never} />
             </DocNote>

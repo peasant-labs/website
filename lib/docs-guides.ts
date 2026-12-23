@@ -133,7 +133,7 @@ export const EVALS_GUIDE: GuideData = {
         { p: "Each contributor runs:" },
         { p: "Follow [the quick setup](/docs#quickstart), including kickstart on Windows." },
         {
-          p: "In kickstart they connect to peasant online, which signs them in with GitHub, and choose the projects to track.",
+          p: "In setup they choose **online** and log in with GitHub. After it is saved, they choose their first sessions. What they leave out stays out.",
         },
         { p: "Claude Code users also add the plugin:" },
         { cmds: ["/plugin marketplace add peasant-labs/peasant-plugins", "/plugin install peasant@peasant-plugins"] },
@@ -668,7 +668,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
       "body": [
         {
           "ul": [
-            "Check the saved project selection with peasant kickstart. Selection scopes discovery and lists; it does not erase already-stored sessions.",
+            "Check the saved project selection with peasant config. Selection scopes discovery and lists; it does not erase already-stored sessions.",
             "Check that the harness is turned on in local settings and that its saved files exist. For a custom source folder, follow [index sessions](/docs#record).",
             "Run harvest again after the harness writes more of its transcript. Importing an active session does not make later turns appear without another import.",
             "A transcript pulled from peasant online is separate: use peasant village transcripts list --local and peasant village transcripts context <transcript-id> instead."
