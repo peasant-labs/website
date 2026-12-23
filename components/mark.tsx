@@ -1,6 +1,7 @@
 /**
- * the peasant mark — a wheat stalk. the same geometry as app/icon.svg
- * (the favicon), so brand and tab icon stay in lockstep.
+ * the peasant mark — a wheat stalk with two pairs of awns, the geometry of
+ * fairtrade's WHEAT_LOGO. app/icon.svg (the favicon) has three on purpose:
+ * the number of pairs tells one app's tab from another's.
  *
  * decorative by default (aria-hidden); the surrounding link/heading
  * carries the accessible name. inherits color via `currentColor`.
@@ -22,8 +23,6 @@ export function Mark({ className }: { className?: string }) {
       <path d="M9 7l4-3" />
       <path d="M9 11 5 8" />
       <path d="M9 11l4-3" />
-      <path d="M9 15l-4-3" />
-      <path d="M9 15l4-3" />
     </svg>
   );
 }
