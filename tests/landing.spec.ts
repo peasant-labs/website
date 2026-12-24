@@ -39,9 +39,6 @@ test("the landing reads in order and carries none of the removed sections", asyn
 
   await expect(page.locator("h1")).toHaveText(fixture.hero.title);
   await expect(page.locator(".lp-lede")).toHaveText(fixture.hero.lede);
-  await expect(page.locator(".lp-pillars li")).toHaveText(fixture.hero.pillars);
-  // each tag leads with a drawn icon that the words already explain
-  await expect(page.locator('.lp-pillars li > svg[aria-hidden="true"]')).toHaveCount(fixture.hero.pillars.length);
 
   const order = await page
     .locator("main > section[id]")
@@ -60,14 +57,11 @@ test("the landing reads in order and carries none of the removed sections", asyn
   }
 });
 
-test("the hero's tags sit in one row, two and two, or one column, and its lede ends on a full line", async ({ page }) => {
-  for (const { width, rows } of fixture.hero.tagRows) {
+test("the hero's lede ends on a full line", async ({ page }) => {
+  for (const width of fixture.hero.ledeWidths) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const layout = await page.evaluate(() => {
-      const tags = [...document.querySelectorAll(".lp-pillars li")].map((tag) => tag.getBoundingClientRect());
-      const lines = new Map<number, number[]>();
-      for (const tag of tags) lines.set(Math.round(tag.top), [...(lines.get(Math.round(tag.top)) ?? []), tag.left]);
+    const lastShare = await page.evaluate(() => {
       // the lede's lines, by where each of its characters sits
       const lede = document.querySelector(".lp-lede")!;
       const range = document.createRange();
@@ -82,16 +76,9 @@ test("the hero's tags sit in one row, two and two, or one column, and its lede e
         widths.set(top, [Math.min(left, box.left), Math.max(right, box.right)]);
       }
       const spans = [...widths.values()].map(([left, right]) => right - left);
-      return {
-        rows: [...lines.values()].map((lefts) => lefts.length),
-        // stacked tags share one left edge, so their icons stand in a line
-        column: [...lines.values()].every((lefts) => lefts.length === 1) ? new Set([...lines.values()].map(([left]) => Math.round(left!))).size : 1,
-        lastShare: spans.at(-1)! / Math.max(...spans),
-      };
+      return spans.at(-1)! / Math.max(...spans);
     });
-    expect(layout.rows, `the tags at ${width}`).toEqual(rows);
-    expect(layout.column, `the stacked tags do not share an edge at ${width}`).toBe(1);
-    expect(layout.lastShare, `the lede ends on a short line at ${width}`).toBeGreaterThan(0.5);
+    expect(lastShare, `the lede ends on a short line at ${width}`).toBeGreaterThan(0.5);
   }
 });
 
@@ -1015,8 +1002,8 @@ test("every section opens on its title alone on a row, in one style at one edge,
 });
 
 test("the selected landing sections share an open ground and coherent responsive reading order", async ({ page }) => {
-  for (const layout of fixture.hero.film.layouts) {
-    const { width, colorScheme, beside, missionBeside, missionArtMax } = layout;
+  for (const layout of fixture.hero.layouts) {
+    const { width, colorScheme, titleLines, missionBeside, missionArtMax } = layout;
     const at = `${width}, ${colorScheme}`;
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
@@ -1055,9 +1042,10 @@ test("the selected landing sections share an open ground and coherent responsive
         titleLeading: parseFloat(titleStyle.lineHeight) / parseFloat(titleStyle.fontSize),
         closingLines: lines(".site-foot-close .site-foot-line"),
         closingLeading: parseFloat(closingStyle.lineHeight) / parseFloat(closingStyle.fontSize),
-        lefts: ["#hero-title", ".lp-lede", ".lp-ctas", ".lp-pillars", "#install-title"].map((selector) => Math.round(rect(selector).left)),
-        heroWords: rect(".lp-hero-words"), film: rect(".lp-film"), pillars: rect(".lp-pillars"),
-        open: [".lp-film", ".lp-vision-inner"].map(unframed),
+        centers: ["#hero-title", ".lp-lede", ".lp-ctas"].map((selector) => { const box = rect(selector); return (box.left + box.right) / 2; }),
+        view: document.documentElement.clientWidth,
+        heroWords: rect(".lp-hero-words"), field: rect(".lp-field"), agents: rect(".lp-agents"),
+        open: [".lp-field", ".lp-vision-inner"].map(unframed),
         missionWords: rect(".lp-vision-words"), missionArt: rect(".lp-vision-art"),
         closeWords: rect(".site-foot-close .site-foot-line"),
         closeActions: rect(".site-foot-close .site-foot-actions"),
@@ -1073,17 +1061,14 @@ test("the selected landing sections share an open ground and coherent responsive
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    expect(composition.titleLines, at).toEqual(fixture.hero.titleLines);
+    expect(composition.titleLines, at).toEqual(titleLines);
     if (composition.titleLines.length > 1) expect(composition.titleLeading, `wrapped hero leading ${at}`).toBeGreaterThanOrEqual(1.4);
     if (composition.closingLines.length > 1) expect(composition.closingLeading, `wrapped closing leading ${at}`).toBeGreaterThanOrEqual(1.4);
-    expect(new Set(composition.lefts).size, `the hero and the sections share one left edge ${at}`).toBe(1);
-    if (beside) {
-      expect(composition.heroWords.right, `the film stands beside the words ${at}`).toBeLessThanOrEqual(composition.film.left);
-      expect(composition.film.width, `the film leads the hero ${at}`).toBeGreaterThan(composition.heroWords.width);
-    } else {
-      expect(composition.heroWords.bottom, `the words come before the film ${at}`).toBeLessThanOrEqual(composition.film.top);
-    }
-    expect(composition.film.bottom, `the tags close the hero ${at}`).toBeLessThanOrEqual(composition.pillars.top);
+    for (const center of composition.centers) expect(Math.abs(center - composition.view / 2), `the words stand in the middle ${at}`).toBeLessThanOrEqual(1);
+    expect(composition.heroWords.bottom, `the words come before the field ${at}`).toBeLessThanOrEqual(composition.field.top);
+    expect([composition.field.left, composition.field.width], `the field runs from edge to edge ${at}`).toEqual([0, composition.view]);
+    expect(composition.field.top, `the field shows on the first screen ${at}`).toBeLessThan(900 * 0.6);
+    expect(composition.field.bottom, `the harnesses come after the field ${at}`).toBeLessThanOrEqual(composition.agents.top);
     expect(composition.open, `the hero and mission share the page ground ${at}`).toEqual([true, true]);
     if (missionBeside) {
       expect(composition.missionWords.right, `mission text leads left ${at}`).toBeLessThan(composition.missionArt.left);

@@ -30,34 +30,19 @@ footer:
 hero:
   title: the open-source commons for agent transcripts
   lede: Share the sessions from your coding harness. Peasant hides secrets and personal details first.
-  pillars: [permissioned sharing, open source, works with many harnesses, data attribution]
-  # how the four tags sit at each width, as tags per line: one row, two and two, or one column; never a lone tag
-  # after a pair
-  tagRows:
-    - { width: 1440, rows: [4] }
-    - { width: 768, rows: [2, 2] }
-    - { width: 390, rows: [1, 1, 1, 1] }
-    - { width: 360, rows: [1, 1, 1, 1] }
-  # the film beside the words: a still in the page, the film once the page has loaded. Its accessible name tells what
-  # happens in it, in these words.
-  film:
-    label: [Claude Code, key, hidden, published, collective]
-    # what each file may weigh, in bytes
-    budgets:
-      - { file: hero-film-still.webp, max: 40000 }
-      - { file: hero-film.mp4, max: 1450000 }
-      - { file: hero-film-small.mp4, max: 850000 }
-    # the film stands beside the words from 1024 wide and under them below that; a phone gets the small file
-    layouts:
-      - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, beside: false, missionBeside: false, missionArtMax: 224 }
-      - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, beside: false, missionBeside: false, missionArtMax: 224 }
-      - { name: tablet-light, width: 768, colorScheme: light, file: hero-film.mp4, beside: false, missionBeside: true, missionArtMax: 448 }
-      - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film.mp4, beside: false, missionBeside: true, missionArtMax: 448 }
-      - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film.mp4, beside: true, missionBeside: true, missionArtMax: 448 }
-      - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film.mp4, beside: true, missionBeside: true, missionArtMax: 448 }
-      - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film.mp4, beside: true, missionBeside: true, missionArtMax: 448 }
-  # the title keeps its three lines at every width
-  titleLines: [the open-source, commons for, agent transcripts]
+  # the widths where the lede must not end on a word or two
+  ledeWidths: [1440, 768, 390, 360]
+  # the words in one centred column, the field under them from edge to edge
+  layouts:
+    - { name: phone-light, width: 390, colorScheme: light, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
+    - { name: phone-dark, width: 390, colorScheme: dark, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
+    - { name: tablet-light, width: 768, colorScheme: light, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: tablet-dark, width: 768, colorScheme: dark, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: laptop-dark, width: 1024, colorScheme: dark, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-light, width: 1440, colorScheme: light, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-dark, width: 1440, colorScheme: dark, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+  # the field stands still for good by now, in milliseconds
+  settledBy: 5000
   primary: { label: share a session, target: install }
   secondary: { label: see one, target: session }
 # the band under the hero: the harnesses peasant reads, each led by its mark

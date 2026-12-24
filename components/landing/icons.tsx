@@ -1,7 +1,6 @@
 import type { LandingIconName } from "@/lib/landing";
 import {
   BookOpen,
-  Bot,
   Building2,
   ChartNoAxesColumn,
   Check,
@@ -43,7 +42,6 @@ const ICONS: Record<LandingIconName, ComponentType<SVGProps<SVGSVGElement>>> = {
   company: Building2,
   record: CircleDot,
   review: ShieldCheck,
-  bot: Bot,
   zap: Zap,
   book: BookOpen,
   stamp: Stamp,
