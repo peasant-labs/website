@@ -32,24 +32,8 @@ export const HERO = {
   title: "the open-source commons for agent transcripts",
   titlePhrases: ["the open-source", "commons for", "agent transcripts"],
   lede: "Share the sessions from your coding harness. Peasant hides secrets and personal details first.",
-  pillars: [
-    { text: "permissioned sharing", icon: "lock" },
-    { text: "open source", icon: "code" },
-    { text: "works with many harnesses", icon: "bot" },
-    { text: "data attribution", icon: "stamp" },
-  ],
   primary: { label: "share a session", href: "#install" },
   secondary: { label: "see one", href: "#session" },
-  /* the film, silent and seventeen seconds long; the still is the frame it ends on */
-  film: {
-    label:
-      "A Claude Code session opens in Peasant. The key in it is hidden, then the session is published and shared with a collective.",
-    still: "/art/hero-film-still.webp",
-    wide: "/art/hero-film.mp4",
-    small: "/art/hero-film-small.mp4",
-    width: 1280,
-    height: 720,
-  },
 } as const;
 
 /*
@@ -87,7 +71,6 @@ export type LandingIconName =
   | "company"
   | "record"
   | "review"
-  | "bot"
   | "zap"
   | "book"
   | "stamp";

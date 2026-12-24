@@ -1,8 +1,7 @@
 import { Art } from "@/components/art";
 import { AgentMarquee } from "@/components/landing/agent-marquee";
 import { GetStarted } from "@/components/landing/get-started";
-import { HeroFilm } from "@/components/landing/hero-film";
-import { LandingIcon } from "@/components/landing/icons";
+import { HeroField } from "@/components/landing/hero-field";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { SessionWindows } from "@/components/landing/session-windows";
 import { SessionPhone } from "@/components/landing/session-phone";
@@ -39,7 +38,7 @@ export default function Home() {
     <SiteShell landing>
       <main id="content" className="lp" tabIndex={-1}>
         <section className="lp-sec lp-hero" aria-labelledby="hero-title">
-          <div className="site-wrap lp-hero-inner">
+          <div className="site-wrap">
             <div className="lp-hero-words">
               <h1 id="hero-title" data-fade>
                 {HERO.titlePhrases.map((phrase, index) => (
@@ -55,23 +54,13 @@ export default function Home() {
                 <a className="btn btn-primary site-btn site-btn-xl" href={HERO.primary.href}>
                   {HERO.primary.label}
                 </a>
-                <a className="btn btn-secondary site-btn site-btn-xl" href={HERO.secondary.href}>
+                <a className="lp-hero-more" href={HERO.secondary.href}>
                   {HERO.secondary.label}
                 </a>
               </div>
             </div>
-            <HeroFilm />
           </div>
-          <div className="site-wrap">
-            <ul className="lp-pillars" data-fade style={fade(3)}>
-              {HERO.pillars.map((pillar) => (
-                <li key={pillar.text}>
-                  <LandingIcon name={pillar.icon} className="lp-pillar-ic" />
-                  {pillar.text}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <HeroField />
         </section>
 
         <AgentMarquee />

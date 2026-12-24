@@ -14,14 +14,9 @@ export type LandingFixture = {
   hero: {
     title: string;
     lede: string;
-    pillars: string[];
-    tagRows: Array<{ width: number; rows: number[] }>;
-    film: {
-      label: string[];
-      budgets: Array<{ file: string; max: number }>;
-      layouts: Array<{ name: string; width: number; colorScheme: "light" | "dark"; file: string; beside: boolean; missionBeside: boolean; missionArtMax: number }>;
-    };
-    titleLines: string[];
+    ledeWidths: number[];
+    layouts: Array<{ name: string; width: number; colorScheme: "light" | "dark"; titleLines: string[]; missionBeside: boolean; missionArtMax: number }>;
+    settledBy: number;
     primary: { label: string; target: string };
     secondary: { label: string; target: string };
   };
@@ -125,11 +120,8 @@ export function loadLandingFixture(): LandingFixture {
     throw new Error("The graph fixture must retain both real viewer hosts in both themes.");
   }
   const requiredHeroLayouts = ["phone-light", "phone-dark", "tablet-light", "tablet-dark", "laptop-dark", "desktop-light", "desktop-dark"];
-  if (JSON.stringify(root.hero.film.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredHeroLayouts)) {
-    throw new Error("The hero fixture must retain both themes on phone, tablet and desktop, and the narrowest screen with the film beside the words.");
-  }
-  if (JSON.stringify(root.hero.film.budgets.map((row) => row.file).sort()) !== JSON.stringify(["hero-film-small.mp4", "hero-film-still.webp", "hero-film.mp4"])) {
-    throw new Error("The hero fixture must hold a budget for the still and for both films.");
+  if (JSON.stringify(root.hero.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredHeroLayouts)) {
+    throw new Error("The hero fixture must retain both themes on phone, tablet and desktop, and a laptop between them.");
   }
   const requiredDemoWindows = ["term", "front", "x"];
   if (JSON.stringify(root.session.windows.order) !== JSON.stringify(requiredDemoWindows)

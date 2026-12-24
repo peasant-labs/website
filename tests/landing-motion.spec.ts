@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { loadLandingFixture, PHONE } from "./landing-fixture";
 import { openViewerFilters } from "./landing-viewer";
 
@@ -343,120 +343,66 @@ test("a heading that mounts after load is still revealed", async ({ page }) => {
   await expect(page.locator("#late")).toHaveAttribute("data-shown", "true");
 });
 
-/** what the hero film did on the page: every state it wore, and the layout shift the reader saw */
-async function watchFilm(page: Page) {
-  await page.addInitScript(() => {
-    const log = { shift: 0, largest: [] as string[] };
-    Object.assign(window, { filmLog: log });
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) log.largest.push((entry as unknown as { element?: Element }).element?.className ?? "");
-    }).observe({ type: "largest-contentful-paint", buffered: true });
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number }>) log.shift += entry.value;
-    }).observe({ type: "layout-shift", buffered: true });
+/** the field's picture as drawn: how much of it has ink, and a mark that changes with any stroke */
+const pictureOf = (page: Page) =>
+  page.locator(".lp-field-board").evaluate((board: HTMLCanvasElement) => {
+    const { data } = board.getContext("2d")!.getImageData(0, 0, board.width, board.height);
+    let ink = 0;
+    let mark = 0;
+    for (let at = 3; at < data.length; at += 4) {
+      if (data[at]! > 0) ink += 1;
+      mark = (mark * 31 + data[at]!) % 1_000_000_007;
+    }
+    return { ink, mark };
   });
-}
-const shiftOf = (page: Page) => page.evaluate(() => (window as unknown as { filmLog: { shift: number } }).filmLog.shift);
-/** what the browser timed the page's arrival by, each larger than the one before */
-const largestOf = (page: Page) =>
-  page.evaluate(() => (window as unknown as { filmLog: { largest: string[] } }).filmLog.largest);
-/** the film's files as they are asked for, by name */
-function filmRequests(page: Page) {
-  const names: string[] = [];
-  page.on("request", (request) => {
-    const name = new URL(request.url()).pathname.split("/").at(-1)!;
-    if (name.endsWith(".mp4")) names.push(name);
-  });
-  return names;
-}
-/** where layout puts the film, whatever its entrance is doing to it */
-const placeOf = (film: Locator) =>
-  film.evaluate((figure: HTMLElement) => ({ top: figure.offsetTop, left: figure.offsetLeft, width: figure.offsetWidth, height: figure.offsetHeight }));
-const clockOf = (film: Locator) => film.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime);
 
-test("the hero's film stays inside its budget", async ({ request }) => {
-  for (const { file, max } of fixture.hero.film.budgets) {
-    const response = await request.get(`/art/${file}`);
-    expect(response.status(), file).toBe(200);
-    expect((await response.body()).length, `${file} grew past its budget`).toBeLessThanOrEqual(max);
-  }
-});
-
-for (const { name, width, colorScheme, file } of fixture.hero.film.layouts) {
-  test(`the hero shows a still, then plays its film without moving the page: ${name}`, async ({ page }) => {
+for (const { name, width, colorScheme } of fixture.hero.layouts) {
+  test(`the hero's field stands up once, settles, and moves nothing else: ${name}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 900 });
-    await watchFilm(page);
-    const requests = filmRequests(page);
-    const html = await (await page.request.get("/")).text();
-    expect(html, "the still is in the page itself").toContain("hero-film-still.webp");
-    expect(html, "the film is not").not.toContain(".mp4");
-
+    await page.addInitScript(() => {
+      const seen = { shift: 0 };
+      Object.assign(window, { seen });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as Array<PerformanceEntry & { value: number }>) seen.shift += entry.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
     await page.goto("/");
-    const film = page.locator(".lp-film");
-    const picture = page.getByRole("img", { name: new RegExp(fixture.hero.film.label.join(".*")) });
-    await expect(picture).toHaveCount(1);
-    await film.scrollIntoViewIfNeeded();
-    const before = await placeOf(film);
-    expect(before.width / before.height, "the film's place is held in its own shape").toBeCloseTo(16 / 9, 1);
-    await expect(film).toHaveAttribute("data-film", "playing");
-    await expect.poll(() => clockOf(film)).toBeGreaterThan(0.3);
-    expect(new Set(requests), "one file, the one for this width").toEqual(new Set([file]));
-    expect(await placeOf(film)).toEqual(before);
-    expect(await largestOf(page), "the page has arrived without the film").not.toContain("lp-film-video");
-    expect(await shiftOf(page), "nothing on the page moved").toBeLessThan(0.01);
-    // it is a picture that moves: nothing to press, nothing to stop at
-    await expect(film.locator("button, a, [tabindex='0'], video[controls]")).toHaveCount(0);
-    expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.muted)).toBe(true);
+    const board = page.locator(".lp-field-board");
+    await expect(board).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+    const settled = await pictureOf(page);
+    expect(settled.ink, "the field is drawn").toBeGreaterThan(500);
+    await page.waitForTimeout(400);
+    expect(await pictureOf(page), "it stays still").toEqual(settled);
+    expect(await page.evaluate(() => (window as unknown as { seen: { shift: number } }).seen.shift), "nothing on the page moved").toBeLessThan(0.01);
+    // a picture that repeats the words: nothing to read, press or stop at
+    await expect(page.locator('.lp-field[aria-hidden="true"]')).toHaveCount(1);
+    await expect(page.locator(".lp-field").locator("button, a, [tabindex]")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
 }
 
-test("the hero's film holds while it is out of view and rests on its still at the end", async ({ page }) => {
+test("the hero's field is still at once for reduced motion, and follows the theme and the width", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const film = page.locator(".lp-film");
-  await expect(film).toHaveAttribute("data-film", "playing");
-  await page.locator("#install").scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 400));
-  await expect(film).toHaveAttribute("data-film", "paused");
-  const held = await clockOf(film);
-  await page.waitForTimeout(400);
-  expect(await clockOf(film)).toBe(held);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(film).toHaveAttribute("data-film", "playing");
-
-  await film.locator("video").evaluate((video: HTMLVideoElement) => { video.currentTime = video.duration - 0.2; });
-  await expect(film).toHaveAttribute("data-film", "still");
-  expect(await film.locator("img").evaluate((image) => getComputedStyle(image).opacity)).not.toBe("0");
-  // once is enough: coming back to it does not start it again
-  await page.locator("#install").scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(400);
-  await expect(film).toHaveAttribute("data-film", "still");
-});
-
-test("reduced motion gets the still alone, and stops a film that is playing", async ({ page }) => {
-  const requests = filmRequests(page);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const film = page.locator(".lp-film");
-  await expect(film.locator("img")).toBeVisible();
-  await expect(film).toHaveAttribute("data-film", "still");
-  expect(requests, "the film is never fetched").toEqual([]);
-
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(film).toHaveAttribute("data-film", "playing");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(film).toHaveAttribute("data-film", "still");
-  expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
-});
-
-test("a film that cannot play leaves the still", async ({ page }) => {
-  await page.route("**/*.mp4*", (route) => route.abort());
-  await page.goto("/", { waitUntil: "networkidle" });
-  const film = page.locator(".lp-film");
-  await expect(film).toHaveAttribute("data-film", "still");
-  await expect(film.locator("img")).toBeVisible();
+  const board = page.locator(".lp-field-board");
+  await expect(board).toHaveAttribute("data-field", "still", { timeout: 1000 });
+  const wide = await pictureOf(page);
+  expect(wide.ink).toBeGreaterThan(500);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect.poll(async () => (await pictureOf(page)).ink).toBeLessThan(wide.ink);
+  const colorAt = () =>
+    board.evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      let light = 0;
+      let count = 0;
+      for (let at = 0; at < data.length; at += 4) if (data[at + 3]! > 200) { light += data[at + 1]!; count += 1; }
+      return light / count;
+    });
+  const dark = await colorAt();
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+  await expect.poll(colorAt).toBeLessThan(dark - 40);
 });
 
 for (const theme of fixture.session.windows.themes) {

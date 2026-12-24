@@ -83,7 +83,6 @@
 .lp-agents {
   overflow: hidden;
   padding-block: var(--sp-6);
-  border-block: var(--bd);
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
 
@@ -154,25 +153,19 @@
 
 /* hero */
 
-/* the words on the content's left edge; from a laptop's width, the film beside them */
+/* one centred column, read from top to bottom: the words, then the field alone under them */
 .lp-hero {
-  padding-block: var(--sp-7) var(--sp-6);
-}
-
-.lp-hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-5);
+  padding-block: var(--sp-7);
 }
 
 .lp-hero-words {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--sp-5);
+  text-align: center;
 }
 
-/* the title grows with a phone's width, so its longest line fills the column and never breaks */
+/* the title grows with the screen: three short lines on a phone, two above that */
 .lp-hero h1 {
   color: var(--ink-strong);
   font-family: var(--font-display);
@@ -180,10 +173,21 @@
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .lp-hero-phrase {
   display: block;
+}
+
+@media (min-width: 40rem) {
+  .lp-hero h1 {
+    font-size: clamp(var(--fs-hero), 5vw, 3.5rem);
+  }
+
+  .lp-hero-phrase {
+    display: inline;
+  }
 }
 
 /* balanced: two short sentences, so no line is left with a word or two */
@@ -194,134 +198,62 @@
   text-wrap: balance;
 }
 
+/* one button, and a plain link beside it, so a single thing asks to be pressed */
 .lp-ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-4);
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3) var(--sp-5);
   margin-block-start: var(--sp-2);
 }
 
-/* on a phone the two actions share the column's width */
+.lp-hero-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-comfortable);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.35em;
+}
+
+.lp-hero-more:hover {
+  color: var(--ink-strong);
+  text-decoration-color: currentColor;
+}
+
 @media (max-width: 47.99rem) {
-  .lp-ctas {
-    justify-self: stretch;
-    gap: var(--sp-3);
-  }
-
-  .lp-ctas .site-btn-xl {
-    flex: 1 1 auto;
-  }
-
-  .lp-ctas .site-btn-xl,
   .site-foot-close .site-foot-actions .site-btn-xl {
     padding-inline: var(--sp-4);
   }
 }
 
-/*
- * The film has no frame. Its black ground takes the page's own colour (lighten
- * keeps whichever is lighter), its edges fade, and its place is held in its own
- * shape before anything loads. The light theme turns it to ink on paper: light
- * for dark, with the hues turned back so its amber stays amber.
- */
-.lp-film {
-  position: relative;
-  margin: 0;
-  aspect-ratio: 16 / 9;
-  mix-blend-mode: lighten;
-  filter: contrast(1.06) brightness(1.2);
-  mask-image:
-    linear-gradient(to right, transparent, #000 9%, #000 93%, transparent),
-    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
-  mask-composite: intersect;
+@media (min-width: 64rem) {
+  .lp-hero {
+    padding-block: calc(var(--sp-8) + var(--sp-5)) var(--sp-7);
+  }
 }
 
-:root[data-theme="light"] .lp-film {
-  mix-blend-mode: multiply;
-  filter: invert(1) hue-rotate(180deg) brightness(1.06);
+/* the field under the words, from edge to edge of the screen, fading into the page at its top and its foot */
+.lp-field {
+  --field-ink: var(--ink-2);
+  --field-dim: var(--rule-strong);
+  --field-ripe: var(--amber);
+
+  height: clamp(18rem, 48vh, 30rem);
+  margin-block-start: var(--sp-6);
+  font-family: var(--font-mono);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 70%, transparent);
 }
 
-.lp-film-still,
-.lp-film-video {
-  position: absolute;
-  inset: 0;
+.lp-field-board {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: opacity var(--dur-3) ease;
-}
-
-/* a hair smaller than the still, so that the film never counts as a new, larger thing to have waited for */
-.lp-film-video {
-  inset: 0.5px;
-  width: calc(100% - 1px);
-  height: calc(100% - 1px);
-}
-
-.lp-film[data-film="still"] .lp-film-video,
-.lp-film:not([data-film="still"]) .lp-film-still {
-  opacity: 0;
-}
-
-/* the film reaches into the page's margin, so the words in it start where its faded edge ends */
-@media (min-width: 64rem) {
-  .lp-hero {
-    padding-block-start: var(--sp-5);
-  }
-
-  .lp-hero-inner {
-    grid-template-columns: 27.75rem minmax(0, 1fr);
-    gap: 0;
-    min-block-size: 35.75rem;
-  }
-
-  .lp-film {
-    margin-inline-end: calc(var(--sp-6) * -1);
-  }
-}
-
-/* what the product stands on: four plain tags that close the hero, in one row across the content */
-.lp-pillars {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-3) var(--sp-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  letter-spacing: 0;
-}
-
-/* where the four tags no longer fit one line, they sit two and two rather than three and one */
-@media (max-width: 54.99rem) {
-  .lp-pillars {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* a phone has no room for two and two, so they stand in one column, their icons in line */
-@media (max-width: 29.99rem) {
-  .lp-pillars {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.lp-pillars li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-/* the tags' icons stay in ink, so amber is left to the button and the film's own accents */
-.lp-pillar-ic {
-  flex: none;
-  width: var(--ic-md);
-  height: var(--ic-md);
-  color: var(--ink-3);
 }
 
 /* use cases */
