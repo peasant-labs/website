@@ -51,7 +51,7 @@ hero:
     pause: pause the film
     play: play the film
     # slow enough to read: the least it lasts, in seconds
-    seconds: 40
+    seconds: 20
     # its widest, and the least of it a 900px-high desktop screen shows before any scrolling
     maxWidth: 928
     firstScreen: 0.6
@@ -60,8 +60,8 @@ hero:
     # what each file may weigh, in bytes
     budgets:
       - { file: hero-film-still.webp, max: 40000 }
-      - { file: hero-film.mp4, max: 2300000 }
-      - { file: hero-film-small.mp4, max: 1350000 }
+      - { file: hero-film.mp4, max: 700000 }
+      - { file: hero-film-small.mp4, max: 400000 }
   # the field stands still for good by now, in milliseconds
   settledBy: 5000
   # after that it moves only with the reader's cursor: where the cursor rests, as shares of the hero's width and height
