@@ -72,6 +72,8 @@ hero:
 agents:
   label: works with
   names: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
+  # at these widths no harness is in view twice
+  widths: [390, 1440, 1920]
 # the sections after the hero, in reading order: id and heading
 sections:
   - { id: install, heading: "install, then open a session" }
@@ -128,8 +130,8 @@ useCases:
       label: developers
       capabilities: ["find any past session", "license your work"]
       details:
-        - "Search and open your past sessions from supported agents, all kept on your computer."
-        - "Attach licenses to your transcripts under CC0, CC BY, CC BY-SA, or other."
+        - "Search and open past sessions from your harnesses, all kept on your computer."
+        - "License your transcripts under CC0, CC BY or CC BY-SA."
       # each capability's own picture, in caption order: public/art/<name>-light.png and -dark.png
       pictures: [uc-lantern, uc-scroll]
     - id: auditors
@@ -144,13 +146,13 @@ useCases:
       capabilities: ["start a private collective", "host it yourself"]
       details:
         - "Create a private collective for your development team, class or lab."
-        - "Self-host village on your own servers, so your transcripts never leave infrastructure you control."
+        - "Run peasant online on your own servers, so your transcripts never leave infrastructure you control."
       # each capability's own picture, in caption order: public/art/<name>-light.png and -dark.png
       pictures: [uc-chest, uc-door]
 how:
   steps:
-    - title: record
-      body: "Peasant reads coding agent sessions on your computer."
+    - title: index
+      body: "Peasant finds the sessions your harness keeps on your computer."
     - title: review
       body: Before anything leaves your computer, peasant hides keys and passwords, emails and phone numbers, and your username in file paths, and shows you what it hid.
     - title: publish
@@ -158,17 +160,19 @@ how:
   publishLabel: publish
   # the smallest any word in a scene may render, in px, on a wide screen and on a phone
   readable: { wide: 14, phone: 12 }
+  # where a finished frame may not cut a line of text or the window's bar in half
+  frames: [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 360, height: 740 }]
   # what each scene shows on its finished frame, read from the real components
   finals:
-    - { scene: record, texts: ["Welcome to Claude Code!", "> /peasant", 'peasant: opened "fix the staging 403" · not published', "fix the staging 403", "not published"] }
+    - { scene: index, texts: ["Welcome to Claude Code!", "> /peasant", 'peasant: opened "fix the staging 403" · not published', "fix the staging 403", "not published", "Uploads to staging fail with a 403."] }
     - { scene: review, texts: ["3 matches", "<AWS_ACCESS_KEY>", "<EMAIL>", "/Users/<USER>/src/shop/.env"] }
     - { scene: publish, texts: ["fix the staging 403", "published", "eval-crowd"] }
 # One terminal command starts installation and local setup; the second block is
 # a prompt for the agent, never another command the terminal executes.
 install:
   platforms:
-    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: "installs Peasant, then starts setup" }
-    - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" }
+    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" }
+    - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" }
   steps: [install, open a session]
   # from the terminal: every session on this computer
   terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser, with every session on your computer" }
@@ -180,11 +184,13 @@ install:
     prompt:
       - "Run `peasant open` to show me this session in Peasant."
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
-  guide: { label: more ways to install and run, href: "/docs#install" }
+  guide: { label: what the installer does, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   # where the command has the room, it stands on one line
   oneLine: { pages: [/, /docs], widths: [1024, 1280, 1440] }
   copyTarget: 44
+  # a command's words and its copy icon share one middle: how far apart they may stand, in px
+  offCentre: 1
 
 session:
   # one window on the page's column, its messages under it in level rows of equal cards: how many stand in a row
@@ -206,6 +212,8 @@ session:
         - { name: laptop reader, width: 1280 }
         - { name: compact laptop, width: 1024 }
         - { name: tablet, width: 768 }
+    # the least room, in px, between the demo and the first message
+    messagesClear: 40
   label: a sample session
   # the viewer names the sample by this short title; its id is shown nowhere
   title: rewrite billing retries

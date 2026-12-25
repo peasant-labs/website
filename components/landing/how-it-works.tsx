@@ -1,7 +1,7 @@
 "use client";
 
+import { INDEX_SCENE } from "@/components/landing/scenes/index-sessions";
 import { PUBLISH_SCENE } from "@/components/landing/scenes/publish";
-import { RECORD_SCENE } from "@/components/landing/scenes/record";
 import { REVIEW_SCENE } from "@/components/landing/scenes/review";
 import { SceneStage, type SceneDefinition } from "@/components/landing/scenes/stage";
 import { useHeldProgress, useOnScreen, useReducedMotion } from "@/components/landing/use-motion";
@@ -10,12 +10,12 @@ import { withCommands } from "@/components/landing/inline-code";
 import { HOW } from "@/lib/landing";
 import { useLayoutEffect, useRef, useState } from "react";
 
-const SCENES: readonly SceneDefinition[] = [RECORD_SCENE, REVIEW_SCENE, PUBLISH_SCENE];
+const SCENES: readonly SceneDefinition[] = [INDEX_SCENE, REVIEW_SCENE, PUBLISH_SCENE];
 
 /**
  * How it works, three steps that play on their own. While the section can be
  * seen, the current step's scene plays through, and as it finishes the next
- * step takes over: record, review, publish, then record again. The current
+ * step takes over: index, review, publish, then index again. The current
  * step's bar, along its bottom rule, fills with its scene, so the next step
  * never comes as a surprise.
  *

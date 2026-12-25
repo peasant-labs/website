@@ -23,7 +23,7 @@ export type LandingFixture = {
     primary: { label: string; target: string };
     secondary: { label: string; target: string };
   };
-  agents: { label: string; names: string[] };
+  agents: { label: string; names: string[]; widths: number[] };
   sections: Array<{ id: string; heading: string }>;
   removed: string[];
   useCases: {
@@ -42,10 +42,11 @@ export type LandingFixture = {
     steps: Array<{ title: string; body: string }>;
     publishLabel: string;
     readable: { wide: number; phone: number };
+    frames: Array<{ width: number; height: number }>;
     finals: Array<{ scene: string; texts: string[] }>;
   };
   install: {
-    platforms: Array<{ label: string; command: string; note: string }>;
+    platforms: Array<{ label: string; command: string; shell: boolean; note: string }>;
     steps: string[];
     terminal: { title: string; command: string; note: string };
     harness: { title: string; note: string; copy: string; prompt: string[] };
@@ -54,12 +55,14 @@ export type LandingFixture = {
     phoneWidths: number[];
     oneLine: { pages: string[]; widths: number[] };
     copyTarget: number;
+    offCentre: number;
   };
   session: {
     stage: {
       themes: Array<"light" | "dark">;
       layouts: Array<{ name: string; width: number; inRow: number }>;
       controls: { bodyFont: string; minProseWidth: number; cases: Array<{ name: string; width: number }> };
+      messagesClear: number;
     };
     label: string;
     title: string;

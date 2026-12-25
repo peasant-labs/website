@@ -8,14 +8,15 @@ import { MetaItem, ProviderIcon, ProviderName, PublishBar, PublishStateLabel } f
 const noop = () => {};
 
 /*
- * The local session page, as the browser shows it in the record and publish
- * scenes, reduced to what the story needs: the short title, the agent's mark
- * and one figure, the publish state with its one action, and two lines of the
- * transcript. Its state crossfades in place, so publishing moves nothing.
+ * The local session page, as the browser shows it in the index and publish
+ * scenes, reduced to what the story needs: the short title, the harness's mark
+ * and one figure, the publish state, and two lines of the transcript. Only the
+ * publish scene shows the action. Its state crossfades in place, so publishing
+ * moves nothing.
  */
-export function SessionPage({ published = false }: { published?: boolean }) {
+export function SessionPage({ published = false, action = true }: { published?: boolean; action?: boolean }) {
   return (
-    <div className="scn-page">
+    <div className="scn-page" data-focus="page">
       <div className="scn-page-top" data-focus="page-head">
         <h3 className="scn-page-title">{SAMPLE_TITLE}</h3>
         <div className="scn-page-meta">
@@ -24,7 +25,7 @@ export function SessionPage({ published = false }: { published?: boolean }) {
         </div>
         <div className="scn-page-state" data-focus="page-state">
           <Swap on={published ? 1 : 0}>
-            <PublishBar state="not-published" onAction={noop} />
+            {action ? <PublishBar state="not-published" onAction={noop} /> : <span className="scn-published"><PublishStateLabel state="not-published" /></span>}
             <span className="scn-published">
               <PublishStateLabel state="published" />
               <MetaItem icon={Users}>{SAMPLE_COLLECTIVE.name}</MetaItem>

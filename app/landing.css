@@ -76,7 +76,6 @@
   font-size: var(--site-title-fs);
   font-weight: 700;
   letter-spacing: -0.02em;
-  word-spacing: -0.2em;
   line-height: 1.12;
   text-wrap: balance;
 }
@@ -96,9 +95,11 @@
 .lp-agents-row {
   display: flex;
   align-items: center;
-  gap: clamp(3rem, 6vw, 5rem);
+  /* wider than the screen by more than the widest name, so no harness is ever in view twice */
+  min-width: calc(100vw + 16rem);
+  justify-content: space-around;
   margin: 0;
-  padding: 0 clamp(3rem, 6vw, 5rem) 0 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -106,6 +107,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-4);
+  /* half the least room between two harnesses, on each side */
+  padding-inline: clamp(1.5rem, 3vw, 2.5rem);
   color: var(--ink-strong);
   font-family: var(--font-mono);
   font-size: var(--fs-md);
@@ -150,6 +153,7 @@
   flex-wrap: wrap;
   justify-content: center;
   row-gap: var(--sp-4);
+  min-width: 0;
   padding-inline: var(--gutter);
 }
 
@@ -176,7 +180,6 @@
   /* a monospaced face sets wide gaps; at this size they are drawn in so the title reads as one phrase */
   line-height: 1.15;
   letter-spacing: -0.03em;
-  word-spacing: -0.22em;
   text-wrap: balance;
 }
 
@@ -705,7 +708,6 @@
   font-size: var(--site-title-fs);
   font-weight: 700;
   letter-spacing: -0.02em;
-  word-spacing: -0.2em;
   line-height: 1.12;
   text-wrap: balance;
 }
@@ -1495,7 +1497,7 @@
   padding: 7px 10px;
 }
 
-/* in the record scene the TUI keeps to one line of welcome, with a line's space between its parts */
+/* in the index scene the TUI keeps to one line of welcome, with a line's space between its parts */
 .scn-screen .cc {
   gap: 17px;
   padding: 10px 12px;
@@ -1513,8 +1515,8 @@
 
 /* ---------- the scenes' windows and pages ---------- */
 
-/* record: Claude Code in Terminal, then Safari on the session it opened */
-.scn-rec-term {
+/* index: Claude Code in Terminal, then Safari on the session it opened */
+.scn-idx-term {
   position: absolute;
   inset-block-start: 56px;
   inset-inline-start: 56px;
@@ -1522,7 +1524,7 @@
   height: 340px;
 }
 
-.scn-rec-browser {
+.scn-idx-browser {
   position: absolute;
   inset-block-start: 40px;
   inset-inline-start: 440px;
@@ -1723,7 +1725,7 @@
   height: 24px;
 }
 
-.scn-camera[data-compact] .scn-rec-term {
+.scn-camera[data-compact] .scn-idx-term {
   inset-block-start: 8px;
   inset-inline-start: 6px;
   width: 348px;
@@ -1737,11 +1739,12 @@
   line-height: 19px;
 }
 
-.scn-camera[data-compact] .scn-rec-browser {
-  inset-block-start: 28px;
-  inset-inline-start: 14px;
-  width: 340px;
-  height: 242px;
+/* over the whole of Terminal, so no sliver of its bar shows above */
+.scn-camera[data-compact] .scn-idx-browser {
+  inset-block-start: 6px;
+  inset-inline-start: 6px;
+  width: 348px;
+  height: 272px;
 }
 
 .scn-camera[data-compact] .scn-page {
@@ -2127,7 +2130,8 @@
 .lp-session-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-4);
+  /* well apart: the session ends, then people talk about it */
+  gap: var(--sp-8);
 }
 .lp-session-wide { min-width: 0; }
 .lp-session-win .mac-body {
@@ -2410,7 +2414,6 @@
   max-inline-size: none;
   font-size: clamp(var(--fs-xl), 4.2vw, 3.25rem);
   letter-spacing: -0.03em;
-  word-spacing: -0.22em;
   line-height: 1.3;
 }
 

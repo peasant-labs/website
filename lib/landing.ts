@@ -81,7 +81,7 @@ export type LandingIconName =
   | "team"
   | "terminal"
   | "company"
-  | "record"
+  | "index"
   | "review"
   | "zap"
   | "book"
@@ -190,13 +190,13 @@ export const USE_CASES = {
         {
           text: "find any past session",
           detail:
-            "Search and open your past sessions from supported agents, all kept on your computer.",
+            "Search and open past sessions from your harnesses, all kept on your computer.",
           icon: "search",
           art: capabilityArt("uc-lantern", "a lantern with amber glass"),
         },
         {
           text: "license your work",
-          detail: "Attach licenses to your transcripts under CC0, CC BY, CC BY-SA, or other.",
+          detail: "License your transcripts under CC0, CC BY or CC BY-SA.",
           icon: "stamp",
           art: capabilityArt("uc-scroll", "a written scroll with an amber wax seal"),
         },
@@ -230,7 +230,7 @@ export const USE_CASES = {
         },
         {
           text: "host it yourself",
-          detail: "Self-host village on your own servers, so your transcripts never leave infrastructure you control.",
+          detail: "Run peasant online on your own servers, so your transcripts never leave infrastructure you control.",
           icon: "company",
           art: capabilityArt("uc-door", "an arched door with an amber note pinned to it"),
         },
@@ -243,12 +243,12 @@ export const HOW = {
   title: "how it works",
   steps: [
     {
-      id: "record",
-      title: "record",
-      icon: "record",
-      body: "Peasant reads coding agent sessions on your computer.",
+      id: "index",
+      title: "index",
+      icon: "index",
+      body: "Peasant finds the sessions your harness keeps on your computer.",
       scene:
-        "in Claude Code in Terminal, /peasant is typed and peasant answers that it opened the session, not published; Safari then comes forward on the session's page, with publish as its one action",
+        "in Claude Code in Terminal, /peasant is typed and peasant answers that it opened the session, not published; Safari then comes forward with the session to read",
     },
     {
       id: "review",
@@ -278,10 +278,10 @@ export const HOW = {
  */
 export const INSTALL = {
   title: "install, then open a session",
-  guide: { label: "more ways to install and run", href: "/docs#install" },
+  guide: { label: "what the installer does", href: "/docs#install" },
   platforms: [
-    { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: "installs Peasant, then starts setup" },
-    { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" },
+    { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" },
+    { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" },
   ],
   install: "install",
   open: "open a session",
@@ -301,7 +301,7 @@ export const INSTALL = {
 } as const;
 
 /*
- * One session in three windows: Claude Code where it was recorded, the
+ * One session in three windows: Claude Code where it happened, the
  * published transcript in front, and the pull request's check over its corner.
  * The check's name and summary are village's own
  * (backend/internal/digest/render.go), for this sample's one transcript and its

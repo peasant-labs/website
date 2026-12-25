@@ -98,6 +98,16 @@ test("the agents drift past under the hero, hold when hovered, and stand still f
   expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe("running");
   await band.hover();
   expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe("paused");
+  // one lap long at least as the screen is wide: wherever the row stands, no harness is in view twice
+  for (const width of fixture.agents.widths) {
+    await page.setViewportSize({ width, height: 900 });
+    const [lap, widest] = await band.locator("ul").first().evaluate((row) => [
+      row.getBoundingClientRect().width,
+      Math.max(...[...row.children].map((item) => item.getBoundingClientRect().width)),
+    ]);
+    expect(lap! - widest!, `the row at ${width}`).toBeGreaterThanOrEqual(width);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
   // off screen it holds as well
   await page.mouse.move(0, 0);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -129,6 +139,7 @@ test("one demo stands on the page's column, its messages under it in level rows 
     );
     const boxes = await demo.evaluate((element) => { const box = element.getBoundingClientRect(); return { y: box.y, bottom: box.bottom, right: box.right }; });
     expect(bubbles).toHaveLength(fixture.messages.items.length);
+    expect(bubbles[0]!.y - boxes.bottom, `the messages stand clear of the demo, ${name}`).toBeGreaterThanOrEqual(fixture.session.stage.messagesClear);
     for (const [index, bubble] of bubbles.entries()) {
       const at = `message ${index + 1}, ${name}`;
       expect(bubble.x, at).toBeGreaterThanOrEqual(0);
@@ -482,6 +493,22 @@ test("the hero's field is still at once for reduced motion, and follows the them
   const dark = await colorAt();
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
   await expect.poll(colorAt).toBeLessThan(dark - 40);
+});
+
+test("a field with no width draws nothing and breaks nothing, and stands up once it has some", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const field = page.locator(".lp-field");
+  const board = field.locator(".wheat-board");
+  await expect(board).toHaveAttribute("data-field", "still");
+  await field.evaluate((element: HTMLElement) => { element.style.width = "0"; element.style.minWidth = "0"; });
+  await expect.poll(() => board.evaluate((canvas) => canvas.getBoundingClientRect().width)).toBe(0);
+  await page.waitForTimeout(300);
+  await field.evaluate((element: HTMLElement) => { element.style.width = ""; element.style.minWidth = ""; });
+  await expect.poll(async () => (await pictureOf(page)).ink).toBeGreaterThan(500);
+  expect(errors).toEqual([]);
 });
 
 for (const theme of fixture.session.stage.themes) {

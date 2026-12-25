@@ -3,7 +3,7 @@ import type { RedactionReview } from "@peasant-labs/fairtrade/ui";
 type RedactionMatch = NonNullable<Parameters<typeof RedactionReview>[0]["matches"]>[number];
 
 /*
- * The sample the three scenes share: one session, as peasant would record,
+ * The sample the three scenes share: one session, as peasant would index,
  * redact and publish it. Illustrative data, not a record of real work. The
  * scenes carry only the words their step needs, so the title is short.
  */

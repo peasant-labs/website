@@ -127,17 +127,73 @@ function keepInside(offset: number, view: number, screen: number) {
   return Math.min(0, Math.max(view - screen, offset));
 }
 
-function frameFor(box: Box, view: { w: number; h: number }, fill: number, screen: Screen, least = 0) {
-  const fit = Math.min((view.w * fill) / box.w, (view.h * fill) / box.h, MAX_ZOOM);
-  const scale = Math.max(fit, least);
-  // a box too big to show whole at the least scale is read from its top left, the way a reader comes to it
+type Lens = Readonly<{ x: number; y: number; scale: number }>;
+
+const lensTransform = ({ x, y, scale }: Lens) => `translate(${x}px, ${y}px) scale(${scale})`;
+
+/* the box in the middle of the view at this scale; one too big to show whole is read from its top left, the way a reader comes to it */
+function placed(box: Box, view: { w: number; h: number }, fill: number, screen: Screen, scale: number): Lens {
   const marginX = (view.w * (1 - fill)) / 2;
   const marginY = (view.h * (1 - fill)) / 2;
   const left = box.w * scale > view.w - 2 * marginX ? marginX - box.x * scale : view.w / 2 - (box.x + box.w / 2) * scale;
   const top = box.h * scale > view.h - 2 * marginY ? marginY - box.y * scale : view.h / 2 - (box.y + box.h / 2) * scale;
-  const x = keepInside(left, view.w, screen.width * scale);
-  const y = keepInside(top, view.h, screen.height * scale);
-  return `translate(${x}px, ${y}px) scale(${scale})`;
+  return {
+    x: keepInside(left, view.w, screen.width * scale),
+    y: keepInside(top, view.h, screen.height * scale),
+    scale,
+  };
+}
+
+/* how far a framing may slide, in view pixels, and how much its scale may change, to keep its edges clear */
+const SLIDE = 120;
+const RESCALE = Array.from({ length: 41 }, (_, step) => 0.9 + step / 100).sort((a, b) => Math.abs(a - 1) - Math.abs(b - 1));
+/* what one step of scale is worth in pixels of slide: sliding is the smaller change */
+const RESCALE_COST = 300;
+
+/*
+ * The framing for a box, moved as little as it takes for the view's top and
+ * bottom edges to cut nothing in half: not the window's bar, and not a line of
+ * text or a control. Where no such framing holds the box, it is the plain one.
+ */
+function frameFor(
+  box: Box,
+  view: { w: number; h: number },
+  fill: number,
+  screen: Screen,
+  least: number,
+  rows: readonly Box[],
+): Lens {
+  const fit = Math.min((view.w * fill) / box.w, (view.h * fill) / box.h, MAX_ZOOM);
+  const scale = Math.max(fit, least);
+  const plain = placed(box, view, fill, screen, scale);
+  let best = plain;
+  let cost = Infinity;
+  for (const factor of RESCALE) {
+    const tried = scale * factor;
+    if (tried < least || tried > MAX_ZOOM) continue;
+    const from = placed(box, view, fill, screen, tried);
+    const across = rows.filter((row) => row.x * tried + from.x < view.w && (row.x + row.w) * tried + from.x > 0);
+    for (let step = 0; step <= 2 * SLIDE; step += 1) {
+      const slide = (step % 2 ? 1 : -1) * Math.ceil(step / 2);
+      const spent = Math.abs(slide) + Math.abs(factor - 1) * RESCALE_COST;
+      if (spent >= cost) continue;
+      const y = from.y + slide;
+      if (keepInside(y, view.h, screen.height * tried) !== y) continue;
+      const top = box.y * tried + y;
+      const bottom = top + box.h * tried;
+      // one that fits stays whole; one too tall for the view may begin a line or two down
+      if (box.h * tried <= view.h && (top < -0.5 || bottom > view.h + 0.5)) continue;
+      const cuts = across.some((row) => {
+        const above = row.y * tried + y;
+        const below = above + row.h * tried;
+        return (above < -0.5 && below > 0.5) || (above < view.h - 0.5 && below > view.h + 0.5);
+      });
+      if (cuts) continue;
+      cost = spent;
+      best = { x: from.x, y, scale: tried };
+    }
+  }
+  return best;
 }
 
 /*
@@ -173,22 +229,102 @@ function settleMenuBar(camera: HTMLElement, transform: string, view: { w: number
   }
 }
 
+/* what has edges of its own, besides its words */
+const EDGED = ".mac-bar, .rdx-badge, button, input";
+
+/** something a framing must not cut in half; one in a page that scrolls moves with it */
+type Row = Box & Readonly<{ paged: boolean }>;
+
+/*
+ * Everything an edge of the view could cut in half around a focus: the bar of
+ * its window, its lines of text and its controls, and the menu bar over it. In a dialog, the dialog's
+ * own; the page behind it is dimmed.
+ */
+function rowsAround(camera: HTMLElement, focus: string): Row[] {
+  const target = targetOf(camera, focus);
+  const scope = target?.closest<HTMLElement>(".scn-dialog") ?? target?.closest<HTMLElement>(".mac-win");
+  if (!target || !scope) return [];
+  const inDialog = scope.matches(".scn-dialog");
+  // (words for a screen reader alone keep to a box one pixel wide)
+  const hidden = (element: Element) =>
+    element.clientWidth === 1 ||
+    Boolean(element.closest('[data-on="false"]')) || (!inDialog && Boolean(element.closest(".scn-modal")));
+  const page = target.closest("[data-scroll]");
+  const rects: Array<{ rect: DOMRect; paged: boolean }> = [];
+  const add = (element: Element, rect: DOMRect) => rects.push({ rect, paged: Boolean(page?.contains(element)) });
+  const menus = camera.querySelector(".mac-menubar");
+  if (menus && !inDialog) add(menus, menus.getBoundingClientRect());
+  for (const element of scope.querySelectorAll(EDGED)) {
+    if (!hidden(element)) add(element, element.getBoundingClientRect());
+  }
+  const words = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (words.nextNode()) {
+    const holder = words.currentNode.parentElement!;
+    if (!words.currentNode.textContent?.trim() || hidden(holder)) continue;
+    range.selectNodeContents(words.currentNode);
+    for (const rect of range.getClientRects()) add(holder, rect);
+  }
+  const from = camera.getBoundingClientRect();
+  const scale = from.width / (camera.offsetWidth || 1) || 1;
+  return rects
+    .filter(({ rect }) => rect.width > 1 && rect.height > 1)
+    .map(({ rect, paged }) => ({
+      x: (rect.left - from.left) / scale,
+      y: (rect.top - from.top) / scale,
+      w: rect.width / scale,
+      h: rect.height / scale,
+      paged,
+    }));
+}
+
+/* farther than any framing reaches */
+const FAR = 1e5;
+
+/*
+ * The rows of a page scrolled by `shift`, as its window will show them: one the
+ * window leaves out cannot be cut, and one the window's own edge cuts reaches
+ * on past it, so that no framing takes in the cut.
+ */
+function rowsInPage(rows: readonly Row[], page: Box, shift: number): Row[] {
+  const end = page.y + page.h;
+  return rows.flatMap((row) => {
+    if (!row.paged) return [row];
+    const top = row.y - shift;
+    const bottom = top + row.h;
+    if (bottom <= page.y || top >= end) return [];
+    const from = top < page.y - 0.5 ? -FAR : top;
+    const to = bottom > end + 0.5 ? FAR : bottom;
+    return [{ ...row, y: from, h: to - from }];
+  });
+}
+
+/* where each page's last scroll ends, while it may still be on its way */
+const scrollEnds = new WeakMap<HTMLElement, number>();
+
 /*
  * A target inside a page that scrolls ([data-scroll], overflow hidden) and
- * out of its view is scrolled into the middle of it, smoothly, the way a
- * reader scrolls down a page; the box returned is where it will be once the
- * scroll ends, so the camera arrives with it.
+ * out of its view is scrolled into the middle of it, or to its own start when
+ * it is taller than the page, smoothly, the way a reader scrolls; the box returned is where it will be once the
+ * scroll ends, so the camera arrives with it. The rows of that page move with
+ * it. The pointer goes along with the camera: for it, a target already in view
+ * scrolls nothing.
  */
-function scrollIntoPage(camera: HTMLElement, focus: string, box: Box): Box {
+function scrollIntoPage(camera: HTMLElement, focus: string, box: Box, rows: readonly Row[], pointer = false): { box: Box; rows: readonly Row[] } {
   const target = targetOf(camera, focus);
   const page = target?.closest<HTMLElement>("[data-scroll]");
-  if (!target || !page) return box;
+  if (!target || !page) return { box, rows };
   const inPage = layoutOffset(target, page).y;
-  const wanted = Math.max(0, Math.min(page.scrollHeight - page.clientHeight, inPage + target.offsetHeight / 2 - page.clientHeight / 2));
+  const spare = Math.max(0, page.clientHeight - target.offsetHeight);
+  const end = scrollEnds.get(page) ?? page.scrollTop;
+  const inView = inPage >= end && inPage + target.offsetHeight <= end + page.clientHeight;
+  const wanted = pointer && inView ? end : Math.max(0, Math.min(page.scrollHeight - page.clientHeight, inPage - spare / 2));
+  scrollEnds.set(page, wanted);
   const shift = wanted - page.scrollTop;
-  if (Math.abs(shift) < 1) return box;
+  const shown = rowsInPage(rows, boxOfElement(camera, page), shift);
+  if (Math.abs(shift) < 1) return { box, rows: shown };
   page.scrollTo({ top: wanted, behavior: "smooth" });
-  return { ...box, y: box.y - shift };
+  return { box: { ...box, y: box.y - shift }, rows: shown };
 }
 
 /* the element a focus names: a name marked with data-focus, or a selector into a component's own markup */
@@ -200,10 +336,11 @@ function targetOf(screen: HTMLElement, focus: string) {
 
 /* where an element sits on the virtual screen, whatever the camera is doing right now */
 function boxOf(screen: HTMLElement, focus: string): Box {
-  const whole = { x: 0, y: 0, w: screen.offsetWidth, h: screen.offsetHeight };
-  if (focus === "all") return whole;
   const target = targetOf(screen, focus);
-  if (!target) return whole;
+  return target ? boxOfElement(screen, target) : { x: 0, y: 0, w: screen.offsetWidth, h: screen.offsetHeight };
+}
+
+function boxOfElement(screen: HTMLElement, target: HTMLElement): Box {
   const screenBox = screen.getBoundingClientRect();
   const scale = screenBox.width / (screen.offsetWidth || 1) || 1;
   const box = target.getBoundingClientRect();
@@ -290,13 +427,13 @@ export function SceneStage({
     (focus: string, fill: number, width?: number, cropBelow = Infinity) => {
       const camera = cameraRef.current;
       if (!camera) return "none";
-      const box = scrollIntoPage(camera, focus, boxOf(camera, focus));
+      const { box, rows } = scrollIntoPage(camera, focus, boxOf(camera, focus), rowsAround(camera, focus));
       const view = viewSize();
       const whole = Math.min((view.w * fill) / box.w, (view.h * fill) / box.h);
       // the compact screen is laid out to be read whole, so it never needs a row cropped to its start
       const crop = !compact && width !== undefined && box.w > width && whole < cropBelow;
       const least = (compact ? READ_AT.phone : READ_AT.wide) / SMALLEST_TYPE;
-      const to = frameFor(crop ? { ...box, w: width } : box, view, fill, screen, least);
+      const to = lensTransform(frameFor(crop ? { ...box, w: width } : box, view, fill, screen, least, rows));
       settleMenuBar(camera, to, view);
       return to;
     },
@@ -458,7 +595,7 @@ export function SceneStage({
       for (const cue of scene.cursor!) {
         at(cue.at, () => {
           const target = targetOf(camera, cue.to);
-          const box = scrollIntoPage(camera, cue.to, boxOf(camera, cue.to));
+          const { box } = scrollIntoPage(camera, cue.to, boxOf(camera, cue.to), [], true);
           const [ax, ay] = cue.aim ?? [0.5, 0.5];
           const to: [number, number] = [box.x + box.w * ax, box.y + box.h * ay];
           const from = here;

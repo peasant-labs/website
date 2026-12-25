@@ -181,8 +181,9 @@ test("installing is one command per system, and a session opens from the termina
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
       const panel = install.locator('[role="tabpanel"]:not([hidden])');
-      // fairtrade draws its muted "$" before each command; the line's characters are the command's, so a selection copies it
+      // fairtrade draws its muted "$" before each command; it shows only where the command is typed at a shell's prompt
       await expect(panel.locator(".cli-cmd code")).toHaveText([`$ ${platform.command}`]);
+      await expect(panel.locator(".cli-cmd-sigil")).toBeVisible({ visible: platform.shell });
       await expect(panel.locator(".gs-note")).toHaveText([platform.note]);
       await panel.getByRole("button").click();
       await expect(panel.locator(".cli-copy")).toContainText("copied");
@@ -214,6 +215,21 @@ test("installing is one command per system, and a session opens from the termina
       sizes: [...element.querySelectorAll(".cli-cmd-line, .gs-message p, .gs-note")].map((text) => getComputedStyle(text).fontSize),
       cut: [...element.querySelectorAll<HTMLElement>(".gs-message-words, .gs-message-words p")].filter((text) => text.scrollWidth > text.clientWidth).length,
     }));
+    const centres = await shell.locator('[role="tabpanel"]:not([hidden]) .cli-cmd, .gs-way .cli-cmd, .gs-message').evaluateAll((boxes) =>
+      boxes.map((box) => {
+        const words = document.createRange();
+        words.selectNodeContents(box.querySelector("code, p")!);
+        const line = words.getClientRects()[0]!;
+        const icon = box.querySelector("button svg")!.getBoundingClientRect();
+        return Math.abs(line.top + line.height / 2 - (icon.top + icon.height / 2));
+      }),
+    );
+    expect(centres).toHaveLength(3);
+    for (const off of centres) expect(off, `the words and the copy icon share one middle at ${width}`).toBeLessThanOrEqual(fixture.install.offCentre);
+    if (width === 1440) {
+      const heights = await ways.locator(".cli-cmd, .gs-message").evaluateAll((boxes) => boxes.map((box) => Math.round(box.getBoundingClientRect().height)));
+      expect(new Set(heights).size, `both ways to open a session are one height: ${heights}`).toBe(1);
+    }
     expect(shown.copies).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
     expect(new Set(shown.sizes), "everything here reads at the 16px floor").toEqual(new Set(["16px"]));
     expect(shown.cut, "the message shows whole").toBe(0);
@@ -278,12 +294,13 @@ test("on a wide screen each step stands beside its name, every command whole on 
   );
   expect(columns.every((column) => column.beside), "each step's name stands at its left").toBe(true);
   expect(new Set(columns.map((column) => column.left)).size, "both steps share one edge").toBe(1);
+  expect(Math.round(link.x), "the docs link starts under the commands").toBe(columns[0]!.left);
   await guide.click();
   await expect(page).toHaveURL((url) => `${url.pathname}${url.hash}` === fixture.install.guide.href);
   await expect(page.locator(new URL(fixture.install.guide.href, page.url()).hash)).toBeVisible();
 });
 
-test("on a phone the install command scrolls in its block, the message wraps, and every copy target is full size", async ({
+test("on a phone the whole install command shows, the message wraps, and every copy target is full size", async ({
   browser,
 }) => {
   for (const width of fixture.install.phoneWidths) {
@@ -310,12 +327,12 @@ test("on a phone the install command scrolls in its block, the message wraps, an
     const at = `at ${width}`;
     // the longest command: the suite's browser says it runs on Windows, so the card opens on that system's tab
     await shell.getByRole("tab", { name: fixture.install.platforms[0]!.label }).click();
-    // measured once the panel has finished coming in (the commands' fade runs on their scroll, not on time)
+    // measured once the panel has finished coming in
     await expect
       .poll(() =>
         shell.evaluate(
           (element) =>
-            element.getAnimations({ subtree: true }).filter((animation) => animation.timeline instanceof DocumentTimeline && animation.playState === "running").length,
+            element.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
         ),
       )
       .toBe(0);
@@ -331,39 +348,18 @@ test("on a phone the install command scrolls in its block, the message wraps, an
       const panel=element.querySelector('[role="tabpanel"]:not([hidden])')!;
       const command=panel.querySelector<HTMLElement>(".cli-cmd-line")!;
       return {
-        scrolls: command.scrollWidth > command.clientWidth,
+        cut: command.scrollWidth > command.clientWidth + 1,
         copySizes: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
       };
     });
     expect(geometry.copySizes).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
-    // the long address scrolls inside its block; the page itself never scrolls sideways
-    expect(geometry.scrolls, `the curl line does not scroll ${at}`).toBe(true);
+    // the long address wraps, so all of it can be read before it is run
+    expect(geometry.cut, `the install command is cut ${at}`).toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-    // scrolled to its end, the line shows the command's last word, unfaded
-    const end = await shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first().locator(".cli-cmd-line").evaluate(async (line) => {
-      line.scrollTo({ left: line.scrollWidth, behavior: "instant" });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const code = line.querySelector("code")!;
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      return { last: range.getBoundingClientRect().right <= line.getBoundingClientRect().right + 1 };
-    });
-    expect(end.last, `the end of the curl line cannot be reached ${at}`).toBe(true);
-    // a command that scrolls is a scroll area a keyboard reaches and moves, named as fairtrade names its own
-    const curl = shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first().locator(".cli-cmd-line");
-    await expect(curl).toHaveAttribute("tabindex", "0");
-    await expect(curl).toHaveAttribute("role", "region");
-    await expect(curl).toHaveAttribute("aria-label", `command: ${fixture.install.platforms[0]!.command}`);
-    await curl.evaluate((line) => line.scrollTo({ left: 0, behavior: "instant" }));
-    await curl.focus();
-    await page.keyboard.press("ArrowRight");
-    await expect.poll(() => curl.evaluate((line) => line.scrollLeft)).toBeGreaterThan(0);
     // The agent's prose wraps rather than pretending to be a terminal scroll area.
     const message = shell.locator(".gs-message");
     await expect(message.locator(".cli-cmd-line, pre")).toHaveCount(0);
     expect(await message.locator("p").evaluateAll((parts) => parts.every((text) => text.scrollWidth <= text.clientWidth))).toBe(true);
-    const axe = await new AxeBuilder({ page }).include("#install").withRules(["scrollable-region-focusable"]).analyze();
-    expect(axe.violations, `a scrolling command cannot be reached ${at}`).toEqual([]);
     // the copy button gives the exact bytes
     const command = fixture.install.platforms[0]!.command;
     const first = shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first();
@@ -1246,12 +1242,14 @@ test("how it works: three steps, each with its scene; choosing one makes it curr
   expect(await scenes.locator(".mac-address-text").allTextContents()).toEqual(["", "", ""]);
   for (const word of ["localhost", "sess_", "sessions"]) await expect(scenes).not.toContainText(word);
 
-  // the record scene is the terminal and the browser, not a list of other sessions behind
+  // the index scene is the terminal and the browser, not a list of other sessions behind
   await handOn(page, steps.nth(0), "press");
-  const record = page.locator('.hw-scroll .hw-view[data-scene="record"]');
-  await expect(record.locator(".mac-win-terminal")).toHaveCount(1);
-  await expect(record.locator(".mac-win-terminal .mac-title")).toHaveText(/^shop — (zsh|claude) — 80×24$/);
-  await expect(record.locator("table")).toHaveCount(0);
+  const index = page.locator('.hw-scroll .hw-view[data-scene="index"]');
+  await expect(index.locator(".mac-win-terminal")).toHaveCount(1);
+  await expect(index.locator(".mac-win-terminal .mac-title")).toHaveText(/^shop — (zsh|claude) — 80×24$/);
+  await expect(index.locator("table")).toHaveCount(0);
+  // it ends on the session to read: publishing is the third step
+  await expect(index.locator('.hw-layer[data-scene="index"] .pub-bar-action')).toHaveCount(0);
 });
 
 test("on a short phone the held block still fits under the header", async ({ browser }) => {
@@ -1403,6 +1401,41 @@ async function scrollToStep(page: Page, index: number) {
   await expect(page.locator(".hw-step").nth(index)).toHaveAttribute("aria-pressed", "true");
 }
 
+/* what the top or bottom edge of a scene's frame cuts in half, in its front window: its bar, its controls and its lines of text */
+const cutRows = (view: Locator) =>
+  view.evaluate((element) => {
+    const frame = element.getBoundingClientRect();
+    const [top, bottom] = [frame.top + element.clientTop, frame.top + element.clientTop + element.clientHeight];
+    const cut: string[] = [];
+    const page = element.querySelector("[data-scroll]");
+    const pageBox = page?.getBoundingClientRect();
+    const check = (holder: Element, rect: DOMRect, what: string) => {
+      if (rect.width < 1 || rect.height < 1 || rect.right <= frame.left || rect.left >= frame.right) return;
+      if (rect.bottom <= top + 1 || rect.top >= bottom - 1) return;
+      // a page that scrolls cuts at its window's edges too
+      const inPage = pageBox && page!.contains(holder);
+      if (inPage && (rect.bottom <= pageBox.top + 1 || rect.top >= pageBox.bottom - 1)) return;
+      const from = inPage ? Math.max(top, pageBox.top) : top;
+      const to = inPage ? Math.min(bottom, pageBox.bottom) : bottom;
+      if (rect.top < from - 1 || rect.bottom > to + 1) cut.push(what);
+    };
+    const screen = element.querySelector('.mac-win:not([data-active="false"], [data-open="false"])')!;
+    const menus = element.querySelector(".mac-menubar");
+    if (menus && !element.querySelector('.scn-dialog:not([data-on="false"] *)')) check(menus, menus.getBoundingClientRect(), "menu bar");
+    // words for a screen reader alone keep to a box one pixel wide
+    const shown = (node: Element) => node.clientWidth !== 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    for (const part of screen.querySelectorAll(".mac-bar, .rdx-badge, button, input")) if (shown(part)) check(part, part.getBoundingClientRect(), part.className);
+    const words = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      if (!node.textContent?.trim() || !shown(node.parentElement!)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) check(node.parentElement!, rect, node.textContent);
+    }
+    return cut;
+  });
+
 /* the current step, its bar, and its scene's frame: where its camera and pointer are, and how far its screen has got */
 const howNow = (page: Page) =>
   page.evaluate(() => {
@@ -1439,7 +1472,7 @@ async function watchStep(page: Page, within = 15_000) {
   }
 }
 
-test("in view, the steps play on by themselves, record, review, publish and record again, each scene playing through, with a pointer resting on it or after a tap", async ({
+test("in view, the steps play on by themselves, index, review, publish and index again, each scene playing through, with a pointer resting on it or after a tap", async ({
   browser,
 }) => {
   test.setTimeout(150_000);
@@ -1601,6 +1634,37 @@ test("every word in a scene reads at a real size, on a wide screen and on a phon
         return least;
       });
       expect(smallest, `${kind} step ${index + 1}: text at ${smallest.toFixed(1)}px`).toBeGreaterThanOrEqual(floor - 0.05);
+    }
+    await context.close();
+  }
+});
+
+test("no finished frame cuts a line of text, a control or the window's bar in half", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const frame of fixture.how.frames) {
+    await page.setViewportSize(frame);
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    for (const { scene } of fixture.how.finals) {
+      const view = page.locator(`.hw-stacked .hw-view[data-scene="${scene}"]`);
+      await view.scrollIntoViewIfNeeded();
+      await expect.poll(() => cutRows(view), { message: `${scene} at ${frame.width}` }).toEqual([]);
+    }
+  }
+});
+
+test("a take comes to rest on whole lines too", async ({ browser }) => {
+  test.setTimeout(120_000);
+  for (const options of [{ viewport: { width: 1440, height: 900 } }, PHONE]) {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    await page.goto("/");
+    await settle(page);
+    for (const [index, { scene }] of fixture.how.finals.entries()) {
+      await scrollToStep(page, index);
+      // the take's last moments: its camera has settled and its finished frame rests
+      await expect.poll(async () => (await howNow(page)).bar, { timeout: 15_000, intervals: [40] }).toBeGreaterThan(0.95);
+      expect(await cutRows(page.locator('.hw-scroll .hw-layer[data-on="true"] .scn-view')), `${scene} at ${page.viewportSize()!.width}`).toEqual([]);
     }
     await context.close();
   }

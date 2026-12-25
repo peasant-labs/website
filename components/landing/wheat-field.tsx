@@ -167,7 +167,10 @@ export function WheatField({ className, ripe }: { className: string; ripe: reado
       far = plant(width, height, GAP.far, 11, 0.82);
       near = plant(width, height, GAP.near, 29, 1);
       for (const share of ripeAt ? ripeAt.split(" ").map(Number) : []) {
-        const stalk = near.reduce((best, each) => (Math.abs(each.x - width * share) < Math.abs(best.x - width * share) ? each : best), near[0]!);
+        // a field with no width has no stalk to ripen
+        const [first] = near;
+        if (!first) break;
+        const stalk = near.reduce((best, each) => (Math.abs(each.x - width * share) < Math.abs(best.x - width * share) ? each : best), first);
         stalk.ripe = true;
         stalk.height = height * 0.94;
         stalk.ear = 7;
