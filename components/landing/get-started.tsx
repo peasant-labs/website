@@ -7,9 +7,12 @@ import { BrandMark, CopyIconButton, Tabs } from "@/components/fairtrade-client";
 import { AGENTS, INSTALL } from "@/lib/landing";
 import { ArrowRight } from "@peasant-labs/fairtrade/icons";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 type PlatformId = (typeof INSTALL.platforms)[number]["id"];
+
+/** the message as it is copied, its commands still marked, so an agent reads them exactly */
+const MESSAGE = INSTALL.harness.prompt.join("\n\n");
 
 const noSubscription = () => () => {};
 
@@ -17,12 +20,13 @@ function detectPlatform(): PlatformId {
   return /windows/i.test(navigator.userAgent) ? "windows" : "unix";
 }
 
-/** Install in the terminal, then copy a message into the coding agent. */
+/** Two steps: install, then open a session, from the terminal or by a message to the harness. */
 export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
   const detected = useSyncExternalStore(noSubscription, detectPlatform, () => "unix" as const);
   const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   const [chosen, setPlatform] = useState<PlatformId | null>(null);
   const platform = chosen ?? detected;
+  const id = useId();
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,42 +58,59 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
   return (
     <>
       <div ref={cardRef} className="gs" data-install-shell>
-        <Tabs
-          aria-label="operating system"
-          value={platform}
-          onChange={(id) => setPlatform(id as PlatformId)}
-          tabs={INSTALL.platforms.map((item) => ({
-            id: item.id,
-            label: item.label,
-            content: (
-              <ol className="gs-lines">
-                <li className="gs-line">
-                  <div className="gs-text">
-                    <h3 className="gs-action">{INSTALL.actions[0]}</h3>
-                    {item.id === "windows" && <p className="gs-note">{item.note}</p>}
+        <section className="gs-step" aria-labelledby={`${id}-install`}>
+          <h3 id={`${id}-install`} className="gs-step-title">{INSTALL.install}</h3>
+          <div className="gs-systems">
+            <Tabs
+              aria-label="operating system"
+              value={platform}
+              onChange={(chosen) => setPlatform(chosen as PlatformId)}
+              tabs={INSTALL.platforms.map((item) => ({
+                id: item.id,
+                label: item.label,
+                content: (
+                  <div className="gs-command">
                     <DocCommand command={item.command} />
+                    <p className="gs-note">{item.note}</p>
                   </div>
-                </li>
-                <li className="gs-line">
-                  <div className="gs-text">
-                    <h3 className="gs-action">{INSTALL.actions[1]}</h3>
-                    <ul className="gs-agents" aria-label="supported coding agents">
-                      {AGENTS.list.map((agent) => (
-                        <li key={agent.mark}><BrandMark name={agent.mark} /><span>{agent.name}</span></li>
-                      ))}
-                    </ul>
-                    <div className="gs-agent-prompt">
-                      <p>{INSTALL.prompt}</p>
-                      <span className="gs-prompt-copy-slot">
-                        {mounted && <CopyIconButton value={INSTALL.prompt} label="copy prompt for your coding agent" size="md" className="gs-prompt-copy" />}
-                      </span>
-                    </div>
-                  </div>
-                </li>
-              </ol>
-            ),
-          }))}
-        />
+                ),
+              }))}
+            />
+          </div>
+        </section>
+        <section className="gs-step" aria-labelledby={`${id}-open`}>
+          <h3 id={`${id}-open`} className="gs-step-title">{INSTALL.open}</h3>
+          <div className="gs-ways">
+            <div className="gs-way">
+              <h4 className="gs-way-title">{INSTALL.terminal.title}</h4>
+              <DocCommand command={INSTALL.terminal.command} />
+              <p className="gs-note">{INSTALL.terminal.note}</p>
+            </div>
+            <div className="gs-way">
+              <div className="gs-way-head">
+                <h4 className="gs-way-title">{INSTALL.harness.title}</h4>
+                <ul className="gs-agents" aria-label="supported coding agents">
+                  {AGENTS.list.map((agent) => (
+                    <li key={agent.mark} aria-label={agent.name} title={agent.name}><BrandMark name={agent.mark} /></li>
+                  ))}
+                </ul>
+              </div>
+              <div className="gs-message">
+                <div className="gs-message-words">
+                  {INSTALL.harness.prompt.map((part) => (
+                    <p key={part}>
+                      {part.split("`").map((piece, index) => (index % 2 ? <code key={index}>{piece}</code> : piece))}
+                    </p>
+                  ))}
+                </div>
+                <span className="gs-message-copy">
+                  {mounted && <CopyIconButton value={MESSAGE} label={INSTALL.harness.copy} size="md" className="gs-message-button" />}
+                </span>
+              </div>
+              <p className="gs-note">{INSTALL.harness.note}</p>
+            </div>
+          </div>
+        </section>
       </div>
       {showGuide && <Link className="gs-guide" href={INSTALL.guide.href}>
         {INSTALL.guide.label}

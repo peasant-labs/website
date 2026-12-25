@@ -46,8 +46,9 @@ export type LandingFixture = {
   };
   install: {
     platforms: Array<{ label: string; command: string; note: string }>;
-    prompt: string;
-    actions: string[];
+    steps: string[];
+    terminal: { title: string; command: string; note: string };
+    harness: { title: string; note: string; copy: string; prompt: string[] };
     agents: string[];
     guide: Link;
     phoneWidths: number[];
@@ -56,8 +57,9 @@ export type LandingFixture = {
   session: {
     stage: {
       themes: Array<"light" | "dark">;
-      layouts: Array<{ name: string; width: number; messages: "beside" | "after" }>;
-      minReaderWidth: number;
+      layouts: Array<{ name: string; width: number; messages: "around" | "after" }>;
+      demoShare: number;
+      demoMax: number;
       controls: { bodyFont: string; minProseWidth: number; cases: Array<{ name: string; width: number }> };
     };
     label: string;
@@ -87,7 +89,7 @@ export type LandingFixture = {
     face: string;
     minText: number;
   };
-  vision: { line: string; story: string[]; cta: Link; artMax: number };
+  vision: { line: string; story: string[]; cta: Link; minLead: number; storyMax: number };
   docsNav: Link[];
   posts: Array<{ slug: string; title: string; author: string; origin?: string }>;
 };

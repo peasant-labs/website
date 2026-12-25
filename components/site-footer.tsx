@@ -1,3 +1,4 @@
+import { WheatField } from "@/components/landing/wheat-field";
 import { Mark } from "@/components/mark";
 import { CLOSE } from "@/lib/landing";
 import { FOOTER_CTA, FOOTER_NAV } from "@/lib/site";
@@ -7,7 +8,8 @@ import Link from "next/link";
  * The footer: first the call to action every page ends with, then the mark and
  * every destination that is not in the header.
  *
- * The landing closes with a quiet band: one invitation and its two actions.
+ * The landing closes on one large invitation and its two actions, over the
+ * field its hero opened with.
  * Other pages keep the compact footer row, and a page that ends on its own
  * call to action keeps only the links.
  */
@@ -15,7 +17,11 @@ export function SiteFooter({ landing = false, cta = true }: { landing?: boolean;
   const size = landing ? "site-btn-xl" : "site-btn-lg";
   const words = (
     <>
-      {landing ? <h2 className="site-foot-line">{CLOSE.line}</h2> : <p className="site-foot-line">{FOOTER_CTA.line}</p>}
+      {landing ? (
+        <h2 className="site-foot-line">
+          <span>{CLOSE.lines[0]}</span> <span>{CLOSE.lines[1]}</span>
+        </h2>
+      ) : <p className="site-foot-line">{FOOTER_CTA.line}</p>}
       <div className="site-foot-actions">
         <a
           className={`btn btn-primary site-btn ${size}`}
@@ -36,6 +42,7 @@ export function SiteFooter({ landing = false, cta = true }: { landing?: boolean;
           <div className="site-wrap site-foot-cta">
             {words}
           </div>
+          {landing ? <WheatField className="site-foot-field" ripe={[0.12]} /> : null}
         </div>
       ) : null}
       <div className="site-wrap site-foot-inner">

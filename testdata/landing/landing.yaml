@@ -36,8 +36,8 @@ hero:
   ledeWidths: [1440, 768, 390, 360]
   # the words in one centred column, then the film before the field; a phone gets the small file
   layouts:
-    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
-    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
+    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
+    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
     - { name: tablet-light, width: 768, colorScheme: light, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
     - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
     - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
@@ -162,29 +162,40 @@ how:
 # a prompt for the agent, never another command the terminal executes.
 install:
   platforms:
-    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: installs Peasant and starts setup }
+    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: "installs Peasant, then starts setup" }
     - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" }
-  prompt: Open this session in Peasant.
-  actions: [paste in your terminal, ask your harness]
+  steps: [install, open a session]
+  # from the terminal: every session on this computer
+  terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser, with every session on your computer" }
+  # or from the session itself: a message an agent can follow without knowing Peasant, its commands marked as copied
+  harness:
+    title: or ask your harness
+    note: send this in the session you want to see
+    copy: copy the message for your harness
+    prompt:
+      - Open this session in Peasant, a command line tool installed on this computer. Run `peasant open --session <id>` with this session's id.
+      - In Claude Code, the id is `$CLAUDE_CODE_SESSION_ID`. In another harness, run `peasant harvest --since 1d`, then `peasant sessions list`, and use the newest session of this project.
+      - If `peasant` is not found, use `~/.local/bin/peasant`. Do not publish anything.
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: more ways to install and run, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   copyTarget: 44
 
 session:
-  # one window with the demo, and the messages around it: at its sides where the screen is wide, after it elsewhere
+  # one window with the demo in the middle, two messages in a level row over it and two under it; on a phone they follow it
   stage:
     themes: [light, dark]
     layouts:
-      - { name: wide, width: 1600, messages: beside }
-      - { name: desktop, width: 1440, messages: beside }
-      - { name: laptop, width: 1280, messages: beside }
-      - { name: compact laptop, width: 1024, messages: after }
-      - { name: tablet, width: 768, messages: after }
+      - { name: wide, width: 1600, messages: around }
+      - { name: desktop, width: 1440, messages: around }
+      - { name: laptop, width: 1280, messages: around }
+      - { name: compact laptop, width: 1024, messages: around }
+      - { name: tablet, width: 768, messages: around }
       - { name: phone, width: 390, messages: after }
       - { name: small phone, width: 360, messages: after }
-    # what is read at 1280 stays wide enough to read
-    minReaderWidth: 700
+    # the demo's least share of the screen's width, up to its widest
+    demoShare: 0.9
+    demoMax: 1408
     controls:
       bodyFont: Atkinson Hyperlegible
       minProseWidth: 240
@@ -239,7 +250,9 @@ messages:
   minText: 14
 # the owner's statement, word for word: the lead line, then two paragraphs (the landing and /about)
 vision:
-  artMax: 448
+  # the statement is read at a glance, and its two paragraphs each stay a readable column
+  minLead: 26
+  storyMax: 544
   line: We are building a sustainable, respectful ecosystem where people have a stake in the data they produce.
   story:
     - "Peasants once worked shared land, until it was fenced off and sold. The work we do with AI is being fenced off the same way: every question, fix and judgment you make with an agent is becoming part of someone else's capital."

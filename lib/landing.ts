@@ -267,16 +267,38 @@ export const HOW = {
   ],
 } as const;
 
-/** Install and start local setup, then ask the agent to open the session locally. */
+/**
+ * Install, then open a session, from the terminal or by a message to the
+ * harness. The message is for an agent that has never heard of Peasant: it says
+ * what Peasant is, the exact commands, where the session's id is, where the
+ * program is when a harness started before the install cannot find it, and that
+ * nothing is published. Each command is the released program's own (peasant
+ * docs/cli: web start, open, harvest, sessions list).
+ */
 export const INSTALL = {
   title: "install, then open a session",
   guide: { label: "more ways to install and run", href: "/docs#install" },
   platforms: [
-    { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: "installs Peasant and starts setup" },
+    { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", note: "installs Peasant, then starts setup" },
     { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", note: "then run the kickstart command printed in your terminal" },
   ],
-  prompt: "Open this session in Peasant.",
-  actions: ["paste in your terminal", "ask your harness"],
+  install: "install",
+  open: "open a session",
+  terminal: {
+    title: "from your terminal",
+    command: "peasant web start",
+    note: "opens Peasant in your browser, with every session on your computer",
+  },
+  harness: {
+    title: "or ask your harness",
+    note: "send this in the session you want to see",
+    copy: "copy the message for your harness",
+    prompt: [
+      "Open this session in Peasant, a command line tool installed on this computer. Run `peasant open --session <id>` with this session's id.",
+      "In Claude Code, the id is `$CLAUDE_CODE_SESSION_ID`. In another harness, run `peasant harvest --since 1d`, then `peasant sessions list`, and use the newest session of this project.",
+      "If `peasant` is not found, use `~/.local/bin/peasant`. Do not publish anything.",
+    ],
+  },
 } as const;
 
 /*
@@ -345,5 +367,5 @@ export const VISION = {
 
 /** The landing's closing invitation, followed only by installation and docs. */
 export const CLOSE = {
-  line: "you’ve already done the work. now decide where it goes.",
+  lines: ["you’ve already done the work.", "now decide where it goes."],
 } as const;
