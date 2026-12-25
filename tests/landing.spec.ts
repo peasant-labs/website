@@ -1401,7 +1401,11 @@ async function scrollToStep(page: Page, index: number) {
   await expect(page.locator(".hw-step").nth(index)).toHaveAttribute("aria-pressed", "true");
 }
 
-/* what the top or bottom edge of a scene's frame cuts in half, in its front window: its bar, its controls and its lines of text */
+/*
+ * What the edges of a scene's frame cut in half, in its front window: its bar,
+ * its controls and its lines of text; the bar and what is in it may run on past
+ * a side, but the window's buttons may not.
+ */
 const cutRows = (view: Locator) =>
   view.evaluate((element) => {
     const frame = element.getBoundingClientRect();
@@ -1411,20 +1415,23 @@ const cutRows = (view: Locator) =>
     const pageBox = page?.getBoundingClientRect();
     const check = (holder: Element, rect: DOMRect, what: string) => {
       if (rect.width < 1 || rect.height < 1 || rect.right <= frame.left || rect.left >= frame.right) return;
-      if (rect.bottom <= top + 1 || rect.top >= bottom - 1) return;
+      if (rect.bottom <= top + 0.5 || rect.top >= bottom - 0.5) return;
       // a page that scrolls cuts at its window's edges too
       const inPage = pageBox && page!.contains(holder);
       if (inPage && (rect.bottom <= pageBox.top + 1 || rect.top >= pageBox.bottom - 1)) return;
       const from = inPage ? Math.max(top, pageBox.top) : top;
       const to = inPage ? Math.min(bottom, pageBox.bottom) : bottom;
       if (rect.top < from - 1 || rect.bottom > to + 1) cut.push(what);
+      const [left, right] = [frame.left + element.clientLeft, frame.left + element.clientLeft + element.clientWidth];
+      const mayRunOn = Boolean(holder.closest(".mac-bar, .mac-menubar")) && !holder.matches(".mac-lights");
+      if (!mayRunOn && (rect.left < left - 1 || rect.right > right + 1)) cut.push(`${what}, at the side`);
     };
     const screen = element.querySelector('.mac-win:not([data-active="false"], [data-open="false"])')!;
     const menus = element.querySelector(".mac-menubar");
     if (menus && !element.querySelector('.scn-dialog:not([data-on="false"] *)')) check(menus, menus.getBoundingClientRect(), "menu bar");
     // words for a screen reader alone keep to a box one pixel wide
     const shown = (node: Element) => node.clientWidth !== 1 && node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    for (const part of screen.querySelectorAll(".mac-bar, .rdx-badge, button, input")) if (shown(part)) check(part, part.getBoundingClientRect(), part.className);
+    for (const part of screen.querySelectorAll(".mac-bar, .mac-lights, .rdx-badge, button, input")) if (shown(part)) check(part, part.getBoundingClientRect(), part.className);
     const words = document.createTreeWalker(screen, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
       const node = words.currentNode;
@@ -1435,6 +1442,41 @@ const cutRows = (view: Locator) =>
     }
     return cut;
   });
+
+/*
+ * The edges of a scene's front window that stand just inside its
+ * frame, where they leave a sliver of whatever is behind the window: each is
+ * out of the frame, or at least `room` px inside it.
+ */
+const edgeRoomAt = (width: number) => fixture.how.edgeRoom[width < 560 ? "phone" : "wide"];
+
+const slivers = (view: Locator, room: number) =>
+  view.evaluate((element, room) => {
+    const outer = element.getBoundingClientRect();
+    const left = outer.left + element.clientLeft;
+    const top = outer.top + element.clientTop;
+    const windows = [...element.querySelectorAll<HTMLElement>(".mac-win")];
+    const front = windows.filter((window) => window.dataset.active !== "false").at(-1);
+    if (!front) return ["no window in front"];
+    const box = front.getBoundingClientRect();
+    const inside = {
+      left: box.left - left,
+      right: left + element.clientWidth - box.right,
+      bottom: top + element.clientHeight - box.bottom,
+      // the window's top may lie along the frame's
+      top: Math.abs(box.top - top) <= 1.5 ? -1 : box.top - top,
+    };
+    const near = Object.entries(inside)
+      .filter(([, by]) => by > -0.5 && by < room - 1)
+      .map(([side, by]) => `${side} is ${by.toFixed(1)}px inside`);
+    /* beside the front window there is only the desktop, never part of a window behind it */
+    const behind = windows.filter((window) => {
+      const other = window.getBoundingClientRect();
+      const [from, to] = [Math.max(other.left, left), Math.min(other.right, left + element.clientWidth)];
+      return window !== front && from < to && (from < box.left - 0.5 || to > box.right + 0.5);
+    });
+    return [...near, ...behind.map((window) => `${window.className} shows beside the front window`)];
+  }, room);
 
 /* the current step, its bar, and its scene's frame: where its camera and pointer are, and how far its screen has got */
 const howNow = (page: Page) =>
@@ -1639,7 +1681,7 @@ test("every word in a scene reads at a real size, on a wide screen and on a phon
   }
 });
 
-test("no finished frame cuts a line of text, a control or the window's bar in half", async ({ page }) => {
+test("no finished frame cuts a line, a control or the window's bar in half, or shows a sliver beside the window", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const frame of fixture.how.frames) {
     await page.setViewportSize(frame);
@@ -1649,6 +1691,7 @@ test("no finished frame cuts a line of text, a control or the window's bar in ha
       const view = page.locator(`.hw-stacked .hw-view[data-scene="${scene}"]`);
       await view.scrollIntoViewIfNeeded();
       await expect.poll(() => cutRows(view), { message: `${scene} at ${frame.width}` }).toEqual([]);
+      await expect.poll(() => slivers(view, edgeRoomAt(frame.width)), { message: `${scene} at ${frame.width}` }).toEqual([]);
     }
   }
 });
@@ -1664,7 +1707,9 @@ test("a take comes to rest on whole lines too", async ({ browser }) => {
       await scrollToStep(page, index);
       // the take's last moments: its camera has settled and its finished frame rests
       await expect.poll(async () => (await howNow(page)).bar, { timeout: 15_000, intervals: [40] }).toBeGreaterThan(0.95);
-      expect(await cutRows(page.locator('.hw-scroll .hw-layer[data-on="true"] .scn-view')), `${scene} at ${page.viewportSize()!.width}`).toEqual([]);
+      const view = page.locator('.hw-scroll .hw-layer[data-on="true"] .scn-view');
+      expect(await cutRows(view), `${scene} at ${page.viewportSize()!.width}`).toEqual([]);
+      expect(await slivers(view, edgeRoomAt(page.viewportSize()!.width)), `${scene} at ${page.viewportSize()!.width}`).toEqual([]);
     }
     await context.close();
   }

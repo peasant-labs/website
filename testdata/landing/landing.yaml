@@ -162,6 +162,8 @@ how:
   readable: { wide: 14, phone: 12 }
   # where a finished frame may not cut a line of text or the window's bar in half
   frames: [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 390, height: 844 }, { width: 360, height: 740 }]
+  # a side or the bottom of the window is out of a finished frame, or at least this far inside it, in px, on a wide screen and on a phone
+  edgeRoom: { wide: 20, phone: 10 }
   # what each scene shows on its finished frame, read from the real components
   finals:
     - { scene: index, texts: ["Welcome to Claude Code!", "> /peasant", 'peasant: opened "fix the staging 403" · not published', "fix the staging 403", "not published", "Uploads to staging fail with a 403."] }

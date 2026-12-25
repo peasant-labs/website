@@ -43,6 +43,8 @@ export type LandingFixture = {
     publishLabel: string;
     readable: { wide: number; phone: number };
     frames: Array<{ width: number; height: number }>;
+    /** a side or the bottom of the window is out of a finished frame, or at least this far inside it, in px */
+    edgeRoom: { wide: number; phone: number };
     finals: Array<{ scene: string; texts: string[] }>;
   };
   install: {

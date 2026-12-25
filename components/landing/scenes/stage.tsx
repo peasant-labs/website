@@ -131,11 +131,14 @@ type Lens = Readonly<{ x: number; y: number; scale: number }>;
 
 const lensTransform = ({ x, y, scale }: Lens) => `translate(${x}px, ${y}px) scale(${scale})`;
 
+/* how far each side of a box may hang out of the view and still be centred: its own padding, never its words */
+const OVERHANG = 15;
+
 /* the box in the middle of the view at this scale; one too big to show whole is read from its top left, the way a reader comes to it */
 function placed(box: Box, view: { w: number; h: number }, fill: number, screen: Screen, scale: number): Lens {
   const marginX = (view.w * (1 - fill)) / 2;
   const marginY = (view.h * (1 - fill)) / 2;
-  const left = box.w * scale > view.w - 2 * marginX ? marginX - box.x * scale : view.w / 2 - (box.x + box.w / 2) * scale;
+  const left = box.w * scale > view.w + 2 * OVERHANG ? marginX - box.x * scale : view.w / 2 - (box.x + box.w / 2) * scale;
   const top = box.h * scale > view.h - 2 * marginY ? marginY - box.y * scale : view.h / 2 - (box.y + box.h / 2) * scale;
   return {
     x: keepInside(left, view.w, screen.width * scale),
@@ -150,10 +153,69 @@ const RESCALE = Array.from({ length: 41 }, (_, step) => 0.9 + step / 100).sort((
 /* what one step of scale is worth in pixels of slide: sliding is the smaller change */
 const RESCALE_COST = 300;
 
+/* a window's edge either stays out of the view or stands at least this far inside it, in view pixels: never a sliver of what is behind it */
+const EDGE_ROOM = { wide: 20, phone: 10 } as const;
+/* how far out a side is moved, so the hairline around the window goes with it */
+const EDGE_OUT = 2;
+/* the room a line of text keeps from the view's top and bottom edges */
+const LINE_ROOM = 3;
 /*
- * The framing for a box, moved as little as it takes for the view's top and
- * bottom edges to cut nothing in half: not the window's bar, and not a line of
- * text or a control. Where no such framing holds the box, it is the plain one.
+ * What is wrong with a framing, from the least to the worst: a line without
+ * its room, a sliver, and something cut in half. Each is worse than any slide.
+ */
+const TIGHT_COST = 2e3;
+const SLIVER_COST = 1e4;
+/* a side out of the view reads better than a strip of desktop beside the window, so it is worth this much slide */
+const STRIP_COST = 60;
+const CUT_COST = 1e5;
+
+/* the windows a framing keeps its edges clear of, the ones behind them, and how far inside the view an edge may stand */
+type Panes = Readonly<{ front: readonly Box[]; behind: readonly Box[]; room: number }>;
+
+/*
+ * What the front windows' edges cost a framing: a sliver where one stands just
+ * inside the view, or where part of a window behind shows beside it, and a
+ * strip where a side stands well inside. A top edge may lie along the view's.
+ */
+function besideCost({ front, behind, room }: Panes, view: { w: number; h: number }, { x, y, scale }: Lens) {
+  const near = (inside: number) => inside > -0.5 && inside < room - 0.5;
+  /* whether a window behind shows between these two points across the view */
+  const shows = (from: number, to: number) =>
+    to > from && behind.some((pane) => pane.x * scale + x < to && (pane.x + pane.w) * scale + x > from);
+  const side = (inside: number, behindShows: boolean) =>
+    near(inside) || behindShows ? SLIVER_COST : inside > 0 ? STRIP_COST : 0;
+  return front.reduce((cost, pane) => {
+    const left = pane.x * scale + x;
+    const right = left + pane.w * scale;
+    const top = pane.y * scale + y;
+    const bottom = top + pane.h * scale;
+    return (
+      cost +
+      side(left, shows(0, left)) +
+      side(view.w - right, shows(right, view.w)) +
+      (near(view.h - bottom) ? SLIVER_COST : 0) +
+      (top > 1 && near(top) ? SLIVER_COST : 0)
+    );
+  }, 0);
+}
+
+/* the ways across worth trying at this scale: the plain one, and each side of each window just out of the view or well inside it */
+function waysAcross(plain: number, { front, room }: Panes, view: { w: number }, scale: number) {
+  return [
+    plain,
+    ...front.flatMap((pane) => {
+      const left = -pane.x * scale;
+      const right = view.w - (pane.x + pane.w) * scale;
+      return [left - EDGE_OUT, left + room, right + EDGE_OUT, right - room];
+    }),
+  ];
+}
+
+/*
+ * The framing for a box, moved as little as it takes for the view's edges to
+ * cut nothing in half and to show no sliver beside a window: not the window's
+ * bar, not a line of text or a control, and no strip of what is behind it.
+ * Where no such framing holds the box, it is the one with the least of that.
  */
 function frameFor(
   box: Box,
@@ -161,36 +223,63 @@ function frameFor(
   fill: number,
   screen: Screen,
   least: number,
-  rows: readonly Box[],
+  rows: readonly Row[],
+  panes: Panes,
 ): Lens {
   const fit = Math.min((view.w * fill) / box.w, (view.h * fill) / box.h, MAX_ZOOM);
   const scale = Math.max(fit, least);
-  const plain = placed(box, view, fill, screen, scale);
-  let best = plain;
+  let best = placed(box, view, fill, screen, scale);
   let cost = Infinity;
   for (const factor of RESCALE) {
     const tried = scale * factor;
     if (tried < least || tried > MAX_ZOOM) continue;
     const from = placed(box, view, fill, screen, tried);
-    const across = rows.filter((row) => row.x * tried + from.x < view.w && (row.x + row.w) * tried + from.x > 0);
-    for (let step = 0; step <= 2 * SLIDE; step += 1) {
-      const slide = (step % 2 ? 1 : -1) * Math.ceil(step / 2);
-      const spent = Math.abs(slide) + Math.abs(factor - 1) * RESCALE_COST;
-      if (spent >= cost) continue;
-      const y = from.y + slide;
-      if (keepInside(y, view.h, screen.height * tried) !== y) continue;
-      const top = box.y * tried + y;
-      const bottom = top + box.h * tried;
-      // one that fits stays whole; one too tall for the view may begin a line or two down
-      if (box.h * tried <= view.h && (top < -0.5 || bottom > view.h + 0.5)) continue;
-      const cuts = across.some((row) => {
-        const above = row.y * tried + y;
-        const below = above + row.h * tried;
-        return (above < -0.5 && below > 0.5) || (above < view.h - 0.5 && below > view.h + 0.5);
-      });
-      if (cuts) continue;
-      cost = spent;
-      best = { x: from.x, y, scale: tried };
+    for (const x of waysAcross(from.x, panes, view, tried)) {
+      if (keepInside(x, view.w, screen.width * tried) !== x) continue;
+      const left = box.x * tried + x;
+      const right = left + box.w * tried;
+      // one that fits across stays whole; one too wide for the view covers it
+      if (x !== from.x && (box.w * tried <= view.w ? left < -0.5 || right > view.w + 0.5 : left > 0.5 || right < view.w - 0.5)) continue;
+      const across = rows.filter((row) => row.x * tried + x < view.w && (row.x + row.w) * tried + x > 0);
+      for (let step = 0; step <= 2 * SLIDE; step += 1) {
+        const slide = (step % 2 ? 1 : -1) * Math.ceil(step / 2);
+        const moved = Math.abs(slide) + Math.abs(x - from.x) + Math.abs(factor - 1) * RESCALE_COST;
+        if (moved >= cost) continue;
+        const y = from.y + slide;
+        if (keepInside(y, view.h, screen.height * tried) !== y) continue;
+        const top = box.y * tried + y;
+        const bottom = top + box.h * tried;
+        // one that fits stays whole; one too tall for the view may begin a line or two down
+        if (box.h * tried <= view.h && (top < -0.5 || bottom > view.h + 0.5)) continue;
+        const lens = { x, y, scale: tried };
+        const beside = moved + besideCost(panes, view, lens);
+        if (beside >= cost) continue;
+        let [halved, tight, cutBeside, partly] = [false, false, false, false];
+        for (const row of across) {
+          if (row.block) {
+            const [shown, from] = [(row.y + row.h) * tried + y, view.h - row.y * tried - y];
+            if ((shown > 0 && shown < BLOCK_ROOM) || (from > 0 && from < BLOCK_ROOM)) partly = true;
+            continue;
+          }
+          const above = row.y * tried + y;
+          const below = above + row.h * tried;
+          const crossed = (room: number) =>
+            (above - room < 0 && below + room > 0) || (above - room < view.h && below + room > view.h);
+          if (crossed(-0.5)) halved = true;
+          else if (row.line && crossed(LINE_ROOM)) tight = true;
+          const beyond = row.x * tried + x < 0 || (row.x + row.w) * tried + x > view.w;
+          if (row.whole && beyond && below > 0 && above < view.h) cutBeside = true;
+        }
+        const spent =
+          beside +
+          (halved ? CUT_COST : 0) +
+          (cutBeside ? CUT_COST : 0) +
+          (partly ? SLIVER_COST : 0) +
+          (tight ? TIGHT_COST : 0);
+        if (spent >= cost) continue;
+        cost = spent;
+        best = lens;
+      }
     }
   }
   return best;
@@ -216,13 +305,14 @@ function settleMenuBar(camera: HTMLElement, transform: string, view: { w: number
   if (!lens.a) return;
   const from = { x: -lens.e / lens.a, y: -lens.f / lens.d };
   const to = { x: (view.w - lens.e) / lens.a, y: (view.h - lens.f) / lens.d };
-  for (const item of camera.querySelectorAll<HTMLElement>(".mac-menubar > span:not(.mac-menu-end), .mac-menu-end > *")) {
-    const at = layoutOffset(item, camera);
+  for (const item of camera.querySelectorAll<HTMLElement | SVGElement>(".mac-menubar > span:not(.mac-menu-end), .mac-menu-end > *")) {
+    // (an icon has no layout offset of its own, so its box is read instead)
+    const at = boxOfElement(camera, item);
     const cut =
       at.x < from.x - 0.5 ||
-      at.x + item.offsetWidth > to.x + 0.5 ||
+      at.x + at.w > to.x + 0.5 ||
       at.y < from.y - 0.5 ||
-      at.y + item.offsetHeight > to.y + 0.5
+      at.y + at.h > to.y + 0.5
         ? "true"
         : "false";
     if (item.dataset.cut !== cut) item.dataset.cut = cut;
@@ -230,10 +320,23 @@ function settleMenuBar(camera: HTMLElement, transform: string, view: { w: number
 }
 
 /* what has edges of its own, besides its words */
-const EDGED = ".mac-bar, .rdx-badge, button, input";
+const EDGED = ".mac-bar, .mac-lights, .rdx-badge, button, input";
+/* a block that may be cut between its lines, but not down to a sliver of itself */
+const BLOCKS = ".rdx-pair";
+const BLOCK_ROOM = 14;
 
-/** something a framing must not cut in half; one in a page that scrolls moves with it */
-type Row = Box & Readonly<{ paged: boolean }>;
+/** something a framing must not cut in half; one in a page that scrolls moves with it. A line or a control inside a window keeps
+    some room, and neither it nor the window's buttons may be cut by the view's sides */
+type Row = Box & Readonly<{ paged: boolean; line: boolean; whole: boolean; block: boolean }>;
+
+/* the windows a framing of this focus must mind: the Mac window it is in and the dialog in that, and the Mac windows behind */
+function panesAround(camera: HTMLElement, focus: string, room: number): Panes {
+  const target = targetOf(camera, focus);
+  const front = [".mac-win", ".scn-dialog"].flatMap((selector) => target?.closest<HTMLElement>(selector) ?? []);
+  const behind = front.length ? [...camera.querySelectorAll<HTMLElement>('.mac-win[data-active="false"]')].filter((pane) => !front.includes(pane)) : [];
+  const boxes = (panes: readonly HTMLElement[]) => panes.map((pane) => boxOfElement(camera, pane));
+  return { front: boxes(front), behind: boxes(behind), room };
+}
 
 /*
  * Everything an edge of the view could cut in half around a focus: the bar of
@@ -250,11 +353,14 @@ function rowsAround(camera: HTMLElement, focus: string): Row[] {
     element.clientWidth === 1 ||
     Boolean(element.closest('[data-on="false"]')) || (!inDialog && Boolean(element.closest(".scn-modal")));
   const page = target.closest("[data-scroll]");
-  const rects: Array<{ rect: DOMRect; paged: boolean }> = [];
-  const add = (element: Element, rect: DOMRect) => rects.push({ rect, paged: Boolean(page?.contains(element)) });
+  const rects: Array<{ rect: DOMRect; paged: boolean; line: boolean; whole: boolean; block: boolean }> = [];
+  const add = (element: Element, rect: DOMRect) => {
+    const line = !element.closest(".mac-bar, .mac-menubar");
+    rects.push({ rect, paged: Boolean(page?.contains(element)), line, whole: line || element.matches(".mac-lights"), block: element.matches(BLOCKS) });
+  };
   const menus = camera.querySelector(".mac-menubar");
   if (menus && !inDialog) add(menus, menus.getBoundingClientRect());
-  for (const element of scope.querySelectorAll(EDGED)) {
+  for (const element of scope.querySelectorAll(`${EDGED}, ${BLOCKS}`)) {
     if (!hidden(element)) add(element, element.getBoundingClientRect());
   }
   const words = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
@@ -269,12 +375,15 @@ function rowsAround(camera: HTMLElement, focus: string): Row[] {
   const scale = from.width / (camera.offsetWidth || 1) || 1;
   return rects
     .filter(({ rect }) => rect.width > 1 && rect.height > 1)
-    .map(({ rect, paged }) => ({
+    .map(({ rect, paged, line, whole, block }) => ({
       x: (rect.left - from.left) / scale,
       y: (rect.top - from.top) / scale,
       w: rect.width / scale,
       h: rect.height / scale,
       paged,
+      line,
+      whole,
+      block,
     }));
 }
 
@@ -340,7 +449,7 @@ function boxOf(screen: HTMLElement, focus: string): Box {
   return target ? boxOfElement(screen, target) : { x: 0, y: 0, w: screen.offsetWidth, h: screen.offsetHeight };
 }
 
-function boxOfElement(screen: HTMLElement, target: HTMLElement): Box {
+function boxOfElement(screen: HTMLElement, target: Element): Box {
   const screenBox = screen.getBoundingClientRect();
   const scale = screenBox.width / (screen.offsetWidth || 1) || 1;
   const box = target.getBoundingClientRect();
@@ -432,8 +541,11 @@ export function SceneStage({
       const whole = Math.min((view.w * fill) / box.w, (view.h * fill) / box.h);
       // the compact screen is laid out to be read whole, so it never needs a row cropped to its start
       const crop = !compact && width !== undefined && box.w > width && whole < cropBelow;
-      const least = (compact ? READ_AT.phone : READ_AT.wide) / SMALLEST_TYPE;
-      const to = lensTransform(frameFor(crop ? { ...box, w: width } : box, view, fill, screen, least, rows));
+      const readable = (compact ? READ_AT.phone : READ_AT.wide) / SMALLEST_TYPE;
+      // and never so far back that the view shows past the screen's sides
+      const least = Math.max(readable, view.w / screen.width);
+      const panes = panesAround(camera, focus, compact ? EDGE_ROOM.phone : EDGE_ROOM.wide);
+      const to = lensTransform(frameFor(crop ? { ...box, w: width } : box, view, fill, screen, least, rows, panes));
       settleMenuBar(camera, to, view);
       return to;
     },

@@ -1718,38 +1718,39 @@
 .scn-camera[data-compact] .mac-win-browser .mac-bar {
   gap: 10px;
   height: 38px;
-  padding-inline: 10px;
+  padding-inline: 16px;
 }
 
 .scn-camera[data-compact] .mac-address {
   height: 24px;
 }
 
+/* a phone's windows reach just past the screen's sides, so the view never shows a sliver beside one */
 .scn-camera[data-compact] .scn-idx-term {
   inset-block-start: 8px;
-  inset-inline-start: 6px;
-  width: 348px;
+  inset-inline-start: -3px;
+  width: 366px;
   height: 200px;
 }
 
 .scn-camera[data-compact] .cc {
   gap: 12px;
-  padding: 8px 10px;
+  padding: 8px 15px;
   font-size: 15px;
   line-height: 19px;
 }
 
-/* over the whole of Terminal, so no sliver of its bar shows above */
+/* over the whole of Terminal, so no sliver of its bar shows above, and out of the screen at the sides and the bottom */
 .scn-camera[data-compact] .scn-idx-browser {
   inset-block-start: 6px;
-  inset-inline-start: 6px;
-  width: 348px;
-  height: 272px;
+  inset-inline-start: -3px;
+  width: 366px;
+  height: 292px;
 }
 
 .scn-camera[data-compact] .scn-page {
   gap: 12px;
-  padding: 12px 14px;
+  padding: 12px 20px;
 }
 
 .scn-camera[data-compact] .scn-page-top {
@@ -1770,11 +1771,11 @@
 }
 
 .scn-camera[data-compact] .scn-full-browser {
-  inset: 4px;
+  inset: 4px -3px -6px;
 }
 
 .scn-camera[data-compact] .scn-review {
-  padding: 8px;
+  padding: 8px 12px;
 }
 
 .scn-camera[data-compact] .scn-review .rdx-code {
