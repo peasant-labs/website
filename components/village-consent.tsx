@@ -26,7 +26,7 @@ export const GOVERNANCE_AXES = [
     key: "identity",
     tone: "reveal",
     value: "the owners see your profile",
-    scope: "everyone else sees you as anonymous",
+    scope: "others see your public profile, or anonymous if it is off",
   },
   {
     icon: Globe,

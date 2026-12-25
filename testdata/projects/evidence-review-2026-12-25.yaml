@@ -1,0 +1,353 @@
+checkedAt: 2026-12-25T10:04:17.351340+00:00
+reverifyBy: 2027-01-25
+scope: Full recheck of the project ledger. Every listed page and file was read signed out, with no
+  account and nothing submitted. This is a reading of source and public documentation, not a test of
+  either product.
+records:
+  - id: peasant-public-release
+    finding: Latest published release; public, not a draft or prerelease. The tag resolves to the
+      recorded commit.
+    revisionOrVersion: v0.40.0 at b79eaffdc4d8c6b2a617538789b4c5ef0e69bbc4
+    sources:
+      - href: https://github.com/peasant-labs/peasant/releases/tag/v0.40.0
+  - id: peasant-current-corpus-2026-12-25
+    finding: Read the listed files at the pinned revision of the default branch.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/README.md
+        sha256: fc76bd11ac650d34c032b3e6f5ee4cd870a3357e9ac6862fc382bc244a4ee825
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/internal/ingest/adapter.go
+        sha256: 81da1b73c8c599a2567370ae94761872423d24cf13831acce9aee48443aad2c0
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/docs/KICKSTART.md
+        sha256: 9ded312718493ac8454cc4abdfb1ba5fd2c2db3db7a95d87dd818c50b6ef73b6
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/docs/NETWORK.md
+        sha256: 2c521a2f34137d301b516eadb0e666eddd3ecb11158d451ede9dcdca5b4a5170
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/internal/store/baseline_schema.sql
+        sha256: b43bc3cb9f43d2100a959af0fa547c585652506be64e88b03a1029dd66b0045e
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/internal/api/provider.go
+        sha256: 89e26ac55e8023cf05419724467eb5c6b31173433dc733139cdd4f87a0f0b661
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/docs/pull.md
+        sha256: a2fb7ceed08d595b648b3ed9227aa6557460ec66d31a6fa4dc7c0bf502124494
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/LICENSE
+        sha256: c27b6d69fc097686c03be7f55acf04374f8f66fe7066a17bd638874eb46e2bb1
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/go.mod
+        sha256: 5a8a5cf52417bbfbc2fbf217fe4e3dae9fc9d8d45456fd4862d1b2f63a67caae
+  - id: peasant-readme
+    finding: Still describes local SQLite storage, analytics, commit links, and explicit push and
+      pull. It also documents a command that publishes one repository's sessions automatically, once
+      set up.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/README.md
+        sha256: fc76bd11ac650d34c032b3e6f5ee4cd870a3357e9ac6862fc382bc244a4ee825
+  - id: peasant-adapters
+    finding: The registry now also has Antigravity CLI. Added it to the lists of harnesses on these
+      pages.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/internal/ingest/adapter.go
+        sha256: 81da1b73c8c599a2567370ae94761872423d24cf13831acce9aee48443aad2c0
+  - id: peasant-selection-redaction
+    finding: Setup is now three short steps. It still saves a choice of projects and sessions,
+      publishes nothing, and describes standard redaction for later publishing.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/docs/KICKSTART.md
+        sha256: 9ded312718493ac8454cc4abdfb1ba5fd2c2db3db7a95d87dd818c50b6ef73b6
+  - id: peasant-network
+    finding: New record. Automatic publishing exists, is off until it is set up for one repository,
+      and redacts what it sends. The answer on uploads said a publish command was the only way;
+      corrected.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/docs/NETWORK.md
+        sha256: 2c521a2f34137d301b516eadb0e666eddd3ecb11158d451ede9dcdca5b4a5170
+  - id: peasant-search
+    finding: The search index is an FTS5 table over message text and tool input and output. Search
+      is by keyword only.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/internal/store/baseline_schema.sql
+        sha256: b43bc3cb9f43d2100a959af0fa547c585652506be64e88b03a1029dd66b0045e
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/internal/api/provider.go
+        sha256: 89e26ac55e8023cf05419724467eb5c6b31173433dc733139cdd4f87a0f0b661
+  - id: peasant-pull
+    finding: Pulled sessions still live in their own one-way space and are never counted as owned or
+      pushed again.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/docs/pull.md
+        sha256: a2fb7ceed08d595b648b3ed9227aa6557460ec66d31a6fa4dc7c0bf502124494
+  - id: peasant-license
+    finding: LICENSE is Apache-2.0. The license on published content is separate and optional.
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/LICENSE
+        sha256: c27b6d69fc097686c03be7f55acf04374f8f66fe7066a17bd638874eb46e2bb1
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/README.md
+        sha256: fc76bd11ac650d34c032b3e6f5ee4cd870a3357e9ac6862fc382bc244a4ee825
+  - id: peasant-schema-pin
+    finding: Read the module requirement from go.mod.
+    revisionOrVersion: peasant 762ad0b66f12f12ca6f2338e29701158ec70fcfe, schema v0.74.0
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/go.mod
+        sha256: 5a8a5cf52417bbfbc2fbf217fe4e3dae9fc9d8d45456fd4862d1b2f63a67caae
+  - id: village-readme
+    finding: The file is unchanged since the last review.
+    revisionOrVersion: 1aba57b0105385e26c6c9727feb341190f828e6f
+    sources:
+      - href: https://github.com/peasant-labs/village/blob/1aba57b0105385e26c6c9727feb341190f828e6f/README.md
+        sha256: f8bd343489cba0a2610c8749b832f37795a26f92b3f770e07304878693a58fe7
+  - id: village-collectives
+    finding: Collectives are open, verified-only, or curated. Open and verified-only ones can be
+      joined directly; curated ones need an invitation. The page said people ask to join; corrected.
+    revisionOrVersion: 1aba57b0105385e26c6c9727feb341190f828e6f
+    sources:
+      - href: https://github.com/peasant-labs/village/blob/1aba57b0105385e26c6c9727feb341190f828e6f/backend/internal/handler/groups.go
+        sha256: 567f0f122ba8915c8ff28903005ac8072de27a9eb8c91f5b821e2d59ca1d1e36
+  - id: village-governance
+    finding: Licensing is still optional, the audit is append-only, and pull access is checked in
+      SQL. The page said every shared session carries a license; corrected.
+    revisionOrVersion: 1aba57b0105385e26c6c9727feb341190f828e6f
+    sources:
+      - href: https://github.com/peasant-labs/village/blob/1aba57b0105385e26c6c9727feb341190f828e6f/docs/database-invariants.md
+        sha256: 11a85c9435dc6c08f5f079c7b25b3936bffd2ed7ec8ffe2a9c224a712cb9e2fb
+  - id: village-schema-pin
+    finding: Read the module requirement from backend/go.mod.
+    revisionOrVersion: village 1aba57b0105385e26c6c9727feb341190f828e6f, schema v0.74.0
+    sources:
+      - href: https://github.com/peasant-labs/village/blob/1aba57b0105385e26c6c9727feb341190f828e6f/backend/go.mod
+        sha256: 71535a64897bf3f0070f4030a5f30d452579e36b3258d3854e3df21d8c386279
+  - id: schema-public-release
+    finding: Latest published release; the tag resolves to the recorded commit. README and LICENSE
+      still describe the generated exports and Apache-2.0.
+    revisionOrVersion: v0.74.0 at 8a73483e850627cab5e6688d72069b3617f56398
+    sources:
+      - href: https://github.com/peasant-labs/schema/blob/8a73483e850627cab5e6688d72069b3617f56398/README.md
+        sha256: cfcae9323b9b7691c7c1622b0675de1b001b086aa64304ff3b06889c81e06251
+      - href: https://github.com/peasant-labs/schema/blob/8a73483e850627cab5e6688d72069b3617f56398/LICENSE
+        sha256: c27b6d69fc097686c03be7f55acf04374f8f66fe7066a17bd638874eb46e2bb1
+  - id: schema-current
+    finding: versions.go still declares the Village API, Peasant Local API, and Types versions.
+    revisionOrVersion: 8a73483e850627cab5e6688d72069b3617f56398
+    sources:
+      - href: https://github.com/peasant-labs/schema/blob/8a73483e850627cab5e6688d72069b3617f56398/README.md
+        sha256: cfcae9323b9b7691c7c1622b0675de1b001b086aa64304ff3b06889c81e06251
+      - href: https://github.com/peasant-labs/schema/blob/8a73483e850627cab5e6688d72069b3617f56398/versions.go
+        sha256: 44d1fb166439e67815c637708d1785605009bf3830bc8206c7fddddfa3295285
+  - id: fairtrade-package
+    finding: The package this site installs, read from the npm registry. Version, commit, and
+      integrity match the site's package.json and lockfile.
+    revisionOrVersion: 0.14.0 at a41de131911d558770dd8214e3019a05a491653a
+    sources:
+      - href: https://registry.npmjs.org/@peasant-labs/fairtrade/-/fairtrade-0.14.0.tgz
+  - id: bundle-definition
+    finding: The scope of both columns is unchanged.
+    revisionOrVersion: comparison scope verified 2026-12-25
+    sources:
+      - href: https://github.com/peasant-labs/peasant/blob/762ad0b66f12f12ca6f2338e29701158ec70fcfe/README.md
+        sha256: fc76bd11ac650d34c032b3e6f5ee4cd870a3357e9ac6862fc382bc244a4ee825
+      - href: https://github.com/peasant-labs/village/blob/1aba57b0105385e26c6c9727feb341190f828e6f/README.md
+        sha256: f8bd343489cba0a2610c8749b832f37795a26f92b3f770e07304878693a58fe7
+      - href: https://github.com/peasant-labs/schema/blob/8a73483e850627cab5e6688d72069b3617f56398/README.md
+        sha256: cfcae9323b9b7691c7c1622b0675de1b001b086aa64304ff3b06889c81e06251
+      - href: https://docs.entire.com/llms.txt
+        sha256: d9428a93ea7a357a3b3aa7596a0978efbbf79e472326e60a9b9e55e3afdabbeb
+  - id: entire-home
+    finding: The homepage now describes a Git forge for people and agents. Reworded the record.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://entire.com/
+        sha256: aa658ecc0da1cbf20e3834d828dc297c7e15095a6b299ba3555584f98c605e1f
+  - id: entire-projects
+    finding: A signed-out visit still redirects to sign-in. Nothing behind the sign-in was read.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://entire.com/login?next=/projects
+        sha256: 180f43fc0eb2a2a0c417d5ed2e582b6f663dfa5a18e5e82697461e7a0ee26538
+  - id: entire-docs-index
+    finding: Read the index and used it to look for pages the earlier review did not have.
+    revisionOrVersion: vendor docs index reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/llms.txt
+        sha256: d9428a93ea7a357a3b3aa7596a0978efbbf79e472326e60a9b9e55e3afdabbeb
+      - href: https://docs.entire.com/llms-full.txt
+        sha256: 41e67981598fee4281a9fbb6b431dcc06140dfa9d7baf5de4e056a55954b83dd
+  - id: entire-cli-repo
+    finding: The repository is public and the CLI is MIT licensed.
+    revisionOrVersion: public repository reviewed 2026-12-25
+    sources:
+      - href: https://github.com/entireio/cli/blob/ce26f17de08a6bebbc4769af2e270e0e168817f0/README.md
+        sha256: 471a6bc1d4f81432378b85b2616f8de735264bf8866d98fc5329996e3fd2e4f8
+      - href: https://github.com/entireio/cli/blob/ce26f17de08a6bebbc4769af2e270e0e168817f0/LICENSE
+        sha256: 7e763e0342febb10b46d5ea3d513c7d07a59dc09be3c508d01de899b6086fe25
+  - id: entire-cli-release
+    finding: Latest stable release; not a draft or prerelease. The tag resolves to the recorded
+      commit.
+    revisionOrVersion: v0.14.1 at ce26f17de08a6bebbc4769af2e270e0e168817f0
+    sources:
+      - href: https://github.com/entireio/cli/releases/tag/v0.14.1
+  - id: entire-quickstart
+    finding: Still documents checkpoint setup and a workflow linked to Git.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/quickstart
+        sha256: 1e3a85ad823e428675e80331ed0c45a3a5cb5d4b7ac3e0c2216a4d06d6624c6f
+  - id: entire-agents
+    finding: Documents eight built-in integrations, agent plugins, and what each can resume and
+      import.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/agents/overview
+        sha256: e45f61c7b9d78285b5c32565394faa88ff71c2d266a18d3505a4ec7c03b95c36
+  - id: entire-security
+    finding: Still documents secret detection, custom rules, optional personal-data rules, and that
+      redaction is best effort.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/security
+        sha256: 61006079ac3a080333eb67fa00a6d8d4226adf2e99254f9a4fbf110a5e3ce31a
+  - id: entire-checkpoint-storage
+    finding: Still documents storage beside the code, local only, or in a separate repository.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/checkpoints/checkpoint-storage
+        sha256: 70cab3f60d0662b5b429862a0433b4e9399413ca960084622f5158956417c3f6
+  - id: entire-keep-local
+    finding: Still documents keeping checkpoints local with pushing turned off.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/checkpoints/keep-checkpoints-local
+        sha256: 99f095033159f072633acf8d3e09e4819bd981a363a3d9455b566738d53de401
+  - id: entire-separate-repo
+    finding: Still documents a separate GitHub or GitLab repository, the same-owner default, and a
+      local override.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/checkpoints/store-checkpoints-in-another-repo
+        sha256: fca91e598923b3e7a16ade63f5b5bcf7a16c17b530bb06754f3135af9e156939
+  - id: entire-import-history
+    finding: The guide moved to a section of the sessions overview. Import covers six agents and the
+      past month, and is marked experimental.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/sessions/overview#import-past-sessions
+        sha256: 4248965f7c24f3280a1a5e4f77e98e4f7495c7762c93280006e22f06c7c607c1
+      - href: https://docs.entire.com/cli-reference/import
+        sha256: a35c54d316ac27e2a44e79adf1c22c6dfa533222ea762763f54c28c3082c1a50
+  - id: entire-platform
+    finding: Still documents browsing repositories, checkpoints, sessions, activity, search, and
+      dispatches on the web.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/platforms/cli-and-entire-com
+        sha256: b43a45ee768052a125351170cc1ec45806684d7d39b7684d7dfd88849ab11e93
+  - id: entire-session-sharing
+    finding: New record. The published API description lets a person make one session public by link
+      and take it back; a private repository has to allow it first. The guides do not describe this
+      yet. The mark for publishing chosen sessions moves from partial to yes.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/openapi/generated/sessions.json
+        sha256: 2db623a248edf79c7253270f59ae65c79b8277fa53cd4cef1b1fd7f009947a82
+  - id: entire-stream
+    finding: New record. Only sessions started with the stream command are streamed.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/sessions/stream-sessions
+        sha256: d5fb5780cadbdf7ea26cb26880494e5e738761a539826219848cfe40e889f761
+  - id: entire-members
+    finding: New record. Members join an organization by invitation or company sign-in.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/configuration/members-and-roles
+        sha256: fd1152cd99599d63913b84583ef32ee551899f8d861526797cd60427180941d5
+  - id: entire-teams
+    finding: New record. Teams give a group shared access to projects and repositories. The mark for
+      groups moves from not documented to partial.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/configuration/teams
+        sha256: 9c8d1cb2db4fbc6d0c7cf27d53fd4358caca823406b0f6e9f8ae5da9f34748f1
+  - id: entire-search
+    finding: Still documents search by meaning and by keyword over commits and sessions, and literal
+      code search.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/search/overview
+        sha256: 4e711f1bd8fb77ce147fa38f957da1f286c91413f8c2a4cb45bfd12812be200e
+      - href: https://docs.entire.com/guides/search/what-is-indexed
+        sha256: 2392bcb2c72d9db55ea836467c8d571d1743593813f8f5bf09d5bcaba81b46be
+  - id: entire-dispatches
+    finding: Still documents shareable Markdown summaries.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/dispatches/overview
+        sha256: 61b0c399df3aa5640311d08d315a287adb6e3a8da40ef36cb616349e85f37187
+  - id: entire-repositories
+    finding: Still documents native Git hosting by region and GitHub-backed mirrors.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/repositories/overview
+        sha256: 98c965c916d48159190ce312e7d68dd690093992086f942cb11d05feb1d2e146
+  - id: entire-repository-limitations
+    finding: Still documents that Git LFS is not supported and to use GitHub for it.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/guides/repositories/mirrors
+        sha256: dbb9330aa177e1e0ca960b80897079edbd2ea08063d4bf01e6f38111e0cdce67
+  - id: entire-privacy
+    finding: Read the policy effective 25 November 2026.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://entire.com/privacy
+        sha256: 494ca833a0ca17331695849c984af429436e746dd83bf3c0207e9c622b5fe5fd
+  - id: entire-terms
+    finding: Read the terms effective 25 November 2026. Section 3.3 puts a contribution to a
+      licensed repository under that repository's license. The mark for a reuse license moves from
+      not documented to partial.
+    revisionOrVersion: vendor page reviewed 2026-12-25
+    sources:
+      - href: https://entire.com/terms
+        sha256: 3de4bd0dcc0aa5117c6a8ce044431bce2f3185ec9d9ea06e2c01d0de780d7f88
+  - id: entire-declared-corpus-2026-12-25
+    finding: Looked through the corpus for a license choice on one session and for a group people
+      can join on their own. Found neither.
+    revisionOrVersion: declared official corpus reviewed 2026-12-25
+    sources:
+      - href: https://docs.entire.com/llms.txt
+        sha256: d9428a93ea7a357a3b3aa7596a0978efbbf79e472326e60a9b9e55e3afdabbeb
+      - href: https://docs.entire.com/llms-full.txt
+        sha256: 41e67981598fee4281a9fbb6b431dcc06140dfa9d7baf5de4e056a55954b83dd
+      - href: https://entire.com/terms
+        sha256: 3de4bd0dcc0aa5117c6a8ce044431bce2f3185ec9d9ea06e2c01d0de780d7f88
+      - href: https://docs.entire.com/openapi/generated/sessions.json
+        sha256: 2db623a248edf79c7253270f59ae65c79b8277fa53cd4cef1b1fd7f009947a82
+releaseReceipts:
+  - repository: peasant-labs/peasant
+    tag: v0.40.0
+    commit: b79eaffdc4d8c6b2a617538789b4c5ef0e69bbc4
+    publishedAt: '2026-12-25T03:27:46Z'
+    draft: false
+    prerelease: false
+    href: https://github.com/peasant-labs/peasant/releases/tag/v0.40.0
+  - repository: peasant-labs/schema
+    tag: v0.74.0
+    commit: 8a73483e850627cab5e6688d72069b3617f56398
+    publishedAt: '2026-12-24T21:19:32Z'
+    draft: false
+    prerelease: false
+    href: https://github.com/peasant-labs/schema/releases/tag/v0.74.0
+  - repository: entireio/cli
+    tag: v0.14.1
+    commit: ce26f17de08a6bebbc4769af2e270e0e168817f0
+    publishedAt: '2026-12-15T09:44:13Z'
+    draft: false
+    prerelease: false
+    href: https://github.com/entireio/cli/releases/tag/v0.14.1
+packageReceipt:
+  name: '@peasant-labs/fairtrade'
+  version: 0.14.0
+  gitHead: a41de131911d558770dd8214e3019a05a491653a
+  integrity: sha512-j4hNRxQz/lXvbXGK19TFCQnLBJ8DJVzyK7QeCYf3nuQ5aGlYaeoVPb0Mv3oO/EK/geWDcMFAkGGyZ9YNmdO72w==
+  publishedAt: '2026-12-25T09:16:16.379Z'
