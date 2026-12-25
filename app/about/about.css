@@ -45,26 +45,6 @@
   line-height: var(--lh-body);
 }
 
-/* a placeholder until we have photos: a square on the raised surface holding the person's initials */
-.ab-portrait {
-  display: block;
-  inline-size: 96px;
-  block-size: 96px;
-  margin-block-end: var(--sp-2);
-  object-fit: cover;
-}
-
-.ab-portrait-empty {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--rule);
-  background: var(--surface-2);
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: var(--fs-md);
-  letter-spacing: 0.08em;
-}
-
 /* the person's own sites as words, then the profile icons, in one row of full tap targets */
 .ab-person-links {
   display: flex;

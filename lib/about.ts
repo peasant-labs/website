@@ -14,8 +14,6 @@ export type Person = Readonly<{
   name: string;
   /* one line under the name, only where the person states it themselves */
   role?: string;
-  /* a square photo under public/, once we have one; until then the card shows a placeholder with their initials */
-  photo?: string;
   /* the person's own site first, then the profiles it links to */
   links: readonly PersonLink[];
 }>;
