@@ -147,7 +147,7 @@ export const DOCS_HOME = {
     ],
     command: "peasant harvest",
     flags: [
-      "`--since 2w`: only sessions from the last two weeks (or `7d`, `3m`).",
+      "`--since 2w`: only sessions from the last two weeks (or `7d`, `3mo`).",
       "`--dry-run`: show what would be processed, without writing.",
       "`--all`: process every session again.",
     ],
