@@ -322,7 +322,7 @@ export function googleRecorded(status: number, page: string): boolean {
 
 /** Why a sign-up did not go through. The label is what the page tells the person. */
 export const WaitlistFailure = Object.freeze({
-  Validation: closed("validation", "some answers need another look. they're marked below.", { status: 400 }),
+  Validation: closed("validation", "some answers need another look. they're marked in the form.", { status: 400 }),
   Upstream: closed("upstream", "the waitlist didn't take that just now. your answers are still here, so try again.", {
     status: 502,
   }),
