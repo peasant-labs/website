@@ -24,16 +24,15 @@ function art(name: string, alt: string, width: number, height: number): Art {
  * tags name the four promises the product stands on: a session is shared only
  * with the people its owner permits, peasant and village are Apache-2.0,
  * peasant reads six harnesses' sessions, and a published session stays credited
- * to the person who made it. "share a session" leads to the install section,
- * where sharing starts; "see one" to the published session on this page, which
- * needs no account.
+ * to the person who made it. "install peasant" leads to the install section;
+ * "see a session" to the published session on this page, which needs no account.
  */
 export const HERO = {
   title: "the open-source commons for agent transcripts",
   titlePhrases: ["the open-source", "commons for", "agent transcripts"],
   lede: "Share the sessions from your coding harness. Peasant hides secrets and personal details first.",
-  primary: { label: "share a session", href: "#install" },
-  secondary: { label: "see one", href: "#session" },
+  primary: { label: "install peasant", href: "#install" },
+  secondary: { label: "see a session", href: "#session" },
   /* the film, silent, twenty-three seconds long and played over and over; the still is the frame it starts from */
   film: {
     label:
