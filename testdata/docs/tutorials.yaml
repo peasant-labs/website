@@ -14,8 +14,9 @@ guides:
   - { label: classroom, path: /docs/guides/classroom, heading: run a class with agent use }
   - { label: onboarding, path: /docs/guides/onboarding, heading: onboard from real history }
   - { label: past sessions, path: /docs/guides/find-sessions, heading: find a past session }
-# every guide leads to the pages before and after it in the sidebar, by the sidebar's own names; the last has no next
+# every page leads to the pages before and after it in the sidebar, by the sidebar's own names; the first has none before it, the last none after
 pager:
+  - { path: /docs, next: { label: agent evals, href: /docs/guides/evals } }
   - { path: /docs/guides/evals, previous: { label: overview, href: /docs }, next: { label: pr reviews, href: /docs/guides/reviews } }
   - { path: /docs/guides/reviews, previous: { label: agent evals, href: /docs/guides/evals }, next: { label: classroom, href: /docs/guides/classroom } }
   - { path: /docs/guides/classroom, previous: { label: pr reviews, href: /docs/guides/reviews }, next: { label: onboarding, href: /docs/guides/onboarding } }

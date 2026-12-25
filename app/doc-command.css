@@ -1,0 +1,41 @@
+/*
+ * The one command box, on the landing and in the docs. Its text and its copy
+ * icon share the first line's middle, however many lines the command takes,
+ * and nothing scrolls out of sight: a long command wraps.
+ */
+
+.dx-cmd {
+  max-width: 100%;
+}
+
+.dx-cmd .cli-cmd-line {
+  border-inline-end: var(--bd);
+  /* one line stands exactly as tall as the copy button beside it */
+  padding-block: calc((var(--target-comfortable) - 1lh) / 2);
+  /* the divider and the button beyond it already keep the words clear */
+  padding-inline-end: var(--sp-1);
+}
+
+/* words, a slash command and PowerShell are not typed at a shell's prompt */
+.dx-cmd[data-shell="false"] .cli-cmd-sigil {
+  display: none;
+}
+
+/* one copy button everywhere: an icon on a full tap target, its name kept for assistive technology */
+.dx-cmd .cli-copy {
+  align-self: flex-start;
+  width: var(--target-comfortable);
+  min-width: var(--target-comfortable);
+  min-height: var(--target-comfortable);
+  padding: 0;
+  border-inline-start: 0;
+}
+
+.dx-cmd .cli-copy-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

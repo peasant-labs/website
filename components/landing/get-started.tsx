@@ -7,7 +7,7 @@ import { BrandMark, CopyIconButton, Tabs } from "@/components/fairtrade-client";
 import { AGENTS, INSTALL } from "@/lib/landing";
 import { ArrowRight } from "@peasant-labs/fairtrade/icons";
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 type PlatformId = (typeof INSTALL.platforms)[number]["id"];
 
@@ -26,37 +26,10 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
   const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   const [chosen, setPlatform] = useState<PlatformId | null>(null);
   const platform = chosen ?? detected;
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    const lines = [...card.querySelectorAll<HTMLElement>(".cli-cmd-line")];
-    const mark = () => {
-      for (const line of lines) {
-        if (line.scrollWidth > line.clientWidth + 1) {
-          const command = [...(line.querySelector("code")?.childNodes ?? [])]
-            .filter((node) => !(node instanceof Element && node.classList.contains("cli-cmd-sigil")))
-            .map((node) => node.textContent)
-            .join("");
-          line.tabIndex = 0;
-          line.setAttribute("role", "region");
-          line.setAttribute("aria-label", `command: ${command}`);
-        } else {
-          line.removeAttribute("tabindex");
-          line.removeAttribute("role");
-          line.removeAttribute("aria-label");
-        }
-      }
-    };
-    const observer = new ResizeObserver(mark);
-    for (const line of lines) observer.observe(line);
-    return () => observer.disconnect();
-  }, [platform]);
 
   return (
-    <>
-      <div ref={cardRef} className="gs" data-install-shell>
+    <div className="gs-frame">
+      <div className="gs" data-install-shell>
         <div className="gs-step">
           <h3 className="gs-step-title">{INSTALL.install}</h3>
           <div className="gs-systems">
@@ -69,7 +42,7 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
                 label: item.label,
                 content: (
                   <div className="gs-command">
-                    <DocCommand command={item.command} />
+                    <DocCommand command={item.command} shell={item.shell} />
                     <p className="gs-note">{item.note}</p>
                   </div>
                 ),
@@ -115,6 +88,6 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
         {INSTALL.guide.label}
         <ArrowRight aria-hidden="true" focusable="false" />
       </Link>}
-    </>
+    </div>
   );
 }

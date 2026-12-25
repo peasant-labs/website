@@ -1,31 +1,32 @@
 import { Art } from "@/components/art";
 import { Rich } from "@/components/docs/rich-text";
 import { DocCommand } from "@/components/docs/doc-command";
+import { DOCS_NAV } from "@/lib/docs";
 import type { DocStep, TocItem } from "@/lib/docs-content";
 import type { Art as ArtSource } from "@/lib/landing";
-import { ChevronDown, Info } from "@peasant-labs/fairtrade/icons";
+import { ArrowLeft, ArrowRight, ChevronDown, Info } from "@peasant-labs/fairtrade/icons";
+import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
 export { DocCommand };
 
-
 /** A command under a short lowercase caption that says what it is for. */
-export function DocCaptionedCommand({ caption, command }: { caption: string; command: string }) {
+export function DocCaptionedCommand({ caption, command, shell }: { caption: string; command: string; shell?: boolean }) {
   return (
     <div className="dx-cmd-group">
       <p className="dx-cmd-label">{caption}</p>
-      <DocCommand command={command} label={`${caption}: ${command}`} />
+      <DocCommand command={command} label={`${caption}: ${command}`} shell={shell} />
     </div>
   );
 }
 
-/** A run of commands, stacked close so they read as one group. */
+/** A run of commands, stacked close so they read as one group. One that starts with a slash is typed in the harness, not in a shell. */
 export function DocCommands({ commands }: { commands: readonly string[] }) {
   if (commands.length === 0) return null;
   return (
     <div className="dx-cmds">
       {commands.map((command) => (
-        <DocCommand key={command} command={command} />
+        <DocCommand key={command} command={command} shell={!command.startsWith("/")} />
       ))}
     </div>
   );
@@ -189,6 +190,38 @@ export function DocHead({
       </div>
       {art ? <Art art={art} className="dx-pic dx-head-art" important /> : null}
     </header>
+  );
+}
+
+/* the docs' own pages, in the sidebar's order and by its names */
+const PAGES = DOCS_NAV.flatMap((group) => group.items).filter((item) => item.href.startsWith("/docs"));
+
+/** How a docs page ends: the pages before and after it in the sidebar. */
+export function DocPager({ id }: { id: string }) {
+  const at = PAGES.findIndex((page) => page.id === id);
+  const previous = PAGES[at - 1];
+  const next = PAGES[at + 1];
+  return (
+    <nav className="dx-pager" aria-label="more guides">
+      {previous ? (
+        <Link className="dx-page-link" href={previous.href}>
+          <span className="dx-page-way">
+            <ArrowLeft aria-hidden="true" focusable="false" />
+            previous
+          </span>
+          <span className="dx-page-name">{previous.label}</span>
+        </Link>
+      ) : null}
+      {next ? (
+        <Link className="dx-page-link dx-page-next" href={next.href}>
+          <span className="dx-page-way">
+            next
+            <ArrowRight aria-hidden="true" focusable="false" />
+          </span>
+          <span className="dx-page-name">{next.label}</span>
+        </Link>
+      ) : null}
+    </nav>
   );
 }
 

@@ -5,8 +5,12 @@
  * it, and the two ways to open a session follow each other.
  */
 
-.gs {
+.gs-frame {
   container: get-started / inline-size;
+  min-width: 0;
+}
+
+.gs {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-8);
@@ -27,7 +31,6 @@
   font-size: var(--fs-lg);
   font-weight: 600;
   letter-spacing: 0;
-  word-spacing: -0.15em;
   line-height: var(--target-comfortable);
 }
 
@@ -66,7 +69,6 @@
   font-size: var(--fs-body);
   font-weight: 400;
   letter-spacing: 0;
-  word-spacing: -0.1em;
   line-height: var(--target-comfortable);
 }
 
@@ -86,16 +88,20 @@
     gap: var(--sp-7);
   }
 
+  /* the message keeps to one line, so both boxes are one height */
   .gs-ways {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  }
+
+  /* under the commands, not under the steps' names */
+  .gs-guide {
+    margin-inline-start: calc(13rem + var(--sp-7));
   }
 }
 
-/* the message is something to say, not something to run: prose in a speech bubble, with its commands marked */
+/* the message is something to say, not something to run: prose, with its commands marked, in a box as tall as a command's */
 .gs-message {
-  position: relative;
   display: flex;
-  align-items: flex-start;
   min-width: 0;
   border: var(--bd);
   background: var(--surface-2);
@@ -106,7 +112,10 @@
   gap: var(--sp-2);
   flex: 1;
   min-width: 0;
-  padding: var(--sp-4) 0 var(--sp-4) var(--sp-5);
+  padding: calc((var(--target-comfortable) - 1lh) / 2) var(--sp-3);
+  border-inline-end: var(--bd);
+  font-size: var(--fs-body);
+  line-height: 1.6;
 }
 
 .gs-message-words p {
@@ -114,8 +123,8 @@
   max-inline-size: none;
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: var(--fs-body);
-  line-height: 1.6;
+  font-size: inherit;
+  line-height: inherit;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
@@ -129,6 +138,7 @@
   color: var(--ink-strong);
   font-family: var(--font-mono);
   font-size: 0.94em;
+  line-height: 1;
   letter-spacing: 0;
   word-spacing: normal;
 }
@@ -137,11 +147,11 @@
   flex: none;
   width: var(--target-comfortable);
   height: var(--target-comfortable);
-  margin-inline-start: var(--sp-2);
 }
 
 .gs-message-button {
   border: 0;
+  color: var(--ink-3);
   min-width: var(--target-comfortable);
   min-height: var(--target-comfortable);
 }
@@ -173,23 +183,6 @@
   height: var(--ic-md);
 }
 
-/* the copy button is a full tap target: an icon, with its name for assistive technology */
-.gs .cli-copy {
-  width: var(--target-comfortable);
-  min-width: var(--target-comfortable);
-  padding: 0;
-  min-height: var(--target-comfortable);
-}
-
-.gs .cli-copy-word {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* Installation alternatives follow the complete instructions at every width. */
 .gs-guide {
   display: inline-flex;
@@ -212,80 +205,21 @@
   height: var(--ic-sm);
 }
 
-/* how much of a phone's command fades at its right edge while more of it is out of sight; none at its end */
-/* in px: a registered property's starting value cannot hang on the root's font size */
-@property --gs-fade {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 24px;
-}
-
-@keyframes gs-fade-out {
-  0%,
-  85% {
-    --gs-fade: 24px;
-  }
-
-  100% {
-    --gs-fade: 0px;
-  }
-}
-
-/*
- * On a phone a command never wraps: it scrolls sideways inside its block,
- * fading at the right edge while more of it is out of sight, and its copy
- * button stays an icon at full tap size.
- */
 @media (max-width: 30rem) {
   .gs {
     gap: var(--sp-7);
   }
 
-  .gs-message-words {
-    padding-inline-start: var(--sp-4);
-  }
-
-  .gs .cli-cmd-wrap .cli-cmd-line {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    mask-image: linear-gradient(to right, #000 calc(100% - var(--gs-fade)), transparent);
-    animation: gs-fade-out linear both;
-    animation-timeline: scroll(self inline);
-  }
-
-  .gs .cli-cmd-wrap .cli-cmd-line::-webkit-scrollbar {
-    display: none;
-  }
-
-  /*
-   * fairtrade lets each token wrap on its own, and the docs' break points sit inside them: hold them all to
-   * the line, and take the break points out of layout, since Chromium breaks at a <wbr> even where nothing wraps
-   */
-  .gs .cli-cmd-wrap .cli-cmd-line :is(code, code *) {
-    white-space: pre;
-  }
-
-  .gs .cli-cmd-wrap .cli-cmd-line wbr {
-    display: none;
-  }
-
-  /* a keyboard focus ring shows whole */
-  .gs .cli-cmd-wrap .cli-cmd-line:focus-visible {
-    mask-image: none;
+  /* the marks take a line of their own, with the title's room under them */
+  .gs-agents {
+    padding-block: var(--sp-1) var(--sp-4);
   }
 }
 
-/* between a tablet and a full desktop the card is narrow: its commands take the label size, so each stands on one line */
+/* between a tablet and a full desktop the commands take the label size, so each stands on one line */
 @media (min-width: 64rem) and (max-width: 89.99rem) {
-  .gs .cli-cmd-wrap .cli-cmd-line,
-  .gs .cli-cmd-wrap .cli-cmd-line code {
+  .gs .cli-cmd-line,
+  .gs .cli-cmd-line code {
     font-size: var(--fs-label);
-  }
-
-  .gs .cli-cmd-wrap .cli-cmd-line {
-    align-content: center;
-    /* the copy button follows the line, so the space before it is spare */
-    padding-inline-end: 0;
   }
 }

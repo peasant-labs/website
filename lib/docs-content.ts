@@ -14,7 +14,7 @@ import type { RedactionCategory } from "@peasant-labs/fairtrade/ui";
  *
  * The copy is written to be scanned: one idea per paragraph, procedures as
  * numbered steps, and commands in their own blocks. The hosted app is
- * "peasant online" in prose; "village" stays only in commands and paths.
+ * "peasant online" in prose and peasant in your browser "the local app"; "village" stays only in commands and paths.
  *
  * Every section id here is a public address: the online and local apps link
  * to them instead of teaching how-to in the app. Add ids freely; never rename
@@ -88,31 +88,26 @@ export const DOCS_HOME = {
   quickstart: {
     id: "quickstart",
     title: "install, then open a session",
-    after: "Review locally, then publish when ready.",
   },
 
   // scripts/install.sh header and platform checks; scripts/install.ps1 header and arch checks
   install: {
     id: "install",
-    title: "install",
+    toc: "the installer",
+    title: "what the installer does",
     intro: "Peasant is one program for macOS and Linux, on Intel or Arm, and for Windows on x64.",
-    platforms: [
-      { label: "macos, linux and wsl", command: "curl -fsSL https://peasantlabs.org/install | bash" },
-      { label: "windows powershell", command: "irm https://peasantlabs.org/install.ps1 | iex" },
-    ],
-    installerIntro: "The installer:",
     installer: [
       "Shows its plan and waits for your yes.",
       "Checks the download against the release checksums.",
       "Installs `peasant` to `~/.local/bin`.",
       "Never asks for admin rights.",
       "Adds one line to your zsh or bash profile when the folder is not on your PATH. The plan names the file first. Without a terminal, or with another shell, it prints the line instead.",
-      "Offers to open setup in your browser or in the terminal.",
+      "Starts setup on macOS and Linux. On Windows it prints the command that does.",
     ],
     windows: [
       "On Windows, `peasant.exe` goes to `%USERPROFILE%\\.local\\bin`. Arm devices run the x64 build.",
-      "In WSL, use the first command. It installs the Linux build.",
-      "In Git Bash, MSYS2 or Cygwin, the first command installs the same `peasant.exe` to the same folder.",
+      "In WSL, use the macOS and Linux command. It installs the Linux build.",
+      "In Git Bash, MSYS2 or Cygwin, that command installs the same `peasant.exe` to the same folder.",
     ],
   },
 
@@ -154,14 +149,14 @@ export const DOCS_HOME = {
     single: "`/peasant` in Claude Code and `peasant open` index one session.",
     emptyIntro: "If nothing shows up:",
     empty: [
-      "Strike is off by default. Turn a harness on in the local web's **settings**, under **sources**.",
+      "Strike is off by default. Turn a harness on in the local app's **settings**, under **sources**.",
       "Peasant reads each harness's default folder: `~/.claude/projects`, `~/.local/share/opencode`, `~/.codex/sessions`, `~/.cursor/projects`, `~/.strike/sessions`, `~/.pi/agent/sessions` and `~/.gemini/antigravity-cli`. For another folder, pass `--source-harness <harness> --source-path <folder>`.",
       "A saved selection indexes only the sessions it admits. Change it with `peasant config`, then run `peasant harvest`.",
     ],
   },
 
   // peasant cmd_login.go, cmd_logout.go, internal/auth (credentials.json, logout revokes the key);
-  // local web VillageAccountRow (log out is local only); fairtrade SignIn; village settings (connections)
+  // local app VillageAccountRow (log out is local only); fairtrade SignIn; village settings (connections)
   signIn: {
     id: "sign-in",
     toc: "log in",
@@ -174,7 +169,7 @@ export const DOCS_HOME = {
     ],
     logout: "To log this computer out and revoke its key on peasant online:",
     logoutCommand: "peasant village logout",
-    note: "**log out** in the local web's settings removes the key from this computer only. To log out every computer, use **sign out everywhere** in your settings on peasant online, under **connections**.",
+    note: "**log out** in the local app's settings removes the key from this computer only. To log out every computer, use **sign out everywhere** in your settings on peasant online, under **connections**.",
   },
 
   // peasant-plugins README; peasant `open --help`; fairtrade Publish (the publish window)
@@ -182,7 +177,7 @@ export const DOCS_HOME = {
     id: "publish",
     title: "publish a session",
     before: [
-      "Before you publish: [install peasant](#install), run [kickstart](#kickstart) and [log in](#sign-in).",
+      "Before you publish: [install peasant](#quickstart), run [kickstart](#kickstart) and [log in](#sign-in).",
       "Read [peasant online's privacy notice](https://village.peasantlabs.org/privacy).",
     ],
     claude: {
@@ -196,7 +191,7 @@ export const DOCS_HOME = {
           ],
         },
         {
-          text: "Type `/peasant` in a session. Peasant indexes it, starts the local dashboard if it is not running, and opens the session in your browser. Claude does not reply, so no tokens are spent.",
+          text: "Type `/peasant` in a session. Peasant indexes it, starts the local app if it is not running, and opens the session in your browser. Claude does not reply, so no tokens are spent.",
           commands: [],
         },
         {
@@ -237,7 +232,7 @@ export const DOCS_HOME = {
   },
 
   // peasant `village auto --help`, `village hooks --help` and its subcommands; internal/autopublish
-  // (hooks.yaml, paused rules); local web AutoPublishRules; fairtrade Publish; peasant-plugins (/peasant auto)
+  // (hooks.yaml, paused rules); local app AutoPublishRules; fairtrade Publish; peasant-plugins (/peasant auto)
   autoPublish: {
     id: "auto-publish",
     title: "publish automatically",
@@ -256,7 +251,7 @@ export const DOCS_HOME = {
     ] satisfies readonly DocStep[],
     rules: [
       "A rule binds a folder or a git remote to collectives. Rules live in `hooks.yaml` in your [config folder](#configuration).",
-      "Edit or pause rules in the local web's **settings**, under **automatic publishing**. A paused rule publishes nothing.",
+      "Edit or pause rules in the local app's **settings**, under **automatic publishing**. A paused rule publishes nothing.",
     ],
     hooksIntro: "Saving a rule there installs no hook. Manage a repository's hooks with:",
     hooks: [
@@ -271,11 +266,11 @@ export const DOCS_HOME = {
     ],
   },
 
-  // local web map page and fairtrade CodeMap legend; peasant web/src/lib/glossary.ts
+  // local app map page and fairtrade CodeMap legend; peasant web/src/lib/glossary.ts
   codeMap: {
     id: "code-map",
     title: "read the code map",
-    intro: "The local web's map shows a project's code as boxes and lines.",
+    intro: "The local app's map shows a project's code as boxes and lines.",
     legend: [
       "**Box**: a code area, a folder or a file.",
       "**Line**: one area uses another.",
@@ -288,11 +283,11 @@ export const DOCS_HOME = {
     ],
   },
 
-  // fairtrade Changes (the local web's changes page)
+  // fairtrade Changes (the local app's changes page)
   changes: {
     id: "changes",
     title: "read changes",
-    intro: "The local web's **changes** page draws a project's git history. Each line of work (a Git branch) is a lane, and each row is a commit.",
+    intro: "The local app's **changes** page draws a project's git history. Each line of work (a Git branch) is a lane, and each row is a commit.",
     legend: [
       "A star marks an indexed session. Select its commit to open it.",
       "**sessions not linked to a commit** and **sessions linked outside this visible commit window** list the rest.",
@@ -430,7 +425,7 @@ export const DOCS_HOME = {
       "`--config-dir <dir>` moves the whole folder to `<dir>/peasant`. `hooks.yaml` and `credentials.json` follow the folder, not `--config`.",
     ],
     editors: [
-      "Edit settings in the local web's **settings**, or in the terminal with `peasant config`.",
+      "Edit settings in the local app's **settings**, or in the terminal with `peasant config`.",
       "Change which sessions come in there too, or run `peasant kickstart` again.",
     ],
   },
@@ -443,8 +438,8 @@ export const DOCS_HOME = {
     commands: [
       { command: "peasant kickstart", does: "Set peasant up, then import your first sessions." },
       { command: "peasant harvest", does: "[Index](#record) the sessions on this computer." },
-      { command: "peasant open", does: "Open the current session's transcript in the web dashboard." },
-      { command: "peasant web start", does: "Open peasant in your browser. It runs in that terminal until you press `ctrl+c`. `--background` keeps it running, and `peasant web stop` stops it." },
+      { command: "peasant open", does: "Open the current session in the local app." },
+      { command: "peasant web start", does: "Open the local app in your browser. It runs in that terminal until you press `ctrl+c`. `--background` keeps it running, and `peasant web stop` stops it." },
       { command: "peasant village login", does: "Log in to peasant online with GitHub." },
       { command: "peasant village logout", does: "Log out, and revoke this computer's key online." },
       { command: "peasant village push", does: "Publish your selected sessions to peasant online." },

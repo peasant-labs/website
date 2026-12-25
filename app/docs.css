@@ -14,8 +14,8 @@
 /* the account row for a reader who is not signed in: an icon and "log in", or the icon alone in the rail */
 .dx-login.asb-account {
   position: relative;
-  gap: var(--sp-2);
-  padding-inline: var(--sp-2);
+  /* its icon stands under the icons of the pages above it */
+  padding-inline: var(--sp-3);
   color: var(--amber);
 }
 
@@ -35,6 +35,13 @@
 
 .dx-login:focus-visible .asb-tip {
   opacity: 1;
+}
+
+/* a phone has no keys to press */
+@media (max-width: 47.99rem), (hover: none) {
+  .dx-app .asb-kbd {
+    display: none;
+  }
 }
 
 .dx-glabel {
@@ -107,9 +114,8 @@
  * so the columns follow the room beside the sidebar rather than the window.
  */
 .dx-page {
-  /* prose; then tables, commands and cards; then "on this page" beside them */
-  --dx-col: 40rem;
-  --dx-wide: 48rem;
+  /* words and boxes alike, so both share one right edge; then "on this page" beside them */
+  --dx-col: 48rem;
   --dx-aside: 15rem;
   --dx-gap: var(--sp-8);
 
@@ -130,12 +136,12 @@
  * band (header, columns, a post) shares one width, centred in the main area.
  */
 .dx-page > * {
-  width: min(100%, var(--dx-wide));
+  width: min(100%, var(--dx-col));
 }
 
 @container dx-page (min-width: 58rem) {
   .dx-page > :is(.dx-head-cols, .dx-columns) {
-    width: min(100%, calc(var(--dx-wide) + var(--dx-gap) + var(--dx-aside)));
+    width: min(100%, calc(var(--dx-col) + var(--dx-gap) + var(--dx-aside)));
   }
 }
 
@@ -227,7 +233,7 @@
 /* with "on this page" beside the content, the header keeps the same two columns; a guide's picture sits in the second */
 @container dx-page (min-width: 58rem) {
   .dx-head-cols {
-    grid-template-columns: minmax(0, var(--dx-wide)) var(--dx-aside);
+    grid-template-columns: minmax(0, var(--dx-col)) var(--dx-aside);
     justify-content: center;
     column-gap: var(--dx-gap);
   }
@@ -268,10 +274,18 @@
   display: none;
 }
 
+/* the first widths with "on this page" beside the words: the room goes to the commands, so each keeps to one line */
+@container dx-page (min-width: 58rem) and (max-width: 66rem) {
+  .dx-columns,
+  .dx-head-cols {
+    --dx-gap: var(--sp-7);
+  }
+}
+
 /* "on this page" stays in view beside the content, and scrolls on its own when it is long */
 @container dx-page (min-width: 58rem) {
   .dx-columns {
-    grid-template-columns: minmax(0, var(--dx-wide)) var(--dx-aside);
+    grid-template-columns: minmax(0, var(--dx-col)) var(--dx-aside);
     justify-content: center;
   }
 
@@ -359,13 +373,6 @@
   padding: 0 var(--sp-4) var(--sp-2);
 }
 
-/* folded "on this page" sits on the content's left edge, at the prose width */
-.dx-page .dx-jump {
-  justify-self: start;
-  width: min(100%, var(--dx-col));
-  margin-inline-start: max(0px, calc((100% - var(--dx-wide)) / 2));
-}
-
 /* ---------- sections: headings, paragraphs and the space between them ---------- */
 
 .dx-sec,
@@ -376,28 +383,13 @@
 
 /*
  * .dx-prose is the one reading style the docs sections, the guide steps and a
- * blog post all share. One left edge and one right edge: running text keeps
- * its measure, and everything with a frame or a rule (section rules, steps,
- * notes, tables, commands, paths, cards, pictures) runs from the same left
- * edge to the wider track's right edge.
+ * blog post all share: one column, its words and everything with a frame or a
+ * rule running from the same left edge to the same right edge.
  */
 .dx-prose,
 .dx-step {
   display: grid;
-  grid-template-columns:
-    [prose-start wide-start] minmax(min(100%, var(--dx-col)), var(--dx-col))
-    [prose-end] minmax(0, 1fr)
-    [wide-end];
-}
-
-.dx-prose > *,
-.dx-step > .dx-step-head {
-  grid-column: prose;
-}
-
-.dx-prose > :is(h2, .dx-list, .dx-bullets:has(.dx-cmd), .dx-note, .dx-pic, .dx-terms, .dx-defs, .dx-ref, .dx-guides, .dx-cmd, .dx-cmds, .dx-cmd-group, .dx-path, .dx-agents),
-.dx-step > .dx-step-body {
-  grid-column: wide;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dx-prose > h2 {
@@ -569,29 +561,14 @@
   gap: var(--sp-2);
 }
 
-.dx-cmd {
-  max-width: 100%;
-}
-
-
-/* on a phone the copy button keeps its icon and name, drops the word, and is a full tap target */
 @container dx-page (max-width: 30rem) {
-  .dx-cmd .cli-copy-word {
-    display: none;
-  }
-
-  .dx-cmd .cli-copy {
-    min-width: var(--target-comfortable);
-    min-height: var(--target-comfortable);
-  }
-
   .dx-crumb a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target-comfortable);
   }
 
-  /* and a command inside a numbered step takes the row's full width */
+  /* a command inside a numbered step takes the row's full width */
   .dx-list > li > :is(.dx-cmds, .dx-cmd) {
     margin-inline-start: calc(-1.75rem - var(--sp-3));
   }
@@ -934,22 +911,6 @@
   min-width: 0;
 }
 
-/* a link that leads on from a sentence: underlined, with an arrow */
-.dx-page .dx-go {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  margin-inline-start: var(--sp-2);
-  color: var(--ink-strong);
-  font-family: var(--font-mono);
-  font-size: var(--fs-body);
-  letter-spacing: 0;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  white-space: nowrap;
-}
-
-.dx-go svg,
 .dx-page-way svg {
   width: var(--ic-md);
   height: var(--ic-md);

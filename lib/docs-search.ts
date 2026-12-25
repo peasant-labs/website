@@ -2,6 +2,7 @@ import { POST_BODIES } from "@/content/blog";
 import { POSTS } from "@/lib/blog";
 import { DOCS_GUIDES, DOCS_HOME, DOCS_HOME_SECTIONS, DOCS_START } from "@/lib/docs-content";
 import { GUIDES, type DocBlock } from "@/lib/docs-guides";
+import { INSTALL } from "@/lib/landing";
 
 /**
  * The docs search index: one entry per page and per section, built from the
@@ -30,6 +31,9 @@ export function plain(text: string): string {
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1");
 }
+
+/* what the first section shows: the landing's own install steps */
+const QUICKSTART_WORDS = [INSTALL.platforms, INSTALL.terminal, INSTALL.harness.prompt, INSTALL.harness.note];
 
 const SKIP = new Set(["id", "toc", "title", "brand", "category", "href", "art"]);
 
@@ -72,7 +76,8 @@ export function buildSearchIndex(): SearchIndex {
     const words: string[] = [];
     const headings: string[] = [];
     const { title, ...rest } = section;
-    collect(rest, words, headings);
+    // the first section draws the landing's two steps, so its words are theirs
+    collect(section.id === DOCS_HOME.quickstart.id ? QUICKSTART_WORDS : rest, words, headings);
     docs.push({
       id: `/docs#${section.id}`,
       page: DOCS_HOME.title,
