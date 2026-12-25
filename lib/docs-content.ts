@@ -129,7 +129,7 @@ export const DOCS_HOME = {
       "**Review & save**.",
     ],
     after: [
-      "Then choose your first sessions to import. What you leave out stays out. Choose it any time in settings.",
+      "**First sessions** (optional): choose what to import now. What you leave out stays out. Choose it any time in settings.",
       "If you skip that, the next `peasant harvest` follows the choice you saved before. With none saved, it imports every session.",
       "You only need to [log in to peasant online](#sign-in) to share sessions with others.",
     ],

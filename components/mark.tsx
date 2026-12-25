@@ -1,7 +1,7 @@
 /**
  * the peasant mark — a wheat stalk with two pairs of awns, the geometry of
- * fairtrade's WHEAT_LOGO. app/icon.svg (the favicon) has three on purpose:
- * the number of pairs tells one app's tab from another's.
+ * fairtrade's WHEAT_LOGO. app/icon.svg (the favicon) is the same mark, as
+ * fairtrade generates it for the website.
  *
  * decorative by default (aria-hidden); the surrounding link/heading
  * carries the accessible name. inherits color via `currentColor`.

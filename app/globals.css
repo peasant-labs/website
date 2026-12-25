@@ -2005,20 +2005,11 @@
  * The get-started wizard on a page. fairtrade sticks the wizard's footer to the
  * bottom of the viewport, for a dialog that scrolls inside itself; on a page it
  * slid over the step's command and, on a phone, over the rail. Here it sits
- * under the body. The first and last step names line up with the rail's ends
- * rather than overhanging its border. Unlayered, like the overrides above, to
- * win over fairtrade's unlayered component CSS.
+ * under the body. Unlayered, like the overrides above, to win over fairtrade's
+ * unlayered component CSS.
  */
 .pj-start-body .swz-foot {
   position: static;
-}
-
-.pj-start-body .swz-cell:first-child .swz-step {
-  align-items: flex-start;
-}
-
-.pj-start-body .swz-cell:last-child .swz-step {
-  align-items: flex-end;
 }
 
 /*

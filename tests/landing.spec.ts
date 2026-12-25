@@ -226,6 +226,33 @@ test("installing is one command per system, and a session opens from the termina
   }
 });
 
+test("from 1024px the install command stands on one line, on the landing page and in the docs", async ({ page }) => {
+  for (const path of fixture.install.oneLine.pages) {
+    await page.goto(path);
+    for (const width of fixture.install.oneLine.widths) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const platform of fixture.install.platforms) {
+        await page.locator("[data-install-shell]").getByRole("tab", { name: platform.label }).click();
+        const command = page.locator('[data-install-shell] [role="tabpanel"]:not([hidden]) .cli-cmd code');
+        const { height, line } = await command.evaluate((code) => ({ height: code.getBoundingClientRect().height, line: parseFloat(getComputedStyle(code).lineHeight) }));
+        expect(height, `${platform.label} on ${path} at ${width}px`).toBeLessThan(line * 1.5);
+      }
+    }
+  }
+});
+
+test("the browser tab, the header and the docs draw one mark", async ({ page, request }) => {
+  const icon = await (await request.get("/icon.svg")).text();
+  const paths = [...icon.matchAll(/<path d="([^"]+)"/g)].map((match) => match[1]);
+  expect(paths.length).toBeGreaterThan(1);
+  for (const path of ["/", "/docs"]) {
+    await page.goto(path);
+    const drawn = await page.locator('svg[viewBox="0 0 18 22"]').evaluateAll((marks) => marks.map((mark) => [...mark.querySelectorAll("path")].map((line) => line.getAttribute("d"))));
+    expect(drawn.length, `${path} shows the mark`).toBeGreaterThan(0);
+    for (const mark of drawn) expect(mark, path).toEqual(paths);
+  }
+});
+
 test("on a wide screen each step stands beside its name, every command whole on its line, with the docs link after them", async ({
   page,
 }) => {
