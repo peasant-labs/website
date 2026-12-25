@@ -153,7 +153,7 @@
 
 /* hero */
 
-/* one centred column, read from top to bottom: the words, then the field alone under them */
+/* one centred column, read from top to bottom: the words, then the film standing in the field */
 .lp-hero {
   padding-block: var(--sp-7);
 }
@@ -232,28 +232,77 @@
   }
 }
 
-@media (min-width: 64rem) {
-  .lp-hero {
-    padding-block: calc(var(--sp-8) + var(--sp-5)) var(--sp-7);
-  }
+
+/* the film in the field: heads of wheat over its top edge, stalks at its sides, their feet under it */
+.lp-hero-stage {
+  position: relative;
+  padding-block: calc(var(--sp-8) + var(--sp-2)) var(--sp-8);
 }
 
-/* the field under the words, from edge to edge of the screen, fading into the page at its top and its foot */
+/* the field, from edge to edge of the screen, fading into the page at its top and its foot */
 .lp-field {
   --field-ink: var(--ink-2);
   --field-dim: var(--rule-strong);
   --field-ripe: var(--amber);
 
-  height: clamp(18rem, 48vh, 30rem);
-  margin-block-start: var(--sp-6);
+  position: absolute;
+  inset: 0;
   font-family: var(--font-mono);
-  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 84%, transparent);
 }
 
 .lp-field-board {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/*
+ * The film stands on the page's own colour with a hairline around it, so no
+ * stalk shows through. Its black ground takes that colour (lighten keeps
+ * whichever is lighter), and its place is held in its own shape before
+ * anything loads. The light theme turns it to ink on paper: light for dark,
+ * with the hues turned back so its amber stays amber.
+ */
+.lp-film {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 52rem;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  outline: var(--bd);
+  background: var(--canvas);
+}
+
+.lp-film-still,
+.lp-film-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  filter: contrast(1.06) brightness(1.2);
+  transition: opacity var(--dur-3) ease;
+}
+
+:root[data-theme="light"] :is(.lp-film-still, .lp-film-video) {
+  mix-blend-mode: multiply;
+  filter: invert(1) hue-rotate(180deg) brightness(1.06);
+}
+
+/* a hair smaller than the still, so that the film never counts as a new, larger thing to have waited for */
+.lp-film-video {
+  inset: 0.5px;
+  width: calc(100% - 1px);
+  height: calc(100% - 1px);
+}
+
+.lp-film[data-film="still"] .lp-film-video,
+.lp-film:not([data-film="still"]) .lp-film-still {
+  opacity: 0;
 }
 
 /* use cases */
@@ -998,10 +1047,10 @@
  * --mac-u, so a small screen scales the whole chrome down in proportion.
  */
 
-/* the system face: the windows' chrome, and the thread on X, which a phone shows without a window around it */
+/* the system face: the windows' chrome, and the messages beside the demo */
 .mac-desk,
 .mac-win,
-.lp-x {
+.lp-msg {
   --mac-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
@@ -2006,146 +2055,150 @@
 
 /* a published session */
 
-/* The side demos tuck behind the main transcript along one horizontal row.
- * A narrower container stacks them without scaling their reading content. */
+/*
+ * One demo in the middle and what people write about it around it. Where the
+ * screen is wide the messages stand at the window's sides; in less room they
+ * follow it, two and two, and on a phone one under the other.
+ */
 .lp-session { max-width: 100rem; }
 .lp-session > .lp-head {
   width: 100%;
   max-width: calc(75rem - var(--sp-6) * 2);
   margin-inline: auto;
 }
-.lp-session-body { container: session-demos / inline-size; }
-.lp-windows {
-  --lp-windows-body: 36rem;
-  --lp-windows-social-h: 36rem;
-  --lp-windows-terminal-h: 36rem;
+.lp-session-body { container: session-demo / inline-size; }
+.lp-session-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: var(--sp-5);
-  min-width: 0;
-  isolation: isolate;
+  gap: var(--sp-6);
 }
-@container session-demos (min-width: 75rem) {
-  .lp-windows {
-    --lp-windows-terminal-h: 30rem;
-    --lp-windows-social-h: 32rem;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 0;
-    padding-block-end: var(--sp-3);
-  }
-  .lp-windows-term {
-    grid-area: 1 / 1 / 2 / 4;
-    margin-block-start: var(--sp-6);
-  }
-  .lp-windows-front { grid-area: 1 / 3 / 2 / 9; }
-  .lp-windows-x {
-    grid-area: 1 / 8 / 2 / 11;
-    margin-block-start: calc(var(--sp-8) + var(--sp-2));
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .lp-windows > div {
-      transition: transform calc(var(--dur-3) + var(--dur-1)) var(--ease-out);
-    }
-    .lp-windows-front { transform: translateY(var(--sp-3)); }
-    .lp-windows[data-front="front"] > .lp-windows-front { transform: translateY(0); }
-    .lp-windows[data-front="term"] > .lp-windows-term,
-    .lp-windows[data-front="x"] > .lp-windows-x {
-      transform: translateY(calc(var(--sp-3) * -1));
-    }
-    .lp-windows[data-fanned="false"] > .lp-windows-term {
-      transform: translate(var(--sp-6), var(--sp-3));
-    }
-    .lp-windows[data-fanned="false"] > .lp-windows-x {
-      transform: translate(calc(var(--sp-6) * -1), var(--sp-3));
-    }
-  }
-}
-
-/* The recording retains its own scroll area beside the published viewer. */
-.lp-windows-term {
-  position: relative;
-  z-index: 0;
-  min-width: 0;
-}
-.lp-windows-term .mac-win {
-  block-size: var(--lp-windows-terminal-h);
-}
-.lp-windows-term .mac-body {
-  container: session-terminal / inline-size;
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.lp-windows-term .cc {
-  grid-template-columns: minmax(0, 1fr);
-  min-inline-size: 0;
-  block-size: auto;
-  min-block-size: 100%;
-  font-size: var(--fs-body);
-  line-height: var(--lh-mono);
-}
-.lp-windows-term .cc > * {
-  min-inline-size: 0;
-}
-.lp-windows-term .cc-welcome {
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-inline-size: 52ch;
-  padding: var(--sp-2) var(--sp-3);
-}
-@container session-terminal (max-width: 26rem) {
-  .lp-windows-term .cc {
-    padding: var(--sp-2);
-  }
-  .lp-windows-term .cc-welcome {
-    padding: var(--sp-2);
-  }
-  .lp-windows-term .cc-welcome .cc-dim {
-    padding-inline-start: 0;
-  }
-}
-.lp-windows-reply {
-  grid-template-columns: 2ch minmax(0, 1fr);
-  padding-inline-start: 0;
-}
-
-/* The published transcript is the large, stable reading window. */
-.lp-windows-front {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-}
+.lp-session-wide { min-width: 0; }
 .lp-session-win .mac-body {
   flex: none;
-  block-size: var(--lp-windows-body);
+  block-size: 36rem;
 }
 
-/* Both side windows retain an exposed area from which they can be raised. */
-.lp-windows-x {
-  position: relative;
-  z-index: 0;
-  min-width: 0;
-}
-.lp-windows-x .mac-win {
-  block-size: var(--lp-windows-social-h);
-}
-.lp-windows-x .mac-body {
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-/* Layer changes happen immediately; the wide composition supplies the motion. */
-.lp-windows[data-front="term"] > .lp-windows-term,
-.lp-windows[data-front="front"] > .lp-windows-front,
-.lp-windows[data-front="x"] > .lp-windows-x {
-  z-index: 3;
+.lp-msgs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /*
- * On a phone the windows give way to a short slice of the session at the
+ * A message is a picture of a post or a chat in someone else's app, so it has
+ * that world's round corners and the system's face; its colours are the
+ * page's, so it stays quiet beside the demo in both themes. The squared corner
+ * is the bubble's tail.
+ */
+.lp-msg {
+  box-sizing: border-box;
+  max-inline-size: 18rem;
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--bd);
+  border-radius: 16px;
+  border-end-start-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-strong);
+  font-family: var(--mac-font);
+  font-size: var(--fs-body);
+  letter-spacing: normal;
+  word-spacing: normal;
+  line-height: 1.4;
+}
+.lp-msg:nth-child(even) {
+  justify-self: end;
+  border-end-start-radius: 16px;
+  border-end-end-radius: 4px;
+}
+.lp-msg-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.lp-msg-avatar {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.lp-msg-avatar-mira { background: #7a5cff; }
+.lp-msg-avatar-doofus { background: #c44; }
+.lp-msg-avatar-sam { background: #2f8f6b; }
+.lp-msg-name { font-weight: 700; }
+.lp-msg-handle {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+}
+.lp-msg-text {
+  margin-block-start: var(--sp-1);
+  word-spacing: normal;
+  text-wrap: pretty;
+}
+.lp-msg-link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-block-start: var(--sp-2);
+}
+.lp-msg-link b,
+.lp-msg-from { display: block; }
+.lp-msg-link b { font-weight: 600; }
+.lp-msg-from {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+.lp-msg-mark {
+  flex: none;
+  width: 1.25rem;
+  height: 1.5rem;
+}
+
+@container session-demo (min-width: 75rem) {
+  .lp-session-stage {
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 54rem) minmax(14rem, 1fr);
+    gap: 0 var(--sp-5);
+  }
+  .lp-session-wide { grid-area: 1 / 2; }
+  /* the list lies over the whole stage, so it lets every press through to the demo */
+  .lp-msgs {
+    grid-area: 1 / 1 / 2 / 4;
+    grid-template-columns: subgrid;
+    grid-template-rows: 1fr 1fr;
+    padding-block: var(--sp-7);
+    pointer-events: none;
+  }
+  .lp-msg { max-inline-size: 16rem; }
+  /* the tail points at the demo from both sides */
+  .lp-msg:nth-child(odd) {
+    grid-column: 1;
+    justify-self: end;
+    border-end-start-radius: 16px;
+    border-end-end-radius: 4px;
+  }
+  .lp-msg:nth-child(even) {
+    grid-column: 3;
+    justify-self: start;
+    border-end-start-radius: 4px;
+    border-end-end-radius: 16px;
+  }
+  .lp-msg[data-place="1"] { grid-row: 1; }
+  .lp-msg[data-place="2"] { grid-row: 1; margin-block-start: var(--sp-8); }
+  .lp-msg[data-place="3"] { grid-row: 2; margin-block-start: var(--sp-5); }
+  .lp-msg[data-place="4"] { grid-row: 2; align-self: end; }
+}
+
+/*
+ * On a phone the window gives way to a short slice of the session at the
  * column's full width: no chrome around it, fairtrade's turn cards stacked,
- * then the commit. From a tablet's width the windows stand as they are.
+ * then the commit. From a tablet's width the window stands as it is.
  */
 .lp-phone {
   display: none;
@@ -2160,6 +2213,11 @@
     display: grid;
     gap: var(--sp-4);
     min-width: 0;
+  }
+
+  .lp-msgs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
   }
 
   /* each block takes the column's width, however wide its longest line, with one even gap between blocks */
@@ -2236,320 +2294,6 @@
 /* the conversation has most of the window, so a turn's prose runs its width rather than wrapping early */
 .lp-viewer .txn-body > :is(.txn-md-prose, .txn-md-list, .txn-md-heading, .txn-md-blockquote) {
   max-inline-size: none;
-}
-
-/*
- * A thread on X, drawn as X draws it in its dark appearance, in both of the
- * site's themes: it is a picture of X, so X's own colours, sizes and the
- * system face apply inside the window, not fairtrade's. Posts sit on a 40px
- * avatar column with X's 12px by 16px padding; a reply in the same
- * conversation hangs from a 2px line under the avatar before it.
- */
-.lp-x-win .mac-body {
-  background: #000000;
-}
-
-.lp-x-win .mac-body:focus-visible {
-  outline: var(--focus-ring-width) solid var(--lp-x-ink);
-  outline-offset: calc(-1 * var(--focus-ring-width));
-}
-
-.lp-x-win .mac-body,
-.lp-x {
-  --lp-x-ink: #e7e9ea;
-  --lp-x-ink-2: #71767b;
-  --lp-x-rule: #2f3336;
-  --lp-x-line: #333639;
-}
-
-.lp-x {
-  background: #000000;
-  color: var(--lp-x-ink);
-  font-family: var(--mac-font);
-  font-size: 15px;
-  letter-spacing: normal;
-  line-height: 20px;
-  text-transform: none;
-  word-spacing: normal;
-}
-
-.lp-x-post {
-  position: relative;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  column-gap: 8px;
-  padding: 12px 16px;
-}
-
-/* a reply in the same conversation follows the line, with no rule between them */
-.lp-x-post[data-linked="true"] + .lp-x-post {
-  padding-block-start: 4px;
-}
-
-.lp-x-post:last-child {
-  border-bottom: 1px solid var(--lp-x-rule);
-}
-
-.lp-x-gutter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.lp-x-avatar {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
-.lp-x-avatar-mira {
-  background: #7a5cff;
-}
-
-.lp-x-avatar-doofus {
-  background: #c44;
-}
-
-.lp-x-line {
-  flex: 1;
-  width: 2px;
-  margin-block: 4px -12px;
-  background: var(--lp-x-line);
-}
-
-.lp-x-main {
-  min-width: 0;
-}
-
-.lp-x-head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.lp-x-name {
-  overflow: hidden;
-  color: var(--lp-x-ink);
-  font-weight: 700;
-  text-overflow: ellipsis;
-}
-
-.lp-x-handle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.lp-x-handle,
-.lp-x-sep,
-.lp-x-time {
-  color: var(--lp-x-ink-2);
-}
-
-.lp-x-sep,
-.lp-x-time {
-  flex: none;
-}
-
-/* the pause a screen reader makes between a handle and its time, where the eye has X's separator */
-.lp-x-pause {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.lp-x-more {
-  display: flex;
-  flex: none;
-  margin-inline-start: auto;
-  color: var(--lp-x-ink-2);
-}
-
-.lp-x-more svg {
-  width: 18.75px;
-  height: 18.75px;
-}
-
-.lp-x-text {
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  margin-block-start: 2px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-/* a post's picture or link card: X's rounded frame with its hairline */
-.lp-x-media,
-.lp-x-card {
-  margin-block-start: 12px;
-  overflow: hidden;
-  border: 1px solid var(--lp-x-rule);
-  border-radius: 16px;
-}
-
-/* the chart, as a quick plot draws one: a white page, a title, light grid lines, one colour of bar */
-.lp-x-chart {
-  padding: 14px 16px 12px;
-  background: #ffffff;
-  color: #1f1f1f;
-  font-size: 13px;
-  line-height: 16px;
-}
-
-.lp-x-chart-title {
-  margin-block-end: 8px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.lp-x-bars {
-  display: flex;
-  gap: 18px;
-  padding-inline: 6px;
-  background: repeating-linear-gradient(to top, #e4e4e4 0 1px, transparent 1px 25%) 0 0 / 100% 104px no-repeat;
-}
-
-.lp-x-bar {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.lp-x-bar-plot {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  height: 104px;
-  border-bottom: 1px solid #555555;
-}
-
-.lp-x-bar-value {
-  margin-block-end: 2px;
-  font-size: 12px;
-}
-
-.lp-x-bar-fill {
-  align-self: stretch;
-  height: calc(var(--lp-x-bar) * 0.84);
-  background: #4c72b0;
-}
-
-.lp-x-bar-label {
-  margin-block-start: 4px;
-  overflow: hidden;
-  font-size: 12px;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/*
- * The link card: fairtrade's card at its own 1200 by 600 pixels, scaled to
- * the frame's width, its hairline drawn over it so the frame stays exactly
- * 2:1. The frame is a size container, so the scale is its width over 1200
- * in CSS alone, right before any script runs. Nothing here styles what the
- * card draws inside itself.
- */
-.lp-x-card {
-  position: relative;
-  container-type: inline-size;
-  aspect-ratio: 2 / 1;
-  border: 0;
-  background: #0b0b0a;
-}
-
-.lp-x-card::after {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--lp-x-rule);
-  content: "";
-  pointer-events: none;
-}
-
-.lp-x-card-scale {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  width: 1200px;
-  height: 600px;
-  /* the ratio of two lengths: atan2 then tan where a length cannot yet divide a length */
-  transform: scale(tan(atan2(100cqw, 1200px)));
-  transform: scale(calc(100cqw / 1200px));
-  transform-origin: 0 0;
-}
-
-.lp-x-from {
-  margin-block-start: 4px;
-  color: var(--lp-x-ink-2);
-  font-size: 13px;
-  line-height: 16px;
-}
-
-.lp-x-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 600px;
-  margin-block-start: 12px;
-  color: var(--lp-x-ink-2);
-  font-size: 13px;
-  line-height: 16px;
-}
-
-.lp-x-action,
-.lp-x-action-end {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.lp-x-action-end {
-  gap: 12px;
-}
-
-.lp-x-action svg {
-  width: 18.75px;
-  height: 18.75px;
-}
-
-/*
- * On a phone the thread follows the session's slice at the column's width,
- * with no window around it. The card leaves the avatar column and takes the
- * post's whole width, with X's narrower phone padding, so its prompt still
- * reads at a small phone's width.
- */
-.lp-phone-x {
-  display: none;
-}
-
-@media (max-width: 47.99rem) {
-  .lp-phone-x {
-    display: block;
-    min-width: 0;
-    margin-block-start: var(--sp-6);
-  }
-
-  .lp-phone-x .lp-x-post {
-    padding-inline: 12px;
-  }
-
-  .lp-phone-x :is(.lp-x-card, .lp-x-from) {
-    margin-inline-start: -48px;
-  }
-
-  /* out from the avatar column, the card starts below the avatar rather than over it */
-  .lp-phone-x .lp-x-card {
-    margin-block-start: 28px;
-  }
 }
 
 /* vision */

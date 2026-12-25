@@ -3,8 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { SAMPLE_CARD, SAMPLE_SESSION } from "../lib/sample-session";
-import { shareCardAlt, shareCardFromPayload } from "@peasant-labs/fairtrade/share";
+import { SAMPLE_SESSION } from "../lib/sample-session";
 import { SESSION } from "../lib/landing";
 import { loadLandingFixture, PHONE } from "./landing-fixture";
 import { openViewerFilters } from "./landing-viewer";
@@ -1044,7 +1043,7 @@ test("the selected landing sections share an open ground and coherent responsive
         closingLeading: parseFloat(closingStyle.lineHeight) / parseFloat(closingStyle.fontSize),
         centers: ["#hero-title", ".lp-lede", ".lp-ctas"].map((selector) => { const box = rect(selector); return (box.left + box.right) / 2; }),
         view: document.documentElement.clientWidth,
-        heroWords: rect(".lp-hero-words"), field: rect(".lp-field"), agents: rect(".lp-agents"),
+        heroWords: rect(".lp-hero-words"), field: rect(".lp-field"), film: rect(".lp-film"), agents: rect(".lp-agents"),
         open: [".lp-field", ".lp-vision-inner"].map(unframed),
         missionWords: rect(".lp-vision-words"), missionArt: rect(".lp-vision-art"),
         closeWords: rect(".site-foot-close .site-foot-line"),
@@ -1067,7 +1066,14 @@ test("the selected landing sections share an open ground and coherent responsive
     for (const center of composition.centers) expect(Math.abs(center - composition.view / 2), `the words stand in the middle ${at}`).toBeLessThanOrEqual(1);
     expect(composition.heroWords.bottom, `the words come before the field ${at}`).toBeLessThanOrEqual(composition.field.top);
     expect([composition.field.left, composition.field.width], `the field runs from edge to edge ${at}`).toEqual([0, composition.view]);
-    expect(composition.field.top, `the field shows on the first screen ${at}`).toBeLessThan(900 * 0.6);
+    // the film stands in the field: wheat over it, under it and at both sides
+    const { film, field, view } = composition;
+    expect(Math.abs(film.left + film.width / 2 - view / 2), `the film stands in the middle ${at}`).toBeLessThanOrEqual(1);
+    expect(film.width, at).toBeLessThanOrEqual(fixture.hero.film.maxWidth);
+    for (const [side, room] of Object.entries({ over: film.top - field.top, under: field.bottom - film.bottom, beside: film.left - field.left })) {
+      expect(room, `the field shows ${side} the film ${at}`).toBeGreaterThanOrEqual(fixture.hero.film.around);
+    }
+    if (width >= 1024) expect((900 - film.top) / film.height, `the film shows on the first screen ${at}`).toBeGreaterThanOrEqual(fixture.hero.film.firstScreen);
     expect(composition.field.bottom, `the harnesses come after the field ${at}`).toBeLessThanOrEqual(composition.agents.top);
     expect(composition.open, `the hero and mission share the page ground ${at}`).toEqual([true, true]);
     if (missionBeside) {
@@ -1666,270 +1672,34 @@ test("the sample session carries the figures a share card shows", () => {
   for (const turn of turns) expect(Object.keys(turn).filter((key) => /token|usage/i.test(key))).toEqual([]);
 });
 
-test("the share card's figures are the sample's own prompt count and token total", () => {
-  expect(SAMPLE_CARD.figures).toEqual(fixture.card.figures);
-  expect(SAMPLE_CARD.firstPrompt).toBe(fixture.session.firstAsk);
-  // it names the session by the title the transcript browser shows, never by its id
-  expect(SAMPLE_CARD.title).toBe(fixture.session.title);
-  expect(shareCardFromPayload(SAMPLE_SESSION)?.figures).toEqual(SAMPLE_CARD.figures);
-});
-
-/* the X thread in the session section, scrolled into view */
-async function openThread(page: Page) {
+test("the messages around the demo say who wrote what, in the order they were sent, with nothing to press", async ({ page }) => {
   await page.goto("/");
-  // the window's thread; a phone's copy without the window waits hidden until the windows give way
-  const thread = page.locator("#session .lp-windows [data-x-thread]");
-  await thread.scrollIntoViewIfNeeded();
-  await expect(thread).toBeVisible();
-  return thread;
-}
-
-test("the X thread's three posts carry their names, handles, times and words, and the first its chart", async ({
-  page,
-}) => {
-  const thread = await openThread(page);
-  const posts = thread.locator(".lp-x-post");
-  await expect(posts).toHaveCount(fixture.thread.posts.length);
-  for (const [index, post] of fixture.thread.posts.entries()) {
-    const shown = posts.nth(index);
-    await expect(shown.locator(".lp-x-name")).toHaveText(post.name);
-    await expect(shown.locator(".lp-x-handle")).toHaveText(post.handle);
-    await expect(shown.locator(".lp-x-time")).toHaveText(post.time);
-    if (post.text) await expect(shown.locator(".lp-x-text")).toHaveText(post.text);
-    else await expect(shown.locator(".lp-x-text")).toHaveCount(0);
+  const list = page.getByRole("list", { name: fixture.messages.label });
+  await list.scrollIntoViewIfNeeded();
+  const items = list.getByRole("listitem");
+  await expect(items).toHaveCount(fixture.messages.items.length);
+  for (const [index, message] of fixture.messages.items.entries()) {
+    const item = items.nth(index);
+    await expect(item).toHaveAttribute("data-kind", message.kind);
+    await expect(item.locator(".lp-msg-name")).toHaveText(message.name);
+    await expect(item.locator(".lp-msg-handle")).toHaveText(message.handle ? [message.handle] : []);
+    await expect(item.locator(".lp-msg-text")).toHaveText(message.text ? [message.text] : []);
+    await expect(item.locator(".lp-msg-link b")).toHaveText(message.link ? [fixture.session.title] : []);
+    await expect(item.locator(".lp-msg-from")).toHaveText(message.link ? [message.link] : []);
   }
-  // the chart's bars, oldest model first, each the pass rate the sample's own table reports
-  const bars = posts.first().locator(".lp-x-bar");
-  expect(await bars.locator(".lp-x-bar-label").allInnerTexts()).toEqual(fixture.thread.chart.map((bar) => bar.label));
-  expect(await bars.locator(".lp-x-bar-value").allInnerTexts()).toEqual(fixture.thread.chart.map((bar) => `${bar.value}%`));
-  const sample = JSON.stringify(SAMPLE_SESSION);
-  for (const bar of fixture.thread.chart) expect(sample).toContain(`| ${bar.value}% (`);
-  // a taller bar for a higher pass rate
-  const heights = await bars.locator(".lp-x-bar-fill").evaluateAll((fills) => fills.map((fill) => fill.getBoundingClientRect().height));
-  expect([...heights].sort((a, b) => a - b)).toEqual(heights);
-  // X's one separator sits between each handle and its time and nowhere else; no emoji stands in for an icon
-  const text = await thread.innerText();
-  expect(text.split("·")).toHaveLength(fixture.thread.posts.length + 1);
-  expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
-  // the post text reads at X's own size
-  const sizes = await thread
-    .locator(".lp-x-text, .lp-x-name, .lp-x-handle, .lp-x-time")
-    .evaluateAll((items) => items.map((item) => parseFloat(getComputedStyle(item).fontSize)));
-  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(15);
-});
-
-test("every post in the X thread has its more dots at its top right, hidden from assistive technology", async ({
-  page,
-}) => {
-  const thread = await openThread(page);
-  const more = thread.locator(".lp-x-more");
-  await expect(more).toHaveCount(fixture.thread.posts.length);
-  for (const [index] of fixture.thread.posts.entries()) {
-    const dots = more.nth(index);
-    await expect(dots).toHaveAttribute("aria-hidden", "true");
-    const place = await dots.evaluate((element) => {
-      const post = element.closest(".lp-x-post")!.getBoundingClientRect();
-      const box = element.getBoundingClientRect();
-      const head = element.closest(".lp-x-post")!.querySelector(".lp-x-name")!.getBoundingClientRect();
-      return { right: post.right - box.right, top: box.top - post.top, middle: Math.abs((box.top + box.bottom) / 2 - (head.top + head.bottom) / 2) };
-    });
-    // in from the post's right edge by its padding, on the line of the name
-    expect(place.right, `post ${index + 1}`).toBeLessThanOrEqual(20);
-    expect(place.top, `post ${index + 1}`).toBeLessThanOrEqual(20);
-    expect(place.middle, `post ${index + 1}`).toBeLessThanOrEqual(4);
-  }
-  // every post carries X's actions: reply, repost, like, views, then bookmark and share
-  const actions = thread.locator(".lp-x-actions");
-  await expect(actions).toHaveCount(fixture.thread.posts.length);
-  for (const [index] of fixture.thread.posts.entries()) {
-    expect(
-      await actions.nth(index).locator("[data-action]").evaluateAll((items) => items.map((item) => item.getAttribute("data-action"))),
-    ).toEqual(fixture.thread.actions);
-  }
-});
-
-test("the X thread reads once as a short group, the card as one image named by its alt, its icons hidden", async ({
-  page,
-}) => {
-  const thread = await openThread(page);
-  const group = page.getByRole("group", { name: fixture.thread.label });
-  await expect(group).toHaveCount(1);
-  expect(await group.evaluate((element) => element.hasAttribute("data-x-thread"))).toBe(true);
-  // the card is one image named by fairtrade's alt for this sample; the words it lays out one by one are hidden
-  const image = group.getByRole("img", { name: shareCardAlt(SAMPLE_CARD), exact: true });
-  await expect(image).toHaveCount(1);
-  await expect(image.locator("> *")).toHaveAttribute("aria-hidden", "true");
-  // the chart is one image too, named by its bars
-  await expect(group.getByRole("img", { name: /model A 71%/ })).toHaveCount(1);
-  // a screen reader hears each handle apart from its time, not run into it: the text it reads, without what is hidden
-  const spoken = await group.evaluate((element) => {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    let text = "";
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (!node.parentElement!.closest('[aria-hidden="true"]')) text += node.textContent;
-    }
-    return text;
-  });
-  for (const post of fixture.thread.posts) expect(spoken).toContain(`${post.handle}, ${post.time}`);
-  // every drawn icon is decoration
-  const exposed = await thread.locator("svg").evaluateAll(
-    (icons) => icons.filter((icon) => !icon.closest('[aria-hidden="true"]')).length,
+  await expect(list.locator("a, button, [tabindex]")).toHaveCount(0);
+  const type = await list.locator(".lp-msg-text, .lp-msg-name, .lp-msg-handle, .lp-msg-from").evaluateAll((texts) =>
+    texts.map((text) => ({ size: parseFloat(getComputedStyle(text).fontSize), face: getComputedStyle(text).fontFamily.split(",")[0]!.trim() })),
   );
-  expect(exposed, "icons assistive technology would read").toBe(0);
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-    await expect
-      .poll(() => page.evaluate(() => document.getAnimations().filter((item) => item instanceof CSSTransition).length))
-      .toBe(0);
-    // a picture of X: its dark UI in both of the site's themes
-    expect(await thread.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(0, 0, 0)");
-    const accessibility = await new AxeBuilder({ page }).include("#session [data-x-thread]").analyze();
-    expect(accessibility.violations, `the thread in the ${colorScheme} theme`).toEqual([]);
+  for (const { size, face } of type) {
+    expect(size).toBeGreaterThanOrEqual(fixture.messages.minText);
+    expect(face).toBe(fixture.messages.face);
   }
+  expect(await list.innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 
-test("the card in the X thread shows the transcript's own prompt count, token total and first prompt", async ({
-  page,
-}) => {
-  const thread = await openThread(page);
-  const viewer = page.locator("#session [data-session-viewer]");
-  await viewer.scrollIntoViewIfNeeded();
-  await expect(viewer.locator(".txn-app")).toBeVisible();
-  const card = thread.locator(".lp-x-card");
-  await card.scrollIntoViewIfNeeded();
-  const words = (await card.innerText()).replace(/\s+/g, " ").trim();
-  const prompts = words.match(/prompts (\d+)/)?.[1];
-  const tokens = words.match(/tokens (\d+(?:\.\d+)?[kM]?)/)?.[1];
-  // the transcript's header counts the same prompts and tokens
-  const meta = (await viewer.locator(".txn-meta").innerText()).replace(/\s+/g, " ");
-  expect(prompts).toBe(String(fixture.card.figures.prompts));
-  expect(meta).toContain(`${prompts} prompts`);
-  expect(tokens).toBeTruthy();
-  expect(meta).toContain(`${tokens} tokens`);
-  // its prompt is the transcript's first user turn, cut where the card runs out of lines
-  const prompt = words.split(/\buser\b/)[1]!.replace(/…$/, "").trim();
-  const first = (await viewer.locator(".txn-turn.user").first().innerText()).replace(/\s+/g, " ");
-  expect(prompt.length).toBeGreaterThan(20);
-  expect(first).toContain(prompt);
-  expect(fixture.session.firstAsk.startsWith(prompt)).toBe(true);
-  // drawn in the card's own face, which the landing does not restyle, and scaled to the post's width
-  const drawn = await card.evaluate((frame, promptWord) => {
-    const word = [...frame.querySelectorAll("span")].find((span) => span.textContent === promptWord)!;
-    const inner = frame.querySelector('[aria-hidden="true"]')!.getBoundingClientRect();
-    return {
-      family: getComputedStyle(word).fontFamily,
-      loaded: document.fonts.check('44px "Atkinson Hyperlegible"'),
-      frame: frame.getBoundingClientRect().width,
-      inner: inner.width,
-      ratio: inner.width / inner.height,
-    };
-  }, fixture.thread.phone.promptWord);
-  expect(drawn.family).toMatch(/^"?Atkinson Hyperlegible"?(,|$)/);
-  expect(drawn.loaded).toBe(true);
-  expect(Math.abs(drawn.inner - drawn.frame)).toBeLessThanOrEqual(2);
-  expect(drawn.ratio).toBeCloseTo(2, 1);
-});
-
-test("under the card in the X thread, the line naming where it links", async ({ page }) => {
-  const thread = await openThread(page);
-  const last = thread.locator(".lp-x-post").last();
-  const from = last.locator(".lp-x-from");
-  await expect(from).toHaveText(fixture.thread.from);
-  const order = await from.evaluate((line) => {
-    const card = line.previousElementSibling!;
-    return {
-      card: card.classList.contains("lp-x-card"),
-      below: line.getBoundingClientRect().top >= card.getBoundingClientRect().bottom,
-    };
-  });
-  expect(order).toEqual({ card: true, below: true });
-});
-
-/* "40m", "2h": a post's age as X writes it, in minutes */
-function minutes(age: string) {
-  const [, count, unit] = age.match(/^(\d+)(m|h)$/) ?? [];
-  if (!count) throw new Error(`not an age X would write: ${age}`);
-  return Number(count) * (unit === "h" ? 60 : 1);
-}
-
-test("every post in the X thread comes after the sample session ended, newer down the thread", () => {
-  const ended = minutes(fixture.session.endedAgo);
-  // the viewer moves the sample to have ended this long before the reader arrived
-  expect(SESSION.endedAgoMinutes).toBe(ended);
-  const ages = fixture.thread.posts.map((post) => minutes(post.time));
-  for (const [index, age] of ages.entries()) expect(age, `post ${index + 1}`).toBeLessThan(ended);
-  expect([...ages].sort((a, b) => b - a)).toEqual(ages);
-  expect(new Set(ages).size).toBe(ages.length);
-});
-
-test("the X thread's posts are set in the system face X uses, inside its window", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const thread = await openThread(page);
-  const faces = await thread
-    .locator(".lp-x-text, .lp-x-name")
-    .evaluateAll((items) => items.map((item) => getComputedStyle(item).fontFamily));
-  expect(faces.length).toBeGreaterThan(0);
-  for (const face of faces) expect(face.split(",")[0]!.trim()).toBe(fixture.thread.face);
-});
-
-test("a keyboard user's focus in the transcript is never hidden under the thread over it", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [1440, 768]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const viewer = page.locator("#session [data-session-viewer]");
-    await viewer.scrollIntoViewIfNeeded();
-    await expect(viewer.locator(".txn-app")).toBeVisible();
-    // hydrated: the windows have seen themselves come into view, so focus can bring its window forward
-    await expect(page.locator("#session .lp-windows")).toHaveAttribute("data-fanned", "true");
-    await viewer.locator(".txn-stream").evaluate((stream) => stream.querySelector<HTMLElement>("a, button, [tabindex]")!.focus());
-    // the transcript, focused, stands in front of the thread
-    await expect(page.locator("#session .lp-windows")).toHaveAttribute("data-front", "front");
-    let reached = 0;
-    for (let press = 0; press < 40; press += 1) {
-      await page.keyboard.press("Tab");
-      const focus = await page.evaluate(() => {
-        const element = document.activeElement!;
-        if (!element.closest("#session [data-session-viewer] :is(.txn-stream, .txn-rail-body)")) return null;
-        // what draws at the focused control's centre is the control, never the thread over the transcript
-        const box = element.getBoundingClientRect();
-        const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        return {
-          name: `${element.className} ${element.textContent?.slice(0, 24)}`,
-          hidden: !!top?.closest("#session .lp-windows-x"),
-        };
-      });
-      if (!focus) continue;
-      reached += 1;
-      expect(focus.hidden, `at ${width}, after ${press + 1} presses, ${focus.name}`).toBe(false);
-    }
-    expect(reached, `focus stayed in the transcript at ${width}`).toBeGreaterThan(20);
-  }
-});
-
-test("the shared thread can be reached and scrolled by keyboard", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of fixture.session.windows.widths) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const windows = page.locator("#session .lp-windows");
-    const body = windows.getByRole("region", { name: fixture.thread.label });
-    await body.scrollIntoViewIfNeeded();
-    await expect(windows).toHaveAttribute("data-fanned", "true");
-    await expect(windows.locator(".txn-app")).toBeVisible();
-    await body.focus();
-    await page.keyboard.press("Shift+Tab");
-    await expect(body).not.toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(body).toBeFocused();
-    await expect(windows).toHaveAttribute("data-front", "x");
-    await page.keyboard.press("End");
-    await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-    await expect.poll(() => body.evaluate((element) => element.scrollTop + element.clientHeight)).toBeGreaterThanOrEqual(
-      await body.evaluate((element) => element.scrollHeight - 1),
-    );
-  }
+test("the sample ended shortly before the reader arrived", () => {
+  expect(`${SESSION.endedAgoMinutes}m`).toBe(fixture.session.endedAgo);
 });
 
 test("a sample session opens in the real transcript browser, in a wide window that keeps its height", async ({
@@ -1955,11 +1725,8 @@ test("a sample session opens in the real transcript browser, in a wide window th
   await expect(section.locator(".txn-crumb a, .txn-crumb li")).toHaveCount(0);
   // no explainer beside it: the markers in the transcript say what was redacted
   await expect(section.locator(".lp-note")).toHaveCount(0);
-  // The terminal can be raised by keyboard; only its repeated transcript is hidden.
-  const terminal = section.getByRole("button", { name: fixture.session.windows.terminalButton });
-  await expect(terminal).toBeVisible();
-  await expect(terminal.locator(":scope > [aria-hidden]")).toHaveAttribute("aria-hidden", "true");
-  await expect(section.locator(".lp-windows-term .mac-win-terminal")).toBeVisible();
+  // one window, with nothing behind it
+  await expect(section.locator(".mac-win")).toHaveCount(1);
   // the values peasant redacted show as their markers
   for (const marker of fixture.session.markers) {
     await expect(viewer, `the transcript does not show ${marker}`).toContainText(marker);
@@ -1967,10 +1734,8 @@ test("a sample session opens in the real transcript browser, in a wide window th
   // the header names its publisher by handle, and its times read as recent work, never weeks old
   await expect(viewer.locator(".txn-meta")).toContainText(fixture.session.author);
   await expect(viewer.locator(".txn-meta")).not.toContainText("<USER>");
-  // the header counts the prompts the sample carries, and the Terminal repeats its first ask word for word
+  // the header counts the prompts the sample carries
   await expect(viewer.locator(".txn-meta")).toContainText(`${fixture.session.figures.inputSubmissionCount} prompts`);
-  await expect(section.locator(".lp-windows-term .mac-title")).toHaveText(fixture.session.terminal);
-  await expect(section.locator(".lp-windows-term")).toContainText(fixture.session.firstAsk);
   for (const time of await viewer.locator(".txn-turntime").allInnerTexts()) {
     expect(time, "a turn's time reads as weeks old").not.toMatch(/\d+(d|w|mo|y) ago/);
   }
@@ -1982,7 +1747,6 @@ test("a sample session opens in the real transcript browser, in a wide window th
     (element) => element.querySelector(".txn-stream")!.getBoundingClientRect().width / element.getBoundingClientRect().width,
   );
   expect(share, "the conversation's share of the window").toBeGreaterThanOrEqual(0.6);
-  // Returning to the reader brings it forward before opening its native filters.
   await viewer.locator(".txn-stream").hover({ position: { x: 40, y: 40 } });
   const filters = await openViewerFilters(viewer);
   const responses = filters.panel.getByRole("checkbox", { name: /^responses/ });
@@ -2006,7 +1770,6 @@ test("a sample session opens in the real transcript browser, in a wide window th
   // the browser's own tabs, each of which works, and the window keeps its height whichever is shown
   const tabs = viewer.getByRole("tab");
   expect((await tabs.allInnerTexts()).map((text) => text.split("\n")[0])).toEqual(fixture.session.tabs);
-  // the transcript's window, not the thread's beside it
   const browser = section.locator(".mac-win-browser.lp-session-win");
   const height = () => browser.evaluate((window) => window.getBoundingClientRect().height);
   const before = await height();
@@ -2038,11 +1801,11 @@ test("a sample session opens in the real transcript browser, in a wide window th
       .evaluateAll((lights) => lights.map((light) => getComputedStyle(light).backgroundColor)),
   ).toEqual(["rgb(255, 95, 87)", "rgb(254, 188, 46)", "rgb(40, 200, 64)"]);
 
-  // every window in the section reads at AA in both themes, the Terminal's dimmed title behind the browser too
+  // the demo and its messages read at AA in both themes
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-    // the windows ease into the new theme; read them once they have arrived
+    // the window eases into the new theme; read it once it has arrived
     await expect
       .poll(() => page.evaluate(() => document.getAnimations().filter((item) => item instanceof CSSTransition).length))
       .toBe(0);
