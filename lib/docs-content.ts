@@ -370,7 +370,7 @@ export const DOCS_HOME = {
         items: [
           "**Private**: only you.",
           "**Shared**: set for you when you add a transcript to a collective.",
-          "**Public**: anyone with the link.",
+          "**Public**: anyone can find and read it.",
         ],
       },
       {
