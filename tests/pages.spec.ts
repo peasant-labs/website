@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parse } from "yaml";
 import { PHONE } from "./landing-fixture";
+
+const headings = parse(readFileSync(resolve("testdata/pages/headings.yaml"), "utf8")) as {
+  version: 1;
+  wordGap: number;
+  paths: string[];
+};
 
 /*
  * The project, about and contact pages, checked on what a reader sees. (The
@@ -97,4 +106,27 @@ test("on a phone every control on the project pages is a full tap target", async
     expect(small, `${path} has controls under 44px`).toEqual([]);
   }
   await context.close();
+});
+
+test("every page's headings close their words by one measure, and a name in the reading face keeps its spaces", async ({ page }) => {
+  for (const path of headings.paths) {
+    await page.goto(path);
+    const shown = await page.locator(".site-shell, .dx-app").first().evaluate((shell) =>
+      [...shell.querySelectorAll<HTMLElement>("h1, h2, h3, h4")]
+        .filter((heading) => heading.checkVisibility() && !heading.closest(".lp-viewer, .lp-phone, .scn-screen"))
+        .map((heading) => {
+          const style = getComputedStyle(heading);
+          return {
+            text: heading.textContent!.trim(),
+            mono: /mono/i.test(style.fontFamily.split(",")[0]!),
+            gap: Math.round((parseFloat(style.wordSpacing) / parseFloat(style.fontSize)) * 100) / 100,
+          };
+        }),
+    );
+    expect(shown.length, path).toBeGreaterThan(0);
+    for (const { text, mono, gap } of shown) {
+      if (mono) expect(gap, `${path}: "${text}"`).toBe(headings.wordGap);
+      else expect(gap, `${path}: "${text}"`).toBeGreaterThanOrEqual(0);
+    }
+  }
 });

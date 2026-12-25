@@ -2,7 +2,7 @@
 
 import { Dialog, SignInProviders } from "@/components/fairtrade-client";
 import { githubSignInUrl, LOGIN_URL, PRIVACY_URL } from "@/lib/site";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
 const PROVIDERS = [{ id: "github", label: "github" }];
@@ -38,8 +38,17 @@ function subscribeToAddress(onChange: () => void) {
   };
 }
 
+type LinkClick = {
+  button: number;
+  detail: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+};
+
 /** a plain click opens the dialog in place; a modified one (new tab, new window) follows the link. */
-function opensInPlace(event: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }) {
+function opensInPlace(event: LinkClick) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
@@ -56,14 +65,17 @@ export function useLoginDialog() {
   const search = useSyncExternalStore(subscribeToAddress, () => window.location.search, () => "");
   const asked = readLoginRequest(search);
   const [clicked, setClicked] = useState(false);
+  const [pointed, setPointed] = useState(false);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
   /** opens the dialog for a link's click; `returnFocusTo` takes focus back when it closes. */
   const show = useCallback(
-    (event: { preventDefault(): void } & Parameters<typeof opensInPlace>[0], returnFocusTo: HTMLElement | null = null) => {
+    (event: { preventDefault(): void } & LinkClick, returnFocusTo: HTMLElement | null = null) => {
       if (!opensInPlace(event)) return;
       event.preventDefault();
       returnFocusRef.current = returnFocusTo;
+      // a click from the keyboard counts no presses
+      setPointed(event.detail > 0);
       setClicked(true);
     },
     [],
@@ -71,6 +83,7 @@ export function useLoginDialog() {
 
   const close = useCallback(() => {
     setClicked(false);
+    setPointed(false);
     forgetLoginRequest();
   }, []);
 
@@ -85,7 +98,28 @@ export function useLoginDialog() {
     return () => document.removeEventListener("click", onClick);
   }, [show]);
 
-  return { open: clicked || asked !== null, next: asked?.next ?? null, show, close, returnFocusRef };
+  return { open: clicked || asked !== null, pointed, next: asked?.next ?? null, show, close, returnFocusRef };
+}
+
+/*
+ * fairtrade's Dialog focuses its first control, the close button. This hands
+ * the focus on to the one action, right after. A reader who came by pointer
+ * sees no ring there until they use the keyboard; any other reader does.
+ */
+function FirstFocus({ pointed, children }: { pointed: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const options: FocusOptions & { focusVisible?: boolean } = pointed ? { focusVisible: false } : {};
+      ref.current?.querySelector("button")?.focus(options);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pointed]);
+  return (
+    <div ref={ref} className="site-login-first">
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -99,11 +133,14 @@ export function useLoginDialog() {
  */
 export function LoginDialog({
   open,
+  pointed = false,
   onClose,
   next = null,
   returnFocusRef,
 }: {
   open: boolean;
+  /** opened by a pointer: the first focus shows no ring */
+  pointed?: boolean;
   onClose: () => void;
   next?: string | null;
   returnFocusRef?: RefObject<HTMLElement | null>;
@@ -119,11 +156,13 @@ export function LoginDialog({
       returnFocusRef={returnFocusRef}
       footer={null}
     >
-      <SignInProviders
-        className="site-login-github"
-        providers={PROVIDERS}
-        onSignIn={() => window.location.assign(githubSignInUrl(next))}
-      />
+      <FirstFocus pointed={pointed}>
+        <SignInProviders
+          className="site-login-github"
+          providers={PROVIDERS}
+          onSignIn={() => window.location.assign(githubSignInUrl(next))}
+        />
+      </FirstFocus>
       <a className="site-link site-login-privacy" href={PRIVACY_URL}>
         privacy notice
       </a>

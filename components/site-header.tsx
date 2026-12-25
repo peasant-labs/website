@@ -222,7 +222,7 @@ export function SiteHeader() {
           <OnlineLink className="btn btn-secondary site-btn" onClick={linkClosesMenu} />
         </div>
       </div>
-      <LoginDialog open={login.open} next={login.next} onClose={login.close} returnFocusRef={login.returnFocusRef} />
+      <LoginDialog open={login.open} pointed={login.pointed} next={login.next} onClose={login.close} returnFocusRef={login.returnFocusRef} />
     </header>
   );
 }

@@ -45,6 +45,19 @@ html {
   --site-title-fs: clamp(var(--fs-xl), 3.4vw, var(--fs-group));
 }
 
+/*
+ * Every heading sets its words this close, on every page: a monospaced face
+ * leaves wide gaps, and drawn in, a title reads as one phrase. A product's own
+ * screen shown inside a page keeps its own headings, and a person's name, in
+ * the reading face, its own spaces.
+ */
+:is(.site-shell, .dx-app, .site-login-dialog)
+  :is(h1, h2, h3, h4, .site-foot-line, .hw-step-title):not(
+    :where(.lp-viewer *, .lp-phone *, .scn-screen *, .pj-transcript *, .ab-person-name)
+  ) {
+  word-spacing: -0.2em;
+}
+
 .site-wrap {
   box-sizing: border-box;
   width: 100%;
@@ -560,7 +573,7 @@ html {
 .site-online-account {
   justify-content: flex-start;
   gap: var(--sp-3);
-  padding-inline: var(--sp-2);
+  padding-inline: var(--sp-3);
   min-width: 0;
 }
 .site-online-text {
@@ -589,6 +602,7 @@ html {
 /* ---------- the log-in dialog ---------- */
 
 /* fairtrade's Dialog and SignInProviders draw it; the site only gives the one action the dialog's width and a full target */
+.site-login-first,
 .site-login-dialog .si-split,
 .site-login-dialog .si-split-row {
   display: flex;
@@ -606,16 +620,20 @@ html {
    footer band and no rule that would separate nothing */
 .site-login-dialog .dlg-body {
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--card-pad);
   justify-items: start;
 }
 
+/* quiet beside the one action; a full target, whose spare height stays out of the even gaps around the words */
 .site-login-privacy {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-comfortable);
+  margin-block: calc((1lh - var(--target-comfortable)) / 2);
+  color: var(--ink-2);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
+  line-height: 1;
 }
 
 /* ---------- reveals ---------- */
