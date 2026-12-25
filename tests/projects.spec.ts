@@ -675,13 +675,13 @@ function parseComparisonCell(value: unknown, location: string): ComparisonCellFi
   const status = enumValue(object.status, COMPARISON_STATUSES, `${location}.status`);
   const qualification = nonEmptyString(object.qualification, `${location}.qualification`);
   const sources = stringArray(object.sources, `${location}.sources`);
-  if (status === "not-documented" && !sources.includes("entire-declared-corpus-2026-10-30") && location.endsWith(".entire")) {
+  if (status === "not-documented" && !sources.includes("entire-declared-corpus-2026-12-25") && location.endsWith(".entire")) {
     fixtureError(location, "not-documented lacks the declared Entire corpus", "cite the dated declared-corpus evidence ID");
   }
   if (
     status === "not-documented" &&
     location.endsWith(".peasantLabs") &&
-    !sources.includes("peasant-current-corpus-2026-10-30")
+    !sources.includes("peasant-current-corpus-2026-12-25")
   ) {
     fixtureError(
       location,
@@ -1384,8 +1384,10 @@ test("the fixture is a complete independent oracle", () => {
   expect(fixture.community.points.length).toBeGreaterThanOrEqual(3);
   expect(fixture.faq.questions.length).toBeGreaterThanOrEqual(4);
   expect(fixture.comparison.rows).toHaveLength(6);
+  // The marks in use, exactly. A dash is still a legal mark: when a row needs one again, the
+  // note above the table has to say what it means, so this set and that note change together.
   expect(new Set(fixture.comparison.rows.flatMap((row) => [row.peasantLabs.status, row.entire.status]))).toEqual(
-    new Set(COMPARISON_STATUSES),
+    new Set(["yes", "partial"]),
   );
 });
 
@@ -2243,7 +2245,11 @@ test("the comparison is one balanced native table of marks and nothing else", as
   const notDocumentedLabels = await comparison
     .locator('[data-status="not-documented"]')
     .allTextContents();
-  expect(notDocumentedLabels).not.toHaveLength(0);
+  expect(notDocumentedLabels).toHaveLength(
+    fixture.comparison.rows
+      .flatMap((row) => [row.peasantLabs.status, row.entire.status])
+      .filter((status) => status === "not-documented").length,
+  );
   for (const label of notDocumentedLabels) {
     expect(label).not.toMatch(/[xX\u00d7\u2715]/);
   }

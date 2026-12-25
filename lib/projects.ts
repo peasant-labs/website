@@ -26,10 +26,11 @@ export type SourceScope =
 
 export const EVIDENCE_IDS = [
   "peasant-public-release",
-  "peasant-current-corpus-2026-10-30",
+  "peasant-current-corpus-2026-12-25",
   "peasant-readme",
   "peasant-adapters",
   "peasant-selection-redaction",
+  "peasant-network",
   "peasant-search",
   "peasant-pull",
   "peasant-license",
@@ -55,13 +56,17 @@ export const EVIDENCE_IDS = [
   "entire-separate-repo",
   "entire-import-history",
   "entire-platform",
+  "entire-session-sharing",
+  "entire-stream",
+  "entire-members",
+  "entire-teams",
   "entire-search",
   "entire-dispatches",
   "entire-repositories",
   "entire-repository-limitations",
   "entire-privacy",
   "entire-terms",
-  "entire-declared-corpus-2026-10-30",
+  "entire-declared-corpus-2026-12-25",
 ] as const;
 
 export type EvidenceId = (typeof EVIDENCE_IDS)[number];
@@ -87,8 +92,8 @@ export type EvidenceRecord = Readonly<{
 }>;
 
 const REVIEW = {
-  verifiedOn: "2026-10-30",
-  reverifyBy: "2026-11-30",
+  verifiedOn: "2026-12-25",
+  reverifyBy: "2027-01-25",
   reviewOwner: "peasant labs website maintainers",
 } as const;
 
@@ -100,21 +105,21 @@ export const EVIDENCE = {
     sourceScope: "public-release",
     advertisedState: "public-release",
     revisionOrVersion:
-      "v0.13.5 at be9e385ad386e41cd6b80a17dac25c0e4b3b2d20",
+      "v0.40.0 at b79eaffdc4d8c6b2a617538789b4c5ef0e69bbc4",
     internalProvenance: "peasant public release tag and commit",
     sourceIds: [],
-    publicHref: "https://github.com/peasant-labs/peasant/releases/tag/v0.13.5",
-    publishedOn: "2026-10-29T03:38:38Z",
+    publicHref: "https://github.com/peasant-labs/peasant/releases/tag/v0.40.0",
+    publishedOn: "2026-12-25T03:27:46Z",
     ...REVIEW,
   },
-  "peasant-current-corpus-2026-10-30": {
-    id: "peasant-current-corpus-2026-10-30",
+  "peasant-current-corpus-2026-12-25": {
+    id: "peasant-current-corpus-2026-12-25",
     label: "peasant current-source corpus",
     claim:
-      "The reviewed peasant corpus covers its README, adapter registry, search, Kickstart, pull, and license state.",
+      "The reviewed peasant corpus covers its README, adapter registry, search, Kickstart, pull, network, and license state.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
     internalProvenance: "peasant current source reviewed at the pinned revision",
     sourceIds: [],
     ...REVIEW,
@@ -126,21 +131,21 @@ export const EVIDENCE = {
       "peasant documents local SQLite storage, normalized transcript detail, explicit village push and pull, analytics, and Git associations where observed.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
     internalProvenance: "peasant/develop/README.md",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     ...REVIEW,
   },
   "peasant-adapters": {
     id: "peasant-adapters",
     label: "peasant adapter registry",
     claim:
-      "Current source registers adapters for Claude Code, OpenCode, Codex, Cursor, Strike, and Pi.",
+      "Current source registers adapters for Claude Code, OpenCode, Codex, Cursor, Strike, Pi, and Antigravity CLI.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
-    internalProvenance: "peasant/internal/ingest/adapter.go:343-361",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
+    internalProvenance: "peasant/internal/ingest/adapter.go:488-509",
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     ...REVIEW,
   },
   "peasant-selection-redaction": {
@@ -150,9 +155,21 @@ export const EVIDENCE = {
       "Kickstart persists selected projects, branches, and sessions and documents Standard redaction for later explicit sharing.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
     internalProvenance: "peasant/docs/KICKSTART.md",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
+    ...REVIEW,
+  },
+  "peasant-network": {
+    id: "peasant-network",
+    label: "peasant network guide",
+    claim:
+      "peasant documents every action that sends data off the machine; automatic publishing is off until a hook is installed for one repository.",
+    sourceScope: "current-source",
+    advertisedState: "current-source",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
+    internalProvenance: "peasant/docs/NETWORK.md",
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     ...REVIEW,
   },
   "peasant-search": {
@@ -162,10 +179,10 @@ export const EVIDENCE = {
       "Current source provides local FTS5 full-text search over recorded message entries.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
     internalProvenance:
-      "peasant/develop/internal/store/schema_v35.go and internal/api/provider.go",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+      "peasant/develop/internal/store/baseline_schema.sql and internal/api/provider.go",
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     ...REVIEW,
   },
   "peasant-pull": {
@@ -175,9 +192,9 @@ export const EVIDENCE = {
       "Pulled foreign transcripts use a separate one-way namespace and do not become owned analytics or re-push candidates.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
     internalProvenance: "peasant/develop/docs/pull.md",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     ...REVIEW,
   },
   "peasant-license": {
@@ -187,9 +204,9 @@ export const EVIDENCE = {
       "peasant is licensed under Apache-2.0; content licenses attached to published data are separate.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "9351199458243ce506a1f14cab1338659003846f",
+    revisionOrVersion: "762ad0b66f12f12ca6f2338e29701158ec70fcfe",
     internalProvenance: "peasant/LICENSE and README.md",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     publicHref: "https://github.com/peasant-labs/peasant/blob/develop/LICENSE",
     ...REVIEW,
   },
@@ -200,9 +217,9 @@ export const EVIDENCE = {
     sourceScope: "current-source",
     advertisedState: "current-source",
     revisionOrVersion:
-      "peasant 9351199458243ce506a1f14cab1338659003846f, schema v0.36.0",
+      "peasant 762ad0b66f12f12ca6f2338e29701158ec70fcfe, schema v0.74.0",
     internalProvenance: "peasant/go.mod:23",
-    sourceIds: ["peasant-current-corpus-2026-10-30"],
+    sourceIds: ["peasant-current-corpus-2026-12-25"],
     ...REVIEW,
   },
   "village-readme": {
@@ -212,7 +229,7 @@ export const EVIDENCE = {
       "village stores selected published copies and documents a contributor Docker Compose stack and peasant-driven publishing.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "3982cbf7d0a573cc5951dfdd88db73d2811f477b",
+    revisionOrVersion: "1aba57b0105385e26c6c9727feb341190f828e6f",
     internalProvenance: "village/develop/README.md",
     sourceIds: [],
     ...REVIEW,
@@ -221,10 +238,10 @@ export const EVIDENCE = {
     id: "village-collectives",
     label: "village collective controls",
     claim:
-      "Current source describes collectives as groups governing shared data with open and curated contribution modes.",
+      "Current source describes collectives as groups governing shared data with open, verified-only, and curated contribution modes.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "3982cbf7d0a573cc5951dfdd88db73d2811f477b",
+    revisionOrVersion: "1aba57b0105385e26c6c9727feb341190f828e6f",
     internalProvenance:
       "village/develop/frontend/src/app/groups and collective settings routes",
     sourceIds: ["village-readme"],
@@ -237,7 +254,7 @@ export const EVIDENCE = {
       "village documents optional CC licensing, public/private/shared visibility, trigger-written append-only governance events, and SQL-enforced pull authorization.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "3982cbf7d0a573cc5951dfdd88db73d2811f477b",
+    revisionOrVersion: "1aba57b0105385e26c6c9727feb341190f828e6f",
     internalProvenance: "village/develop/docs/database-invariants.md",
     sourceIds: ["village-readme"],
     ...REVIEW,
@@ -249,25 +266,25 @@ export const EVIDENCE = {
     sourceScope: "current-source",
     advertisedState: "current-source",
     revisionOrVersion:
-      "village 3982cbf7d0a573cc5951dfdd88db73d2811f477b, schema v0.38.0",
+      "village 1aba57b0105385e26c6c9727feb341190f828e6f, schema v0.74.0",
     internalProvenance: "village/develop/backend/go.mod:18",
     sourceIds: ["village-readme"],
     ...REVIEW,
   },
   "schema-public-release": {
     id: "schema-public-release",
-    label: "Public schema v0.38.0 release",
+    label: "Public schema v0.74.0 release",
     claim:
       "The public Apache-2.0 schema release provides canonical Go, TypeScript, Zod, and OpenAPI contracts.",
     sourceScope: "public-release",
     advertisedState: "public-release",
     revisionOrVersion:
-      "v0.38.0 at c8bb219cd169dec41256c352e93b736263246eea",
+      "v0.74.0 at 8a73483e850627cab5e6688d72069b3617f56398",
     internalProvenance: "schema release and commit-pinned README",
     sourceIds: [],
     publicHref:
-      "https://github.com/peasant-labs/schema/releases/tag/v0.38.0",
-    publishedOn: "2026-10-29T08:26:43Z",
+      "https://github.com/peasant-labs/schema/releases/tag/v0.74.0",
+    publishedOn: "2026-12-24T21:19:32Z",
     ...REVIEW,
   },
   "schema-current": {
@@ -277,7 +294,7 @@ export const EVIDENCE = {
       "Current schema source declares the Village API, Peasant Local API, and Types spec versions in versions.go.",
     sourceScope: "current-source",
     advertisedState: "current-source",
-    revisionOrVersion: "c8bb219cd169dec41256c352e93b736263246eea",
+    revisionOrVersion: "8a73483e850627cab5e6688d72069b3617f56398",
     internalProvenance: "schema/develop/README.md and versions.go",
     sourceIds: ["schema-public-release"],
     publicHref: "https://github.com/peasant-labs/schema",
@@ -291,13 +308,13 @@ export const EVIDENCE = {
     sourceScope: "public-release",
     advertisedState: "public-release",
     revisionOrVersion:
-      "0.0.56 at 0b5b5d82a4e408de75edf5e8dff0dd926001f9fb",
+      "0.14.0 at a41de131911d558770dd8214e3019a05a491653a",
     internalProvenance:
-      "npm tarball sha512-NPbkRmvr7qxq5/8aJcfis7sftxm1he8kEIES6+vvhDU+SqWfgc9jFfCGbeVgfpp8gPxCHzdjzRGUdU7ohe779g==",
+      "npm tarball sha512-j4hNRxQz/lXvbXGK19TFCQnLBJ8DJVzyK7QeCYf3nuQ5aGlYaeoVPb0Mv3oO/EK/geWDcMFAkGGyZ9YNmdO72w==",
     sourceIds: [],
     publicHref:
-      "https://registry.npmjs.org/@peasant-labs/fairtrade/-/fairtrade-0.0.56.tgz",
-    publishedOn: "2026-10-30T11:21:34.467Z",
+      "https://registry.npmjs.org/@peasant-labs/fairtrade/-/fairtrade-0.14.0.tgz",
+    publishedOn: "2026-12-25T09:16:16.379Z",
     ...REVIEW,
   },
   "bundle-definition": {
@@ -306,23 +323,23 @@ export const EVIDENCE = {
     claim:
       "peasant labs means peasant plus village plus schema; Entire means Entire CLI plus entire.com and its documented repository service.",
     sourceScope: "bundle-definition",
-    revisionOrVersion: "comparison scope verified 2026-10-30",
+    revisionOrVersion: "comparison scope verified 2026-12-25",
     internalProvenance:
       "project comparison research, balanced comparison scope",
     sourceIds: [
-      "peasant-current-corpus-2026-10-30",
+      "peasant-current-corpus-2026-12-25",
       "village-readme",
       "schema-public-release",
-      "entire-declared-corpus-2026-10-30",
+      "entire-declared-corpus-2026-12-25",
     ],
     ...REVIEW,
   },
   "entire-home": {
     id: "entire-home",
     label: "Entire homepage",
-    claim: "Entire describes checkpoint capture, search, review, resume, and Git mirror product positioning.",
+    claim: "Entire describes itself as a Git forge for people and agents, with hosting, review, search, CI, and session capture.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire homepage",
     sourceIds: [],
     publicHref: "https://entire.com/",
@@ -333,7 +350,7 @@ export const EVIDENCE = {
     label: "Entire projects access page",
     claim: "The Entire projects URL is sign-in gated for signed-out review.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire projects page",
     sourceIds: [],
     publicHref: "https://entire.com/projects",
@@ -344,7 +361,7 @@ export const EVIDENCE = {
     label: "Entire documentation index",
     claim: "The official documentation index defines the reviewed documentation corpus.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor docs index reviewed 2026-10-30",
+    revisionOrVersion: "vendor docs index reviewed 2026-12-25",
     internalProvenance: "Official Entire llms.txt index",
     sourceIds: [],
     publicHref: "https://docs.entire.com/llms.txt",
@@ -356,7 +373,7 @@ export const EVIDENCE = {
     claim: "Entire publishes its CLI repository and MIT license context.",
     sourceScope: "public-release",
     advertisedState: "public-release",
-    revisionOrVersion: "public repository reviewed 2026-10-30",
+    revisionOrVersion: "public repository reviewed 2026-12-25",
     internalProvenance: "Official Entire CLI repository",
     sourceIds: [],
     publicHref: "https://github.com/entireio/cli",
@@ -364,16 +381,16 @@ export const EVIDENCE = {
   },
   "entire-cli-release": {
     id: "entire-cli-release",
-    label: "Entire CLI v0.12.2",
+    label: "Entire CLI v0.14.1",
     claim: "The cited official Entire CLI release is public and is not marked prerelease.",
     sourceScope: "public-release",
     advertisedState: "public-release",
     revisionOrVersion:
-      "v0.12.2 at c4f103d8dfed1f1549db9b2c793f2d7e10f65eb8",
+      "v0.14.1 at ce26f17de08a6bebbc4769af2e270e0e168817f0",
     internalProvenance: "Official Entire CLI release",
     sourceIds: ["entire-cli-repo"],
-    publicHref: "https://github.com/entireio/cli/releases/tag/v0.12.2",
-    publishedOn: "2026-10-26T11:35:17Z",
+    publicHref: "https://github.com/entireio/cli/releases/tag/v0.14.1",
+    publishedOn: "2026-12-15T09:44:13Z",
     ...REVIEW,
   },
   "entire-quickstart": {
@@ -381,7 +398,7 @@ export const EVIDENCE = {
     label: "Entire quickstart",
     claim: "Entire documents checkpoint setup and a Git-linked workflow.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire quickstart",
     sourceIds: [],
     publicHref: "https://docs.entire.com/quickstart",
@@ -393,7 +410,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents built-in agent integrations, executable agent plugins, captured context, and agent-specific resume and import limits.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire agents overview",
     sourceIds: [],
     publicHref: "https://docs.entire.com/agents/overview",
@@ -405,7 +422,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents built-in secret detection, custom patterns, optional PII layers, and best-effort redaction limits.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire security page",
     sourceIds: [],
     publicHref: "https://docs.entire.com/security",
@@ -417,7 +434,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents checkpoint storage with code, local operation, and separate-repository options.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire checkpoint storage guide",
     sourceIds: [],
     publicHref:
@@ -429,7 +446,7 @@ export const EVIDENCE = {
     label: "Entire local checkpoint mode",
     claim: "Entire documents keeping checkpoints local with push disabled.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire local checkpoint guide",
     sourceIds: [],
     publicHref:
@@ -442,7 +459,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents a separate checkpoint repository on GitHub or GitLab, same-owner defaults, and an explicit local override.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire separate repository guide",
     sourceIds: [],
     publicHref:
@@ -453,13 +470,13 @@ export const EVIDENCE = {
     id: "entire-import-history",
     label: "Entire historical import",
     claim:
-      "Entire documents read-only searchable historical imports that are not Git-linked or rewindable.",
+      "Entire documents an experimental, read-only import of the past month of sessions from six agents; imports are searchable but not Git-linked or rewindable.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire historical import guide",
     sourceIds: [],
     publicHref:
-      "https://docs.entire.com/guides/sessions/import-past-agent-history",
+      "https://docs.entire.com/guides/sessions/overview#import-past-sessions",
     ...REVIEW,
   },
   "entire-platform": {
@@ -468,10 +485,62 @@ export const EVIDENCE = {
     claim:
       "Entire documents repository, checkpoint, session, activity, search, dispatch, and shared-summary browsing.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire web platform guide",
     sourceIds: [],
     publicHref: "https://docs.entire.com/platforms/cli-and-entire-com",
+    ...REVIEW,
+  },
+  "entire-session-sharing": {
+    id: "entire-session-sharing",
+    label: "Entire public session sharing",
+    claim:
+      "Entire's published API description lets a person make one session public by link, take it back, and requires a repository setting for private repositories.",
+    sourceScope: "vendor-documented",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
+    internalProvenance: "Official Entire sessions API description",
+    sourceIds: [],
+    publicHref:
+      "https://docs.entire.com/openapi/generated/sessions.json",
+    ...REVIEW,
+  },
+  "entire-stream": {
+    id: "entire-stream",
+    label: "Entire session streaming",
+    claim:
+      "Entire documents streaming only the sessions started with its stream command.",
+    sourceScope: "vendor-documented",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
+    internalProvenance: "Official Entire session streaming guide",
+    sourceIds: [],
+    publicHref:
+      "https://docs.entire.com/guides/sessions/stream-sessions",
+    ...REVIEW,
+  },
+  "entire-members": {
+    id: "entire-members",
+    label: "Entire organization members",
+    claim:
+      "Entire documents organizations whose members join by invitation or company sign-in.",
+    sourceScope: "vendor-documented",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
+    internalProvenance: "Official Entire members and roles guide",
+    sourceIds: [],
+    publicHref:
+      "https://docs.entire.com/guides/configuration/members-and-roles",
+    ...REVIEW,
+  },
+  "entire-teams": {
+    id: "entire-teams",
+    label: "Entire teams",
+    claim:
+      "Entire documents teams that give a group of organization members shared access to projects and repositories.",
+    sourceScope: "vendor-documented",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
+    internalProvenance: "Official Entire teams guide",
+    sourceIds: [],
+    publicHref:
+      "https://docs.entire.com/guides/configuration/teams",
     ...REVIEW,
   },
   "entire-search": {
@@ -480,7 +549,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents semantic and keyword search across commits and sessions, plus literal code search.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire semantic search guide",
     sourceIds: [],
     publicHref:
@@ -493,7 +562,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents shareable Markdown summaries across repositories, branches, and time windows.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire dispatches guide",
     sourceIds: [],
     publicHref: "https://docs.entire.com/guides/dispatches/overview",
@@ -505,7 +574,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents regional native Git hosting and GitHub-backed mirrors; GitHub remains upstream for mirrors.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire repositories overview",
     sourceIds: [],
     publicHref: "https://docs.entire.com/guides/repositories/overview",
@@ -517,7 +586,7 @@ export const EVIDENCE = {
     claim:
       "Entire documents a current Git LFS limitation and a GitHub LFS workaround.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire mirrors guide",
     sourceIds: [],
     publicHref: "https://docs.entire.com/guides/repositories/mirrors",
@@ -528,7 +597,7 @@ export const EVIDENCE = {
     label: "Entire privacy policy",
     claim: "The Entire privacy policy is part of the declared review corpus.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire privacy policy",
     sourceIds: [],
     publicHref: "https://entire.com/privacy",
@@ -537,23 +606,23 @@ export const EVIDENCE = {
   "entire-terms": {
     id: "entire-terms",
     label: "Entire terms",
-    claim: "The Entire terms are part of the declared review corpus.",
+    claim: "The Entire terms place contributions to a licensed repository under that repository's license.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "vendor page reviewed 2026-10-30",
+    revisionOrVersion: "vendor page reviewed 2026-12-25",
     internalProvenance: "Official Entire terms",
     sourceIds: [],
     publicHref: "https://entire.com/terms",
     ...REVIEW,
   },
-  "entire-declared-corpus-2026-10-30": {
-    id: "entire-declared-corpus-2026-10-30",
+  "entire-declared-corpus-2026-12-25": {
+    id: "entire-declared-corpus-2026-12-25",
     label: "Entire declared corpus",
     claim:
-      "The reviewed official corpus found no affirmative equivalent for specific licensing, collective, policy-history, or one-way ownership semantics.",
+      "The reviewed official corpus documents repository-level licensing and invited organizations and teams; we found no license choice for a single session and no group that people join on their own.",
     sourceScope: "vendor-documented",
-    revisionOrVersion: "declared official corpus reviewed 2026-10-30",
+    revisionOrVersion: "declared official corpus reviewed 2026-12-25",
     internalProvenance:
-      "Entire homepage, projects, legal pages, public CLI, release notes, and indexed product documentation",
+      "Entire homepage, projects, legal pages, public CLI, release notes, indexed product documentation, and published API description",
     sourceIds: [
       "entire-home",
       "entire-projects",
@@ -568,6 +637,14 @@ export const EVIDENCE = {
       "entire-separate-repo",
       "entire-import-history",
       "entire-platform",
+      "entire-session-sharing",
+      "entire-stream",
+      "entire-members",
+      "entire-teams",
+  "entire-session-sharing",
+  "entire-stream",
+  "entire-members",
+  "entire-teams",
       "entire-search",
       "entire-dispatches",
       "entire-repositories",
@@ -858,7 +935,7 @@ export const SUITE = {
       {
         id: "ingest",
         title: "bring your sessions in",
-        body: "Reads the sessions Claude Code, Codex, Cursor, OpenCode, Strike, and Pi already saved on your computer, and keeps them there.",
+        body: "Reads the sessions Claude Code, Codex, Cursor, OpenCode, Strike, Pi, and Antigravity CLI already saved on your computer, and keeps them there.",
         command: "peasant ingest",
       },
       {
@@ -870,7 +947,7 @@ export const SUITE = {
       {
         id: "contribute-to-the-commons",
         title: "share one session",
-        body: "Sends the one session you approved to peasant online, with your private details hidden. The original stays on your computer and nothing else goes with it.",
+        body: "Sends the session you approved to peasant online, with your private details hidden. Any subagent sessions it started and the labels you added go with it. The original stays on your computer.",
         command: "peasant village push",
       },
     ] as Four<StoryStep>,
@@ -880,8 +957,8 @@ export const SUITE = {
     body:
       "The sessions are yours first: they sit on your machine and nothing leaves until you send it. Peasant online exists for the ones you do send, so the work behind a fix becomes something other people can learn from instead of something that disappears.",
     points: [
-      "Publishing is always a deliberate act, never a default",
-      "Every shared session carries the reuse license you picked",
+      "Publishing is always your choice, never a default",
+      "Every shared session can carry a reuse license you pick",
       "Groups set their own rules, open to all or approved by the owner",
     ] as Three<string>,
   },
@@ -899,13 +976,13 @@ export const SUITE = {
         id: "agents",
         question: "which coding agents does it read?",
         answer:
-          "It reads sessions from Claude Code, Codex, Cursor, OpenCode, Strike, and Pi. Sessions your tools have already deleted cannot be recovered.",
+          "It reads sessions from Claude Code, Codex, Cursor, OpenCode, Strike, Pi, and Antigravity CLI. Sessions your tools have already deleted cannot be recovered.",
       },
       {
         id: "uploads",
         question: "does anything get uploaded on its own?",
         answer:
-          "No. Peasant stores everything locally and only sends a copy when you run a publish command.",
+          "Not unless you turn that on. Peasant stores everything locally and sends a copy when you publish. You can also have it publish one repository's sessions each time you commit or push. That is off until you set it up, and private details are hidden there too.",
       },
       {
         id: "search",
@@ -944,7 +1021,7 @@ export const PROJECTS = {
       kind: "local",
       outcome: "saves the sessions from the coding agents you use to your own machine.",
       proof: [
-        "reads Claude Code, Codex, Cursor, OpenCode, Strike, and Pi",
+        "reads Claude Code, Codex, Cursor, OpenCode, Strike, Pi, and Antigravity CLI",
         "search and reread everything locally",
         "nothing is shared unless you say so",
       ],
@@ -954,7 +1031,7 @@ export const PROJECTS = {
     hero: {
       title: "keep your coding-agent transcripts. share the ones you choose.",
       body:
-        "Peasant gathers the sessions Claude Code, Codex, Cursor, OpenCode, Strike, and Pi already save on your computer, in one place you can search and read back. Nothing goes anywhere else unless you send it.",
+        "Peasant gathers the sessions Claude Code, Codex, Cursor, OpenCode, Strike, Pi, and Antigravity CLI already save on your computer, in one place you can search and read back. Nothing goes anywhere else unless you send it.",
     },
     start: {
       title: "get started",
@@ -1126,7 +1203,7 @@ export const PROJECTS = {
     governance: {
       title: "who sees what, written down first",
       body:
-        "When you ask to join, the owners see who you are so they can say yes; everyone else still sees you as anonymous. The terms are written out before you agree, so nothing about you is shared without you knowing.",
+        "When you join, the owners see who you are. Everyone else sees your public profile, or anonymous if you turned it off. If yours is off, you are told what the owners will see before you agree.",
     },
     related: [
       {
@@ -1253,7 +1330,7 @@ export const COMPARISON = {
   bundleDefinition:
     "Peasant here means both tools, peasant on your computer and peasant online, and the schema they share. The other column covers similar tools and the documentation they publish.",
   meaningNote:
-    "A dash means we did not find it in those tools' public docs. It does not mean they cannot do it.",
+    "A tilde (~) means partly: the tool does some of this, or does it another way. For the other tools we go by their public docs only, so they may do more than this shows.",
   /*
    * `qualification` and `evidence` below are no longer rendered — the page shows
    * marks only. They stay as the internal record of what each mark was checked
@@ -1267,8 +1344,8 @@ export const COMPARISON = {
       peasantLabs: {
         status: "yes",
         qualification:
-          "Sessions are stored in a local database, and anything leaving it is an explicit action.",
-        evidence: ["peasant-readme"],
+          "Sessions are stored in a local database, and nothing leaves it unless the developer publishes or turns automatic publishing on.",
+        evidence: ["peasant-readme", "peasant-network"],
       },
       entire: {
         status: "yes",
@@ -1282,13 +1359,13 @@ export const COMPARISON = {
       peasantLabs: {
         status: "yes",
         qualification:
-          "Reads Claude Code, OpenCode, Codex, Cursor, Strike, and Pi sessions into one record.",
+          "Reads Claude Code, OpenCode, Codex, Cursor, Strike, Pi, and Antigravity CLI sessions into one record.",
         evidence: ["peasant-adapters", "peasant-readme"],
       },
       entire: {
         status: "yes",
         qualification:
-          "Entire documents importing past agent history and covers more integrations.",
+          "Entire documents eight built-in integrations and an experimental import of the past month of sessions from six agents.",
         evidence: ["entire-import-history", "entire-agents"],
       },
     },
@@ -1315,10 +1392,10 @@ export const COMPARISON = {
         evidence: ["peasant-readme", "village-readme"],
       },
       entire: {
-        status: "partial",
+        status: "yes",
         qualification:
-          "Entire documents repository-level checkpoint sync and shareable Markdown summaries; these do not establish per-session publication approval.",
-        evidence: ["entire-platform", "entire-keep-local", "entire-dispatches"],
+          "Entire's published API description lets a person make one session public by link and take it back. In a private repository, public sharing has to be turned on first.",
+        evidence: ["entire-session-sharing", "entire-stream"],
       },
     },
     {
@@ -1331,10 +1408,10 @@ export const COMPARISON = {
         evidence: ["village-governance", "peasant-pull"],
       },
       entire: {
-        status: "not-documented",
+        status: "partial",
         qualification:
-          "We found no per-session reuse license in Entire's public docs.",
-        evidence: ["entire-declared-corpus-2026-10-30"],
+          "Entire's terms put what you add to a licensed repository under that repository's license. We found no license choice for a single session.",
+        evidence: ["entire-terms", "entire-declared-corpus-2026-12-25"],
       },
     },
     {
@@ -1343,14 +1420,14 @@ export const COMPARISON = {
       peasantLabs: {
         status: "yes",
         qualification:
-          "Peasant online collectives are either open to contributions or approved by the owner.",
+          "Peasant online collectives can be open, limited to verified people, or curated by their owners.",
         evidence: ["village-collectives"],
       },
       entire: {
-        status: "not-documented",
+        status: "partial",
         qualification:
-          "We found no equivalent group moderation model in Entire's public docs.",
-        evidence: ["entire-declared-corpus-2026-10-30"],
+          "Entire documents organizations and teams that share access to repositories and their sessions. Members are invited or join through company sign-in; we found no group that people join on their own.",
+        evidence: ["entire-members", "entire-teams"],
       },
     },
     /*

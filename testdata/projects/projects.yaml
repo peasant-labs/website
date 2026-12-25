@@ -268,8 +268,8 @@ redaction:
 community:
   title: building for community first
   points:
-    - Publishing is always a deliberate act, never a default
-    - Every shared session carries the reuse license you picked
+    - Publishing is always your choice, never a default
+    - Every shared session can carry a reuse license you pick
     - Groups set their own rules, open to all or approved by the owner
 faq:
   title: questions
@@ -356,75 +356,80 @@ evidence:
   - id: peasant-public-release
     sourceScope: public-release
     advertisedState: public-release
-    revisionOrVersion: v0.13.5 at be9e385ad386e41cd6b80a17dac25c0e4b3b2d20
+    revisionOrVersion: v0.40.0 at b79eaffdc4d8c6b2a617538789b4c5ef0e69bbc4
     sourceIds: []
-    verifiedOn: 2026-10-30
-    reverifyBy: 2026-11-30
-    publicHref: https://github.com/peasant-labs/peasant/releases/tag/v0.13.5
+    verifiedOn: 2026-12-25
+    reverifyBy: 2027-01-25
+    publicHref: https://github.com/peasant-labs/peasant/releases/tag/v0.40.0
     internalProvenance: peasant public release tag and commit
-  - id: peasant-current-corpus-2026-10-30
+  - id: peasant-current-corpus-2026-12-25
     sourceScope: current-source
     advertisedState: current-source
-    revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f
+    revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe
     sourceIds: []
-    verifiedOn: 2026-10-30
-    reverifyBy: 2026-11-30
+    verifiedOn: 2026-12-25
+    reverifyBy: 2027-01-25
     publicHref: null
     internalProvenance: peasant current source reviewed at the pinned revision
-  - { id: peasant-readme, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f, sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: peasant/develop/README.md }
-  - { id: peasant-adapters, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f, sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: "peasant/internal/ingest/adapter.go:343-361" }
-  - { id: peasant-selection-redaction, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f, sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: "peasant/docs/KICKSTART.md" }
-  - { id: peasant-search, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f, sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: peasant/develop/internal/store/schema_v35.go and internal/api/provider.go }
-  - { id: peasant-pull, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f, sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: peasant/develop/docs/pull.md }
-  - { id: peasant-license, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 9351199458243ce506a1f14cab1338659003846f, sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://github.com/peasant-labs/peasant/blob/develop/LICENSE, internalProvenance: "peasant/LICENSE and README.md" }
-  - { id: peasant-schema-pin, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: "peasant 9351199458243ce506a1f14cab1338659003846f, schema v0.36.0", sourceIds: [peasant-current-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: "peasant/go.mod:23" }
-  - { id: village-readme, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 3982cbf7d0a573cc5951dfdd88db73d2811f477b, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: village/develop/README.md }
-  - { id: village-collectives, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 3982cbf7d0a573cc5951dfdd88db73d2811f477b, sourceIds: [village-readme], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: village/develop/frontend/src/app/groups and collective settings routes }
-  - { id: village-governance, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 3982cbf7d0a573cc5951dfdd88db73d2811f477b, sourceIds: [village-readme], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: village/develop/docs/database-invariants.md }
-  - { id: village-schema-pin, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: "village 3982cbf7d0a573cc5951dfdd88db73d2811f477b, schema v0.38.0", sourceIds: [village-readme], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: "village/develop/backend/go.mod:18" }
+  - { id: peasant-readme, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: peasant/develop/README.md }
+  - { id: peasant-adapters, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: "peasant/internal/ingest/adapter.go:488-509" }
+  - { id: peasant-selection-redaction, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: "peasant/docs/KICKSTART.md" }
+  - { id: peasant-network, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: peasant/docs/NETWORK.md }
+  - { id: peasant-search, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: peasant/develop/internal/store/baseline_schema.sql and internal/api/provider.go }
+  - { id: peasant-pull, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: peasant/develop/docs/pull.md }
+  - { id: peasant-license, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 762ad0b66f12f12ca6f2338e29701158ec70fcfe, sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://github.com/peasant-labs/peasant/blob/develop/LICENSE, internalProvenance: "peasant/LICENSE and README.md" }
+  - { id: peasant-schema-pin, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: "peasant 762ad0b66f12f12ca6f2338e29701158ec70fcfe, schema v0.74.0", sourceIds: [peasant-current-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: "peasant/go.mod:23" }
+  - { id: village-readme, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 1aba57b0105385e26c6c9727feb341190f828e6f, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: village/develop/README.md }
+  - { id: village-collectives, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 1aba57b0105385e26c6c9727feb341190f828e6f, sourceIds: [village-readme], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: village/develop/frontend/src/app/groups and collective settings routes }
+  - { id: village-governance, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 1aba57b0105385e26c6c9727feb341190f828e6f, sourceIds: [village-readme], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: village/develop/docs/database-invariants.md }
+  - { id: village-schema-pin, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: "village 1aba57b0105385e26c6c9727feb341190f828e6f, schema v0.74.0", sourceIds: [village-readme], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: "village/develop/backend/go.mod:18" }
   - id: schema-public-release
     sourceScope: public-release
     advertisedState: public-release
-    revisionOrVersion: v0.38.0 at c8bb219cd169dec41256c352e93b736263246eea
+    revisionOrVersion: v0.74.0 at 8a73483e850627cab5e6688d72069b3617f56398
     sourceIds: []
-    verifiedOn: 2026-10-30
-    reverifyBy: 2026-11-30
-    publicHref: https://github.com/peasant-labs/schema/releases/tag/v0.38.0
+    verifiedOn: 2026-12-25
+    reverifyBy: 2027-01-25
+    publicHref: https://github.com/peasant-labs/schema/releases/tag/v0.74.0
     internalProvenance: schema release and commit-pinned README
-  - { id: schema-current, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: c8bb219cd169dec41256c352e93b736263246eea, sourceIds: [schema-public-release], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://github.com/peasant-labs/schema, internalProvenance: schema/develop source }
+  - { id: schema-current, sourceScope: current-source, advertisedState: current-source, revisionOrVersion: 8a73483e850627cab5e6688d72069b3617f56398, sourceIds: [schema-public-release], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://github.com/peasant-labs/schema, internalProvenance: schema/develop source }
   - id: fairtrade-package
     sourceScope: public-release
     advertisedState: public-release
-    revisionOrVersion: 0.0.56 at 0b5b5d82a4e408de75edf5e8dff0dd926001f9fb
+    revisionOrVersion: 0.14.0 at a41de131911d558770dd8214e3019a05a491653a
     sourceIds: []
-    verifiedOn: 2026-10-30
-    reverifyBy: 2026-11-30
-    publicHref: https://registry.npmjs.org/@peasant-labs/fairtrade/-/fairtrade-0.0.56.tgz
-    internalProvenance: sha512-NPbkRmvr7qxq5/8aJcfis7sftxm1he8kEIES6+vvhDU+SqWfgc9jFfCGbeVgfpp8gPxCHzdjzRGUdU7ohe779g==
-  - { id: bundle-definition, sourceScope: bundle-definition, advertisedState: null, revisionOrVersion: comparison scope verified 2026-10-30, sourceIds: [peasant-current-corpus-2026-10-30, village-readme, schema-public-release, entire-declared-corpus-2026-10-30], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: null, internalProvenance: balanced comparison bundle definition }
-  - { id: entire-home, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://entire.com/, internalProvenance: Official Entire homepage }
-  - { id: entire-projects, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://entire.com/projects, internalProvenance: Official Entire projects access page }
-  - { id: entire-docs-index, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor docs index reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/llms.txt, internalProvenance: Official Entire docs index }
-  - { id: entire-cli-repo, sourceScope: public-release, advertisedState: public-release, revisionOrVersion: public repository reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://github.com/entireio/cli, internalProvenance: Official Entire CLI repository }
-  - { id: entire-cli-release, sourceScope: public-release, advertisedState: public-release, revisionOrVersion: v0.12.2 at c4f103d8dfed1f1549db9b2c793f2d7e10f65eb8, sourceIds: [entire-cli-repo], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://github.com/entireio/cli/releases/tag/v0.12.2, internalProvenance: Official Entire CLI release }
-  - { id: entire-quickstart, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/quickstart, internalProvenance: Official Entire quickstart }
-  - { id: entire-agents, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/agents/overview, internalProvenance: Official Entire agents overview }
-  - { id: entire-security, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/security, internalProvenance: Official Entire security docs }
-  - { id: entire-checkpoint-storage, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/checkpoints/checkpoint-storage, internalProvenance: Official Entire checkpoint storage guide }
-  - { id: entire-keep-local, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/checkpoints/keep-checkpoints-local, internalProvenance: Official Entire local checkpoint guide }
-  - { id: entire-separate-repo, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/checkpoints/store-checkpoints-in-another-repo, internalProvenance: Official Entire separate repository guide }
-  - { id: entire-import-history, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/sessions/import-past-agent-history, internalProvenance: Official Entire import guide }
-  - { id: entire-platform, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/platforms/cli-and-entire-com, internalProvenance: Official Entire platform guide }
-  - { id: entire-search, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/search/overview, internalProvenance: Official Entire search guide }
-  - { id: entire-dispatches, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/dispatches/overview, internalProvenance: Official Entire dispatches guide }
-  - { id: entire-repositories, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/repositories/overview, internalProvenance: Official Entire repositories guide }
-  - { id: entire-repository-limitations, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://docs.entire.com/guides/repositories/mirrors, internalProvenance: Official Entire mirrors guide }
-  - { id: entire-privacy, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://entire.com/privacy, internalProvenance: Official Entire privacy policy }
-  - { id: entire-terms, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-10-30, sourceIds: [], verifiedOn: 2026-10-30, reverifyBy: 2026-11-30, publicHref: https://entire.com/terms, internalProvenance: Official Entire terms }
-  - id: entire-declared-corpus-2026-10-30
+    verifiedOn: 2026-12-25
+    reverifyBy: 2027-01-25
+    publicHref: https://registry.npmjs.org/@peasant-labs/fairtrade/-/fairtrade-0.14.0.tgz
+    internalProvenance: sha512-j4hNRxQz/lXvbXGK19TFCQnLBJ8DJVzyK7QeCYf3nuQ5aGlYaeoVPb0Mv3oO/EK/geWDcMFAkGGyZ9YNmdO72w==
+  - { id: bundle-definition, sourceScope: bundle-definition, advertisedState: null, revisionOrVersion: comparison scope verified 2026-12-25, sourceIds: [peasant-current-corpus-2026-12-25, village-readme, schema-public-release, entire-declared-corpus-2026-12-25], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: null, internalProvenance: balanced comparison bundle definition }
+  - { id: entire-home, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://entire.com/, internalProvenance: Official Entire homepage }
+  - { id: entire-projects, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://entire.com/projects, internalProvenance: Official Entire projects access page }
+  - { id: entire-docs-index, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor docs index reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/llms.txt, internalProvenance: Official Entire docs index }
+  - { id: entire-cli-repo, sourceScope: public-release, advertisedState: public-release, revisionOrVersion: public repository reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://github.com/entireio/cli, internalProvenance: Official Entire CLI repository }
+  - { id: entire-cli-release, sourceScope: public-release, advertisedState: public-release, revisionOrVersion: v0.14.1 at ce26f17de08a6bebbc4769af2e270e0e168817f0, sourceIds: [entire-cli-repo], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://github.com/entireio/cli/releases/tag/v0.14.1, internalProvenance: Official Entire CLI release }
+  - { id: entire-quickstart, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/quickstart, internalProvenance: Official Entire quickstart }
+  - { id: entire-agents, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/agents/overview, internalProvenance: Official Entire agents overview }
+  - { id: entire-security, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/security, internalProvenance: Official Entire security docs }
+  - { id: entire-checkpoint-storage, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/checkpoints/checkpoint-storage, internalProvenance: Official Entire checkpoint storage guide }
+  - { id: entire-keep-local, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/checkpoints/keep-checkpoints-local, internalProvenance: Official Entire local checkpoint guide }
+  - { id: entire-separate-repo, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/checkpoints/store-checkpoints-in-another-repo, internalProvenance: Official Entire separate repository guide }
+  - { id: entire-import-history, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/sessions/overview#import-past-sessions, internalProvenance: Official Entire import guide }
+  - { id: entire-platform, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/platforms/cli-and-entire-com, internalProvenance: Official Entire platform guide }
+  - { id: entire-session-sharing, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/openapi/generated/sessions.json, internalProvenance: Official Entire sessions API description }
+  - { id: entire-stream, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/sessions/stream-sessions, internalProvenance: Official Entire session streaming guide }
+  - { id: entire-members, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/configuration/members-and-roles, internalProvenance: Official Entire members and roles guide }
+  - { id: entire-teams, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/configuration/teams, internalProvenance: Official Entire teams guide }
+  - { id: entire-search, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/search/overview, internalProvenance: Official Entire search guide }
+  - { id: entire-dispatches, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/dispatches/overview, internalProvenance: Official Entire dispatches guide }
+  - { id: entire-repositories, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/repositories/overview, internalProvenance: Official Entire repositories guide }
+  - { id: entire-repository-limitations, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://docs.entire.com/guides/repositories/mirrors, internalProvenance: Official Entire mirrors guide }
+  - { id: entire-privacy, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://entire.com/privacy, internalProvenance: Official Entire privacy policy }
+  - { id: entire-terms, sourceScope: vendor-documented, advertisedState: null, revisionOrVersion: vendor page reviewed 2026-12-25, sourceIds: [], verifiedOn: 2026-12-25, reverifyBy: 2027-01-25, publicHref: https://entire.com/terms, internalProvenance: Official Entire terms }
+  - id: entire-declared-corpus-2026-12-25
     sourceScope: vendor-documented
     advertisedState: null
-    revisionOrVersion: declared official corpus reviewed 2026-10-30
+    revisionOrVersion: declared official corpus reviewed 2026-12-25
     sourceIds:
       - entire-home
       - entire-projects
@@ -439,28 +444,32 @@ evidence:
       - entire-separate-repo
       - entire-import-history
       - entire-platform
+      - entire-session-sharing
+      - entire-stream
+      - entire-members
+      - entire-teams
       - entire-search
       - entire-dispatches
       - entire-repositories
       - entire-repository-limitations
       - entire-privacy
       - entire-terms
-    verifiedOn: 2026-10-30
-    reverifyBy: 2026-11-30
+    verifiedOn: 2026-12-25
+    reverifyBy: 2027-01-25
     publicHref: https://docs.entire.com/llms.txt
     internalProvenance: Complete official Entire capability corpus
 comparison:
   title: how it compares to similar tools
   intro: Here is what peasant does next to the closest public tools in this space, checked against their public docs and our own source.
   bundleDefinition: Peasant here means both tools, peasant on your computer and peasant online, and the schema they share. The other column covers similar tools and the documentation they publish.
-  meaningNote: A dash means we did not find it in those tools' public docs. It does not mean they cannot do it.
+  meaningNote: "A tilde (~) means partly: the tool does some of this, or does it another way. For the other tools we go by their public docs only, so they may do more than this shows."
   rows:
     - id: keep-it-local
       capability: keep everything on your own machine
       peasantLabs:
         status: "yes"
-        qualification: Sessions are stored in a local database, and anything leaving it is an explicit action.
-        sources: [peasant-readme]
+        qualification: Sessions are stored in a local database, and nothing leaves it unless the developer publishes or turns automatic publishing on.
+        sources: [peasant-readme, peasant-network]
       entire:
         status: "yes"
         qualification: Entire documents local checkpoints with pushing turned off.
@@ -469,11 +478,11 @@ comparison:
       capability: read the sessions your agents already saved
       peasantLabs:
         status: "yes"
-        qualification: Reads Claude Code, OpenCode, Codex, Cursor, Strike, and Pi sessions into one record.
+        qualification: Reads Claude Code, OpenCode, Codex, Cursor, Strike, Pi, and Antigravity CLI sessions into one record.
         sources: [peasant-adapters, peasant-readme]
       entire:
         status: "yes"
-        qualification: Entire documents importing past agent history and covers more integrations.
+        qualification: Entire documents eight built-in integrations and an experimental import of the past month of sessions from six agents.
         sources: [entire-import-history, entire-agents]
     - id: search-past-work
       capability: search your past work
@@ -492,9 +501,9 @@ comparison:
         qualification: The developer chooses the sessions and collectives to publish; originals stay local.
         sources: [peasant-readme, village-readme]
       entire:
-        status: partial
-        qualification: Entire documents repository-level checkpoint sync and shareable Markdown summaries; these do not establish per-session publication approval.
-        sources: [entire-platform, entire-keep-local, entire-dispatches]
+        status: "yes"
+        qualification: Entire's published API description lets a person make one session public by link and take it back. In a private repository, public sharing has to be turned on first.
+        sources: [entire-session-sharing, entire-stream]
     - id: reuse-license
       capability: set a reuse license on what you share
       peasantLabs:
@@ -502,19 +511,19 @@ comparison:
         qualification: An optional Creative Commons choice travels with each published copy.
         sources: [village-governance, peasant-pull]
       entire:
-        status: not-documented
-        qualification: We found no per-session reuse license in Entire's public docs.
-        sources: [entire-declared-corpus-2026-10-30]
+        status: partial
+        qualification: Entire's terms put what you add to a licensed repository under that repository's license. We found no license choice for a single session.
+        sources: [entire-terms, entire-declared-corpus-2026-12-25]
     - id: shared-groups
       capability: share into a group other people can join
       peasantLabs:
         status: "yes"
-        qualification: Peasant online collectives are either open to contributions or approved by the owner.
+        qualification: Peasant online collectives can be open, limited to verified people, or curated by their owners.
         sources: [village-collectives]
       entire:
-        status: not-documented
-        qualification: We found no equivalent group moderation model in Entire's public docs.
-        sources: [entire-declared-corpus-2026-10-30]
+        status: partial
+        qualification: Entire documents organizations and teams that share access to repositories and their sessions. Members are invited or join through company sign-in; we found no group that people join on their own.
+        sources: [entire-members, entire-teams]
 viewports:
   - { id: desktop-dark, width: 1280, height: 900, theme: dark, reflowEquivalent: null }
   - { id: desktop-light, width: 1280, height: 900, theme: light, reflowEquivalent: null }
