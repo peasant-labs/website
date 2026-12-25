@@ -296,9 +296,9 @@ export const INSTALL = {
     note: "send this in the session you want to see",
     copy: "copy the message for your harness",
     prompt: [
-      "Open this session in Peasant, a command line tool installed on this computer. Run `peasant open --session <id>` with this session's id.",
-      "In Claude Code, the id is `$CLAUDE_CODE_SESSION_ID`. In another harness, run `peasant harvest --since 1d`, then `peasant sessions list`, and use the newest session of this project.",
-      "If `peasant` is not found, use `~/.local/bin/peasant`. Do not publish anything.",
+      "Run this to open this session in Peasant:",
+      "`peasant open --session $CLAUDE_CODE_SESSION_ID`",
+      "Outside Claude Code, use this session's own id.",
     ],
   },
 } as const;
@@ -326,7 +326,7 @@ export const SESSION = {
 } as const;
 
 /*
- * What people write once the session is shared, around the demo and in the
+ * What people write once the session is shared, under the demo and in the
  * order it was sent: mira posts what they tried, a reply asks for the prompt,
  * mira answers with the transcript's link, and a friend who read it writes
  * back. `post` is a public post, `chat` a direct message.

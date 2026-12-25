@@ -57,9 +57,7 @@ export type LandingFixture = {
   session: {
     stage: {
       themes: Array<"light" | "dark">;
-      layouts: Array<{ name: string; width: number; messages: "around" | "after" }>;
-      demoShare: number;
-      demoMax: number;
+      layouts: Array<{ name: string; width: number; inRow: number }>;
       controls: { bodyFont: string; minProseWidth: number; cases: Array<{ name: string; width: number }> };
     };
     label: string;

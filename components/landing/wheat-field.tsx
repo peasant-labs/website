@@ -25,8 +25,6 @@ const FOLLOW_MS = 620;
 const GROW_MS = 2600;
 /** when the wind has died down: under five seconds, so nothing moves on its own beside the words for longer */
 const STILL_MS = 4800;
-/** the fence: how far apart its posts stand, and how high its posts and two rails are, as shares of the picture's height */
-const FENCE = { gap: 84, post: 0.52, rails: [0.2, 0.4] } as const;
 
 type Stalk = { x: number; height: number; ear: number; phase: number; ripe: boolean; lean: number };
 
@@ -85,20 +83,6 @@ function drawStalk(pen: CanvasRenderingContext2D, stalk: Stalk, ground: number, 
 }
 
 /** Posts and two rails in front of the wheat, from edge to edge. */
-function drawFence(pen: CanvasRenderingContext2D, width: number, height: number) {
-  const top = Math.round((height * FENCE.post) / CELL.y);
-  for (const rail of FENCE.rails) {
-    const y = height - Math.round((height * rail) / CELL.y) * CELL.y;
-    for (let x = CELL.x / 2; x < width; x += CELL.x) pen.fillText("=", x, y);
-  }
-  // whole gaps, so the first and the last post stand at the same distance from the edges
-  const posts = Math.max(2, Math.round(width / FENCE.gap));
-  for (let index = 0; index < posts; index += 1) {
-    const x = (width * (index + 0.5)) / posts;
-    for (let row = 0; row < top; row += 1) pen.fillText("H", x, height - row * CELL.y);
-  }
-}
-
 /**
  * A field of wheat drawn in characters, far off. It stands up once when it is
  * first seen, a light wind passes through it, and then it moves only with the
@@ -106,10 +90,9 @@ function drawFence(pen: CanvasRenderingContext2D, width: number, height: number)
  * when it leaves. It says nothing the words beside it do not, so it is hidden
  * from a screen reader. Reduced motion gets the still field at once.
  *
- * `ripe` says where its ripe stalks stand, as shares of its width. A `fenced`
- * field stands behind a fence, and does not come to the cursor.
+ * `ripe` says where its ripe stalks stand, as shares of its width.
  */
-export function WheatField({ className, ripe, fenced = false }: { className: string; ripe: readonly number[]; fenced?: boolean }) {
+export function WheatField({ className, ripe }: { className: string; ripe: readonly number[] }) {
   const place = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
@@ -127,7 +110,7 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
     let height = 0;
     let near: Stalk[] = [];
     let far: Stalk[] = [];
-    let colors = { near: "", far: "", ripe: "", fence: "" };
+    let colors = { near: "", far: "", ripe: "" };
     let cursor: number | null = null;
     // where the field takes the cursor to be: it glides after the real one
     let felt = 0;
@@ -147,11 +130,6 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
         pen.fillStyle = stalk.ripe ? colors.ripe : colors.near;
         pen.globalAlpha = stalk.ripe ? STRENGTH.ripe : STRENGTH.near;
         drawStalk(pen, stalk, height, grown, seconds, WIND.near * wind);
-      }
-      if (fenced) {
-        pen.fillStyle = colors.fence;
-        pen.globalAlpha = 1;
-        drawFence(pen, width, height);
       }
     };
     /** Every stalk a step nearer to where the cursor wants it; true while one still has some way to go. */
@@ -182,7 +160,7 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
       const style = getComputedStyle(board);
       // the tokens themselves: `color` would still hold the old theme's ink while the page fades to the new one
       const token = (name: string) => style.getPropertyValue(name).trim();
-      colors = { near: token("--field-near"), far: token("--field-far"), ripe: token("--field-ripe"), fence: token("--field-fence") };
+      colors = { near: token("--field-near"), far: token("--field-far"), ripe: token("--field-ripe") };
       pen.setTransform(ratio, 0, 0, ratio, 0, 0);
       pen.font = `${style.fontWeight} ${TYPE} ${style.fontFamily}`;
       pen.textAlign = "center";
@@ -238,10 +216,8 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
     else if (onScreen) {
       since.current ??= performance.now();
       if (performance.now() - since.current < STILL_MS) run();
-      if (!fenced) {
-        ground.addEventListener("pointermove", moved, { passive: true });
-        ground.addEventListener("pointerleave", gone);
-      }
+      ground.addEventListener("pointermove", moved, { passive: true });
+      ground.addEventListener("pointerleave", gone);
     }
     return () => {
       cancelAnimationFrame(frame);
@@ -250,7 +226,7 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
       ground.removeEventListener("pointermove", moved);
       ground.removeEventListener("pointerleave", gone);
     };
-  }, [reduced, onScreen, ripeAt, fenced]);
+  }, [reduced, onScreen, ripeAt]);
 
   return (
     <div ref={place} className={`wheat ${className}`} aria-hidden="true">
