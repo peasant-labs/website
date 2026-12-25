@@ -7,6 +7,7 @@ import { loadLandingFixture } from "./landing-fixture";
 
 type BlogFixture = {
   version: 1;
+  contentsFrom: number;
   frames: Array<{ width: number; index: number; post: number; contentsBeside: boolean }>;
   action: { line: string; label: string; href: string };
   ends: Array<{ slug: string; credit: string; next?: string }>;
@@ -39,6 +40,7 @@ for (const { width, index, post, contentsBeside } of blog.frames) {
           words: box("main .dx-prose > p"),
           contents: box("main .bx-contents"),
           folded: box("main .dx-jump"),
+          parts: document.querySelectorAll("main article :is(h2, h3)[id]").length,
           overflow: document.documentElement.scrollWidth - innerWidth,
         };
       });
@@ -48,7 +50,10 @@ for (const { width, index, post, contentsBeside } of blog.frames) {
       expect(frame.overflow, path).toBe(0);
       if (path === "/blog") continue;
       expect(frame.words!.left, `${path}: the words start the column`).toBe(frame.column.left);
-      if (contentsBeside) {
+      if (frame.parts < blog.contentsFrom) {
+        expect(frame.contents, `${path}: few parts need no list`).toBeNull();
+        expect(frame.folded, `${path}: few parts need no list`).toBeNull();
+      } else if (contentsBeside) {
         expect(frame.contents!.left, `${path}: the contents stand clear of the column`).toBeGreaterThanOrEqual(frame.column.right + 32);
         expect(frame.contents!.right, `${path}: the contents fit`).toBeLessThanOrEqual(width);
         expect(frame.folded, path).toBeNull();
@@ -65,7 +70,7 @@ test("a post's contents list exactly its headings", async ({ page }) => {
     await page.goto(`/blog/${post.slug}`);
     const headings = await page.locator("main article :is(h2, h3)[id]").evaluateAll((items) => items.map((item) => `#${item.id}`));
     const listed = await page.locator("main .bx-contents .dx-toc a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-    expect(listed, `${post.slug}: the contents and the headings differ`).toEqual(headings);
+    expect(listed, `${post.slug}: the contents and the headings differ`).toEqual(headings.length < blog.contentsFrom ? [] : headings);
   }
 });
 
@@ -74,6 +79,7 @@ test("a post's contents mark the part being read, its last part at the end, and 
 }) => {
   for (const post of posts) {
     await page.goto(`/blog/${post.slug}`);
+    if ((await page.locator("main article :is(h2, h3)[id]").count()) < blog.contentsFrom) continue;
     const links = page.locator("main .bx-contents .dx-toc a");
     const current = links.and(page.locator('[aria-current="location"]'));
     await expect(current, `${post.slug}: a part is marked on arrival`).toHaveCount(1);

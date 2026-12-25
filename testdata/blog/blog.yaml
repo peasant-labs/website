@@ -2,7 +2,8 @@
 # testdata/landing/landing.yaml, newest first.
 version: 1
 # each page is one centred column between the site's header and footer: its width in px, and whether a post's
-# contents stand beside it or fold under its title
+# contents stand beside it or fold under its title. A post with fewer than contentsFrom parts shows no contents
+contentsFrom: 3
 frames:
   - { width: 1728, index: 880, post: 680, contentsBeside: true }
   - { width: 1440, index: 880, post: 680, contentsBeside: true }
