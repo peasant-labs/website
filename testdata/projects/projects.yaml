@@ -250,7 +250,7 @@ story:
   stepsLabel: getting started, install to published copy
   steps:
     - { id: install, title: install, command: curl -fsSL https://peasantlabs.org/install | bash }
-    - { id: ingest, title: bring your sessions in, command: peasant ingest }
+    - { id: ingest, title: bring your sessions in, command: peasant harvest }
     - { id: open-the-dashboard, title: open it in your browser, command: peasant web start }
     - { id: contribute-to-the-commons, title: share one session, command: peasant village push }
 # the redaction panel runs on invented matches. no real key, address, or token
@@ -303,7 +303,7 @@ peasant:
     steps:
       - { id: install, title: install, comment: "# One line installs peasant", command: curl -fsSL https://peasantlabs.org/install | bash }
       - { id: set-up, title: set up, comment: "# Choose which projects and sessions to keep", command: peasant kickstart }
-      - { id: bring-work-in, title: bring your work in, comment: "# Reads what your agents already saved", command: peasant ingest }
+      - { id: bring-work-in, title: bring your work in, comment: "# Reads what your agents already saved", command: peasant harvest }
       - { id: open-it, title: open it, comment: "# Opens your sessions in the browser", command: peasant web start }
       - { id: share-one, title: share one, comment: "# Sends one copy to peasant online, only when you ask", command: peasant village push }
   uses:
@@ -330,7 +330,7 @@ village:
     steps:
       - { id: install, title: install, comment: "# One line installs peasant", command: curl -fsSL https://peasantlabs.org/install | bash }
       - { id: set-up, title: set up, comment: "# Choose which projects and sessions to keep", command: peasant kickstart }
-      - { id: bring-work-in, title: bring your work in, comment: "# Reads what your agents already saved", command: peasant ingest }
+      - { id: bring-work-in, title: bring your work in, comment: "# Reads what your agents already saved", command: peasant harvest }
       - { id: open-it, title: open it, comment: "# Opens your sessions in the browser", command: peasant web start }
       - { id: share-one, title: share one, comment: "# Sends one copy to peasant online, only when you ask", command: peasant village push }
   community:
@@ -524,6 +524,8 @@ comparison:
         status: partial
         qualification: Entire documents organizations and teams that share access to repositories and their sessions. Members are invited or join through company sign-in; we found no group that people join on their own.
         sources: [entire-members, entire-teams]
+# phone widths where the whole comparison has to be in view without sideways scrolling
+comparisonWidths: [390, 360, 320]
 viewports:
   - { id: desktop-dark, width: 1280, height: 900, theme: dark, reflowEquivalent: null }
   - { id: desktop-light, width: 1280, height: 900, theme: light, reflowEquivalent: null }

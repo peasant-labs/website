@@ -76,7 +76,7 @@ export const DOCS_START = [
   },
 ] as const;
 
-type Brand = "claude" | "codex" | "opencode" | "cursor" | "pi" | "strike";
+type Brand = "claude" | "codex" | "opencode" | "cursor" | "pi" | "strike" | "gemini";
 
 /** One numbered step of a procedure: what to do, and the commands that do it. */
 export type DocStep = Readonly<{ text: string; commands: readonly string[] }>;
@@ -155,7 +155,7 @@ export const DOCS_HOME = {
     emptyIntro: "If nothing shows up:",
     empty: [
       "Strike is off by default. Turn a harness on in the local web's **settings**, under **sources**.",
-      "Peasant reads each harness's default folder: `~/.claude/projects`, `~/.local/share/opencode`, `~/.codex/sessions`, `~/.cursor/projects`, `~/.strike/sessions` and `~/.pi/agent/sessions`. For another folder, pass `--source-harness <harness> --source-path <folder>`.",
+      "Peasant reads each harness's default folder: `~/.claude/projects`, `~/.local/share/opencode`, `~/.codex/sessions`, `~/.cursor/projects`, `~/.strike/sessions`, `~/.pi/agent/sessions` and `~/.gemini/antigravity-cli`. For another folder, pass `--source-harness <harness> --source-path <folder>`.",
       "A saved selection indexes only the sessions it admits. Change it with `peasant config`, then run `peasant harvest`.",
     ],
   },
@@ -311,9 +311,10 @@ export const DOCS_HOME = {
       { name: "OpenCode", brand: "opencode", note: null },
       { name: "Cursor", brand: "cursor", note: null },
       { name: "Pi", brand: "pi", note: null },
+      { name: "Antigravity CLI", brand: "gemini", note: null },
       { name: "Strike", brand: "strike", note: "off by default" },
     ] satisfies readonly { name: string; brand: Brand; note: string | null }[],
-    outro: "Gemini CLI is not supported yet.",
+    outro: "Antigravity CLI replaced Gemini CLI. Peasant reads Antigravity CLI sessions, but not older Gemini CLI ones.",
   },
 
   // peasant docs/NETWORK.md; the redact engine's rules; internal/config/policy.go

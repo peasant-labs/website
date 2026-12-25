@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseDocument } from "yaml";
+import { COMPARISON, EVIDENCE } from "../lib/projects";
 
 const FIXTURE_PATH = resolve("testdata/projects/projects.yaml");
 const COMPARISON_STATUSES = ["yes", "partial", "not-documented"] as const;
@@ -250,6 +251,7 @@ type ProjectFixture = {
     meaningNote: string;
     rows: ComparisonRowFixture[];
   };
+  comparisonWidths: number[];
   viewports: Array<{
     id: string;
     width: number;
@@ -366,6 +368,11 @@ function uniqueBy<T>(
     }
     seen.add(id);
   }
+}
+
+function uniqueIds(ids: string[], location: string): string[] {
+  uniqueBy(ids, (id) => id, location);
+  return ids;
 }
 
 function httpsUrl(value: string, location: string): string {
@@ -659,8 +666,11 @@ function parseEvidence(value: unknown, location: string): EvidenceFixture {
         : enumValue(object.advertisedState, ADVERTISED_STATES, `${location}.advertisedState`),
     revisionOrVersion,
     sourceIds: Array.isArray(object.sourceIds)
-      ? object.sourceIds.map((item, index) =>
-          nonEmptyString(item, `${location}.sourceIds[${index}]`),
+      ? uniqueIds(
+          object.sourceIds.map((item, index) =>
+            nonEmptyString(item, `${location}.sourceIds[${index}]`),
+          ),
+          `${location}.sourceIds`,
         )
       : fixtureError(location, "sourceIds must be a sequence", "use [] when there are no parent sources"),
     verifiedOn,
@@ -674,7 +684,7 @@ function parseComparisonCell(value: unknown, location: string): ComparisonCellFi
   const object = exactObject(value, location, ["status", "qualification", "sources"]);
   const status = enumValue(object.status, COMPARISON_STATUSES, `${location}.status`);
   const qualification = nonEmptyString(object.qualification, `${location}.qualification`);
-  const sources = stringArray(object.sources, `${location}.sources`);
+  const sources = uniqueIds(stringArray(object.sources, `${location}.sources`), `${location}.sources`);
   if (status === "not-documented" && !sources.includes("entire-declared-corpus-2026-12-25") && location.endsWith(".entire")) {
     fixtureError(location, "not-documented lacks the declared Entire corpus", "cite the dated declared-corpus evidence ID");
   }
@@ -758,6 +768,7 @@ function loadFixture(): ProjectFixture {
     "village",
     "evidence",
     "comparison",
+    "comparisonWidths",
     "viewports",
     "invalidCase",
   ]);
@@ -1211,6 +1222,11 @@ function loadFixture(): ProjectFixture {
       meaningNote: nonEmptyString(comparisonObject.meaningNote, "comparison.meaningNote"),
       rows,
     },
+    comparisonWidths: nonEmptyArray(root.comparisonWidths, "comparisonWidths").map((item, index) =>
+      typeof item === "number" && Number.isInteger(item) && item > 0
+        ? item
+        : fixtureError(`comparisonWidths[${index}]`, "is not a width in pixels", "use a positive whole number"),
+    ),
     viewports,
     invalidCase: {
       kind: invalidKind,
@@ -2255,6 +2271,77 @@ test("the comparison is one balanced native table of marks and nothing else", as
   }
 });
 
+test("the site cites exactly the sources the fixture lists, each one once", () => {
+  expect(Object.values(EVIDENCE).map(({ id, sourceIds }) => ({ id, sourceIds: [...sourceIds].sort() }))).toEqual(
+    fixture.evidence.map(({ id, sourceIds }) => ({ id, sourceIds: [...sourceIds].sort() })),
+  );
+  expect(
+    COMPARISON.rows.map(({ id, peasantLabs, entire }) => ({
+      id,
+      peasantLabs: [...peasantLabs.evidence],
+      entire: [...entire.evidence],
+    })),
+  ).toEqual(
+    fixture.comparison.rows.map(({ id, peasantLabs, entire }) => ({
+      id,
+      peasantLabs: peasantLabs.sources,
+      entire: entire.sources,
+    })),
+  );
+});
+
+for (const width of fixture.comparisonWidths) {
+  test(`both sides of the comparison are fully in view on a ${width}px phone`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/projects");
+    await page.evaluate(() => document.fonts.ready);
+    const table = await page.locator("[data-table-scroll]").evaluate((region) => {
+      const frame = region.getBoundingClientRect();
+      const inView = (element: Element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && box.left >= Math.max(frame.left, 0) - 0.5 &&
+          box.right <= Math.min(frame.right, document.documentElement.clientWidth) + 0.5;
+      };
+      const outside = (selector: string) =>
+        [...region.querySelectorAll(selector)].filter((element) => !inView(element)).map((element) => element.textContent);
+      // a mark that outgrew its cell would lie over its neighbour while still being in view
+      const spilling = [...region.querySelectorAll("[data-comparison-side], thead th, tbody th")]
+        .filter((cell) => cell.scrollWidth > cell.clientWidth)
+        .map((cell) => cell.textContent);
+      // a word is whole when one line holds it
+      const broken = [...region.querySelectorAll("[data-row-id], thead th, .pj-status")].flatMap((element) => {
+        const words: string[] = [];
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) words.push(match[0]);
+          }
+        }
+        return words;
+      });
+      return {
+        scrolls: region.scrollWidth > region.clientWidth,
+        marks: region.querySelectorAll("[data-comparison-side] .pj-status").length,
+        outside: outside("thead th, [data-comparison-side], .pj-status"),
+        spilling,
+        broken,
+        rowTextSize: getComputedStyle(region.querySelector("[data-row-id]")!).fontSize,
+      };
+    });
+    expect(table).toEqual({
+      scrolls: false,
+      marks: fixture.comparison.rows.length * 2,
+      outside: [],
+      spilling: [],
+      broken: [],
+      rowTextSize: "16px",
+    });
+  });
+}
+
 test("skip navigation, route focus, theme persistence, and command copy work by keyboard", async ({ page }) => {
   await page.goto("/projects");
   await page.keyboard.press("Tab");
@@ -2498,7 +2585,7 @@ for (const viewport of fixture.viewports) {
         labelled:
           element.getAttribute("role") === "region" && Boolean(element.getAttribute("aria-label")),
       }));
-      expect(tableOverflow).toEqual({ contained: true, labelled: true });
+      expect(tableOverflow).toEqual({ contained: false, labelled: true });
 
       for (const route of [fixture.peasant.route, fixture.village.route]) {
         await page.goto(route);

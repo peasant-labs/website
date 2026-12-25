@@ -1050,22 +1050,17 @@
   }
 
   /*
-   * Three columns fit a desktop page; the wrapper owns the scroll on phones.
-   * Fixed layout is what makes the column budget real — under auto layout the
-   * capability column stretches to absorb slack and outgrows the phone viewport.
-   * Widths therefore live on the header row and add up to 100%.
+   * Both columns of marks are in view at every width: a comparison that shows a
+   * phone reader only one side is not a comparison. Fixed layout is what makes the
+   * column budget real. On a phone each mark column is as wide as its widest mark
+   * and the capability takes the rest; a wide page shares the row out by percentage.
    */
   .pj-comparison-table {
-    min-width: 34rem;
     table-layout: fixed;
   }
 
-  .pj-comparison-table thead .tbl-th:first-child {
-    inline-size: 26%;
-  }
-
   .pj-comparison-table thead .tbl-th:not(:first-child) {
-    inline-size: 37%;
+    inline-size: 5.625rem;
   }
 
   .pj-comparison-table .pj-mark-cell {
@@ -1379,9 +1374,24 @@
   text-transform: none;
 }
 
-/* `.tbl-th` forbids wrapping, which a percentage-width header column cannot honour. */
+/* `.tbl-th` forbids wrapping, which a fixed-width header column cannot honour. */
 .pj-comparison-table thead .tbl-th {
   white-space: normal;
+}
+
+/*
+ * On a phone the cells give their padding to the words, so the longest one, "everything",
+ * stays whole at 320px. Unlayered, to win over fairtrade's own.
+ */
+@media (max-width: 47.99rem) {
+  .pj-comparison-table :is(.tbl-th, .tbl-td) {
+    padding-inline: var(--sp-1) 0;
+  }
+
+  .pj-comparison-table .pj-status {
+    gap: var(--sp-1);
+    padding-inline: var(--sp-1);
+  }
 }
 
 /*

@@ -641,10 +641,6 @@ export const EVIDENCE = {
       "entire-stream",
       "entire-members",
       "entire-teams",
-  "entire-session-sharing",
-  "entire-stream",
-  "entire-members",
-  "entire-teams",
       "entire-search",
       "entire-dispatches",
       "entire-repositories",
@@ -936,7 +932,7 @@ export const SUITE = {
         id: "ingest",
         title: "bring your sessions in",
         body: "Reads the sessions Claude Code, Codex, Cursor, OpenCode, Strike, Pi, and Antigravity CLI already saved on your computer, and keeps them there.",
-        command: "peasant ingest",
+        command: "peasant harvest",
       },
       {
         id: "open-the-dashboard",
@@ -1059,7 +1055,7 @@ export const PROJECTS = {
           id: "bring-work-in",
           title: "bring your work in",
           comment: "# Reads what your agents already saved",
-          command: "peasant ingest",
+          command: "peasant harvest",
         },
         {
           id: "open-it",
@@ -1168,7 +1164,7 @@ export const PROJECTS = {
           id: "bring-work-in",
           title: "bring your work in",
           comment: "# Reads what your agents already saved",
-          command: "peasant ingest",
+          command: "peasant harvest",
         },
         {
           id: "open-it",
