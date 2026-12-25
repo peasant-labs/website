@@ -15,7 +15,8 @@ export type LandingFixture = {
     title: string;
     lede: string;
     ledeWidths: number[];
-    layouts: Array<{ name: string; width: number; colorScheme: "light" | "dark"; titleLines: string[]; missionBeside: boolean; missionArtMax: number }>;
+    layouts: Array<{ name: string; width: number; colorScheme: "light" | "dark"; file: string; titleLines: string[]; missionBeside: boolean; missionArtMax: number }>;
+    film: { label: string[]; maxWidth: number; firstScreen: number; around: number; budgets: Array<{ file: string; max: number }> };
     settledBy: number;
     primary: { label: string; target: string };
     secondary: { label: string; target: string };
@@ -51,33 +52,17 @@ export type LandingFixture = {
     copyTarget: number;
   };
   session: {
-    windows: {
-      order: string[];
-      widths: number[];
-      layeredWidths: number[];
-      stackedWidths: number[];
-      frontMinRatio: number;
-      frontMaxRatio: number;
-      minLayeredWidth: number;
-      controls: { bodyFont: string; cases: Array<{ name: string; width: number; filtersAvailable: boolean; filtersMode: "drawer" | "rail" }>; minProseWidth: number };
-      overlap: { minRatio: number; maxRatio: number };
-      depth: { minTopGap: number; minHeightGap: number; minRaise: number; maxRaise: number; settle: number; maxReducedDuration: number };
-      activationModes: Array<"hover" | "click" | "focus">;
-      motion: Array<"no-preference" | "reduce">;
+    stage: {
       themes: Array<"light" | "dark">;
-      terminalButton: string;
-      terminalKeys: string[];
-      switches: Array<{ id: string; selector: string; exposed: [number, number]; focus: string; overlaps: string }>;
+      layouts: Array<{ name: string; width: number; messages: "beside" | "after" }>;
+      minReaderWidth: number;
+      controls: { bodyFont: string; minProseWidth: number; cases: Array<{ name: string; width: number }> };
     };
-    terminalBodyMin: number;
-    terminalTextMin: number;
-    sharedBodyMin: number;
     label: string;
     title: string;
     sessionId: string;
     author: string;
     endedAgo: string;
-    terminal: string;
     firstAsk: string;
     figures: { model: string; inputSubmissionCount: number; totalTokens: number };
     phone: {
@@ -93,16 +78,12 @@ export type LandingFixture = {
     tabs: string[];
     markers: string[];
   };
-  card: { figures: { prompts: number; tokens: number } };
   graphs: Array<{ name: string; path: string; selector: string; width: number; theme: "light" | "dark" }>;
-  thread: {
+  messages: {
     label: string;
-    posts: Array<{ name: string; handle: string; time: string; text: string }>;
-    actions: string[];
+    items: Array<{ kind: "post" | "chat"; name: string; handle: string; text: string; link: string }>;
     face: string;
-    chart: Array<{ label: string; value: number }>;
-    from: string;
-    phone: { postText: number; cardPrompt: number; promptWord: string };
+    minText: number;
   };
   vision: { line: string; story: string[]; cta: Link; artMax: number };
   docsNav: Link[];
@@ -123,19 +104,17 @@ export function loadLandingFixture(): LandingFixture {
   if (JSON.stringify(root.hero.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredHeroLayouts)) {
     throw new Error("The hero fixture must retain both themes on phone, tablet and desktop, and a laptop between them.");
   }
-  const requiredDemoWindows = ["term", "front", "x"];
-  if (JSON.stringify(root.session.windows.order) !== JSON.stringify(requiredDemoWindows)
-    || JSON.stringify(root.session.windows.switches.map((window) => window.id).sort()) !== JSON.stringify([...requiredDemoWindows].sort())) {
-    throw new Error("The demo fixture must retain the terminal, transcript and shared thread, including switching to each.");
+  if (JSON.stringify(root.hero.film.budgets.map((row) => row.file).sort()) !== JSON.stringify(["hero-film-small.mp4", "hero-film-still.webp", "hero-film.mp4"])) {
+    throw new Error("The hero fixture must hold a budget for the still and for both films.");
   }
-  if (JSON.stringify([...root.session.windows.activationModes].sort()) !== JSON.stringify(["click", "focus", "hover"])
-    || JSON.stringify([...root.session.windows.motion].sort()) !== JSON.stringify(["no-preference", "reduce"])
-    || JSON.stringify([...root.session.windows.themes].sort()) !== JSON.stringify(["dark", "light"])) {
-    throw new Error("The demo fixture must retain pointer/focus activation, both motion preferences and both themes.");
+  const requiredStages = ["wide", "desktop", "laptop", "compact laptop", "tablet", "phone", "small phone"];
+  if (JSON.stringify(root.session.stage.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredStages)
+    || JSON.stringify([...root.session.stage.themes].sort()) !== JSON.stringify(["dark", "light"])) {
+    throw new Error("The demo fixture must retain every screen from a wide desktop to a small phone, and both themes.");
   }
-  const requiredReaderControls = ["layered reader", "stacked desktop", "compact laptop", "stacked tablet"];
-  if (JSON.stringify(root.session.windows.controls.cases.map((row) => row.name)) !== JSON.stringify(requiredReaderControls)) {
-    throw new Error("The reader fixture must retain layered, stacked desktop, compact laptop and tablet controls.");
+  const requiredReaders = ["wide reader", "laptop reader", "compact laptop", "tablet"];
+  if (JSON.stringify(root.session.stage.controls.cases.map((row) => row.name)) !== JSON.stringify(requiredReaders)) {
+    throw new Error("The reader fixture must retain the wide, laptop, compact laptop and tablet controls.");
   }
   const pictures = new Set<string>();
   for (const slide of root.useCases.slides) {

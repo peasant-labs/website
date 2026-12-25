@@ -11,6 +11,8 @@ const GAP = { near: 72, far: 58 } as const;
 const GROW_MS = 1800;
 /** when the wind has died down and the field stands still for good: under five seconds, so nothing moves beside the words for longer */
 const STILL_MS = 4800;
+/** where the one ripe stalk stands across the screen: beside the film, never behind it */
+const RIPE_AT = 0.9;
 /** a wind this slow needs no more pictures than this */
 const FRAME_MS = 1000 / 30;
 
@@ -25,14 +27,14 @@ function sequence(seed: number) {
   };
 }
 
-/** Stalks across one row. They stand low in the middle, under the words, and tall at the sides. */
+/** Stalks across one row: tall enough for their heads to show over the film, a little taller at the sides. */
 function plant(width: number, height: number, gap: number, seed: number, scale: number): Stalk[] {
   const next = sequence(seed);
   const stalks: Stalk[] = [];
   for (let x = gap / 2; x < width; x += gap) {
     const at = x + (next() - 0.5) * gap * 0.5;
     const side = Math.min(1, Math.abs(at - width / 2) / Math.min(width / 2, 720));
-    const tall = 0.46 + 0.44 * side * side + (next() - 0.5) * 0.16;
+    const tall = 0.9 + 0.04 * side * side + (next() - 0.5) * 0.1;
     stalks.push({ x: at, height: height * tall * scale, ear: 5 + Math.floor(next() * 3), phase: next() * 6.28, ripe: false });
   }
   return stalks;
@@ -63,8 +65,8 @@ function drawStalk(pen: CanvasRenderingContext2D, stalk: Stalk, ground: number, 
 }
 
 /**
- * The hero's picture: a field of wheat drawn in characters, one stalk ripe. It
- * stands up once, one wind passes through it, and then it is still. It says
+ * The ground the hero's film stands on: a field of wheat drawn in characters,
+ * one stalk ripe. It stands up once, one wind passes through it, and then it is still. It says
  * nothing the words above it do not, so it is hidden from a screen reader.
  * Reduced motion gets the still field at once.
  */
@@ -118,8 +120,8 @@ export function HeroField() {
       pen.textAlign = "center";
       far = plant(width, height, GAP.far, 11, 0.82);
       near = plant(width, height, GAP.near, 29, 1);
-      const middle = near.reduce((best, stalk) => (Math.abs(stalk.x - width * 0.5) < Math.abs(best.x - width * 0.5) ? stalk : best), near[0]);
-      if (middle) { middle.ripe = true; middle.height = height * 0.72; middle.ear = 7; }
+      const ripe = near.reduce((best, stalk) => (Math.abs(stalk.x - width * RIPE_AT) < Math.abs(best.x - width * RIPE_AT) ? stalk : best), near[0]);
+      if (ripe) { ripe.ripe = true; ripe.height = height * 0.94; ripe.ear = 7; }
       draw(performance.now());
     };
     const tick = (now: number) => {

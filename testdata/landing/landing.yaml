@@ -32,15 +32,29 @@ hero:
   lede: Share the sessions from your coding harness. Peasant hides secrets and personal details first.
   # the widths where the lede must not end on a word or two
   ledeWidths: [1440, 768, 390, 360]
-  # the words in one centred column, the field under them from edge to edge
+  # the words in one centred column, then the film standing in the field; a phone gets the small file
   layouts:
-    - { name: phone-light, width: 390, colorScheme: light, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
-    - { name: phone-dark, width: 390, colorScheme: dark, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
-    - { name: tablet-light, width: 768, colorScheme: light, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: tablet-dark, width: 768, colorScheme: dark, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: laptop-dark, width: 1024, colorScheme: dark, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: desktop-light, width: 1440, colorScheme: light, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: desktop-dark, width: 1440, colorScheme: dark, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
+    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
+    - { name: tablet-light, width: 768, colorScheme: light, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+  # the film: a still in the page, the film once the page has loaded. Its accessible name tells what happens in it, in
+  # these words.
+  film:
+    label: [Claude Code, key, hidden, published, collective]
+    # its widest, and the least of it a 900px-high desktop screen shows before any scrolling
+    maxWidth: 834
+    firstScreen: 0.6
+    # the least of the field that shows on each side of it: a phone's page margin
+    around: 16
+    # what each file may weigh, in bytes
+    budgets:
+      - { file: hero-film-still.webp, max: 40000 }
+      - { file: hero-film.mp4, max: 1450000 }
+      - { file: hero-film-small.mp4, max: 850000 }
   # the field stands still for good by now, in milliseconds
   settledBy: 5000
   primary: { label: share a session, target: install }
@@ -154,45 +168,36 @@ install:
   copyTarget: 44
 
 session:
-  windows:
-    order: [term, front, x]
-    widths: [1600, 1440, 1280, 1152, 1024, 768]
-    layeredWidths: [1600, 1440, 1280]
-    stackedWidths: [1152, 1024, 768]
-    frontMinRatio: 0.55
-    frontMaxRatio: 0.65
-    minLayeredWidth: 700
+  # one window with the demo, and the messages around it: at its sides where the screen is wide, after it elsewhere
+  stage:
+    themes: [light, dark]
+    layouts:
+      - { name: wide, width: 1600, messages: beside }
+      - { name: desktop, width: 1440, messages: beside }
+      - { name: laptop, width: 1280, messages: beside }
+      - { name: compact laptop, width: 1024, messages: after }
+      - { name: tablet, width: 768, messages: after }
+      - { name: phone, width: 390, messages: after }
+      - { name: small phone, width: 360, messages: after }
+    # what is read at 1280 stays wide enough to read
+    minReaderWidth: 700
     controls:
       bodyFont: Atkinson Hyperlegible
       minProseWidth: 240
       cases:
-        - { name: layered reader, width: 1280, filtersAvailable: true, filtersMode: drawer }
-        - { name: stacked desktop, width: 1152, filtersAvailable: true, filtersMode: rail }
-        - { name: compact laptop, width: 1024, filtersAvailable: true, filtersMode: drawer }
-        - { name: stacked tablet, width: 768, filtersAvailable: true, filtersMode: drawer }
-    overlap: { minRatio: 0.05, maxRatio: 0.12 }
-    depth: { minTopGap: 24, minHeightGap: 64, minRaise: 8, maxRaise: 16, settle: 400, maxReducedDuration: 0.01 }
-    activationModes: [hover, click, focus]
-    motion: [no-preference, reduce]
-    themes: [light, dark]
-    terminalButton: bring terminal demo forward
-    terminalKeys: [Enter, Space]
-    switches:
-      - { id: term, selector: .lp-windows-term, exposed: [0.2, 0.15], focus: .lp-windows-term, overlaps: .lp-windows-front }
-      - { id: x, selector: .lp-windows-x, exposed: [0.9, 0.15], focus: '.lp-windows-x .mac-body[tabindex="0"]', overlaps: .lp-windows-front }
-      - { id: front, selector: .lp-windows-front, exposed: [0.5, 0.5], focus: '.lp-windows-front .txn-stream :is(a, button, [tabindex])', overlaps: .lp-windows-term }
-  terminalBodyMin: 240
-  terminalTextMin: 16
-  sharedBodyMin: 380
+        - { name: wide reader, width: 1440 }
+        - { name: laptop reader, width: 1280 }
+        - { name: compact laptop, width: 1024 }
+        - { name: tablet, width: 768 }
   label: a sample session
   # the viewer names the sample by this short title; its id is shown nowhere
   title: rewrite billing retries
   sessionId: sess_8d3f52
   # the author the header shows: the publisher's handle, not a redaction marker
   author: "@mira_builds"
-  # how long before the reader arrived the sample ended: every post in the thread comes after it
+  # how long before the reader arrived the sample ended
   endedAgo: 50m
-  # on a phone, the slice shown instead of the windows: the prompt, the redacted line of the .env it read, and the commit
+  # on a phone, the slice shown instead of the window: the prompt, the redacted line of the .env it read, and the commit
   phone:
     widths: [360, 390]
     headingLevel: 3
@@ -202,8 +207,7 @@ session:
     marker: "<AWS_ACCESS_KEY>"
     commit: 7c3e9a1
     stat: "+36 −1, 2 files"
-  # the terminal window's title, and the sample's first ask word for word (the Terminal repeats it)
-  terminal: billing — claude — 80×24
+  # the sample's first ask, word for word
   firstAsk: hey claude, run our billing retry suite against each model, same seed, and write a table of pass rate, tokens and wall time per model
   # what the sample carries so a card can show its figures: the prompt count equals the user turns, the token
   # total sits on the session, and no turn carries a usage count of its own
@@ -217,33 +221,18 @@ graphs:
   - { name: landing-dark, path: /, selector: "[data-session-viewer]", width: 1440, theme: dark }
   - { name: projects-light, path: /projects, selector: "[data-transcript-demo]", width: 1440, theme: light }
   - { name: projects-dark, path: /projects, selector: "[data-transcript-demo]", width: 1440, theme: dark }
-# the share card the transcript's link preview shows, drawn by fairtrade from the sample: its figures are the
-# sample's own prompt count and token total
-card:
-  figures: { prompts: 5, tokens: 52600 }
-# the X thread beside the windows: mira's benchmark, a reply asking for the prompt, and her answer, which is only
-# the transcript's link preview; it is read as one short group. Each post's time is its age, after the session ended
-# and newer down the thread
-thread:
-  label: a thread on X sharing the transcript
-  posts:
-    - { name: mira, handle: "@mira_builds", time: 40m, text: "I ran some experiments with the new Opus 5.5. here's how it did vs the last two models" }
-    - { name: doofus, handle: "@doofuslord69", time: 25m, text: wat prompt did u use }
-    - { name: mira, handle: "@mira_builds", time: 18m, text: "" }
-  # X's actions under every post, in X's order
-  actions: [reply, repost, like, views, bookmark, share]
-  # the system face X's posts are set in, at the head of the thread's computed font stack, with or without a window
+# what people write about the session around the demo, in the order it was sent: public posts, then a direct message.
+# The third is only the transcript's link: the session's title and where it lives
+messages:
+  label: messages about the session
+  items:
+    - { kind: post, name: mira, handle: "@mira_builds", text: "I ran some experiments with the new Opus 5.5. here's how it did vs the last two models", link: "" }
+    - { kind: post, name: doofus, handle: "@doofuslord69", text: wat prompt did u use, link: "" }
+    - { kind: post, name: mira, handle: "@mira_builds", text: "", link: village.peasantlabs.org }
+    - { kind: chat, name: sam, handle: "", text: just read the whole thing. mine next, link: "" }
+  # the system face messages are set in, at the head of the computed font stack
   face: -apple-system
-  # the bars of the first post's chart, oldest model first: each value is that model's pass rate in the sample's table
-  chart:
-    - { label: model A, value: 71 }
-    - { label: model B, value: 83 }
-    - { label: Opus 5.5, value: 94 }
-  from: From village.peasantlabs.org
-  # on a phone the thread follows the session's slice at the column's width, with no window around it: its post text
-  # and the card's prompt, measured as drawn (the card's own size times its scale), stay readable at the phone widths
-  # the session tests (session.phone.widths)
-  phone: { postText: 12, cardPrompt: 11, promptWord: hey }
+  minText: 14
 # the owner's statement, word for word: the lead line, then two paragraphs (the landing and /about)
 vision:
   artMax: 448

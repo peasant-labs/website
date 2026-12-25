@@ -2,12 +2,12 @@ import { Art } from "@/components/art";
 import { AgentMarquee } from "@/components/landing/agent-marquee";
 import { GetStarted } from "@/components/landing/get-started";
 import { HeroField } from "@/components/landing/hero-field";
+import { HeroFilm } from "@/components/landing/hero-film";
 import { HowItWorks } from "@/components/landing/how-it-works";
-import { SessionWindows } from "@/components/landing/session-windows";
+import { SessionMessages } from "@/components/landing/session-messages";
 import { SessionPhone } from "@/components/landing/session-phone";
 import { SessionViewer } from "@/components/landing/session-viewer";
 import { UseCases } from "@/components/landing/use-cases";
-import { XThread } from "@/components/landing/x-thread";
 import { SafariWindow } from "@/components/mac";
 import { SiteShell } from "@/components/site-shell";
 import { HERO, HOW, INSTALL, SESSION, VISION } from "@/lib/landing";
@@ -60,7 +60,13 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <HeroField />
+          {/* the film stands in the field: the wheat is the ground behind it, from edge to edge */}
+          <div className="lp-hero-stage">
+            <HeroField />
+            <div className="site-wrap">
+              <HeroFilm />
+            </div>
+          </div>
         </section>
 
         <AgentMarquee />
@@ -91,11 +97,11 @@ export default function Home() {
                 {SESSION.title}
               </h2>
             </div>
-            {/* from a tablet's width, the windows; on a phone, a short slice of the session and then the thread that
-                shared it, each at the column's width */}
+            {/* one demo and what people write about it: from a tablet's width the transcript browser in its window, on
+                a phone a short slice of the same session */}
             <div className="lp-session-body">
-              <div className="lp-session-wide">
-                <SessionWindows>
+              <div className="lp-session-stage">
+                <div className="lp-session-wide">
                   <SafariWindow secure className="lp-session-win">
                     <SessionViewer
                       label={SESSION.label}
@@ -103,16 +109,16 @@ export default function Home() {
                       title={SESSION.sessionTitle}
                     />
                   </SafariWindow>
-                </SessionWindows>
+                </div>
+                <SessionPhone
+                  label={SESSION.label}
+                  session={SAMPLE_SESSION}
+                  prompt={SESSION.phone.prompt}
+                  turn={SESSION.phone.turn}
+                  tool={SESSION.phone.tool}
+                />
+                <SessionMessages />
               </div>
-              <SessionPhone
-                label={SESSION.label}
-                session={SAMPLE_SESSION}
-                prompt={SESSION.phone.prompt}
-                turn={SESSION.phone.turn}
-                tool={SESSION.phone.tool}
-              />
-              <XThread chrome={false} className="lp-phone-x" />
             </div>
           </div>
         </section>
