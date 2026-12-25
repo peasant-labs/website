@@ -234,6 +234,11 @@
 }
 
 @media (max-width: 47.99rem) {
+  /* both ways in on one line, on a phone 360px wide too */
+  .lp-ctas .site-btn-xl {
+    padding-inline: var(--sp-5);
+  }
+
   .site-foot-close .site-foot-actions .site-btn-xl {
     padding-inline: var(--sp-4);
   }

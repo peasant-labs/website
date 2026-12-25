@@ -42,9 +42,11 @@ export default function NeuripsPage() {
         <section className="nw-install" aria-labelledby="install-heading">
           <h2 id="install-heading">install it</h2>
           <InstallCommand />
-          <Link className="site-link" href="/docs">
-            read the docs
-          </Link>
+          <p className="nw-links">
+            <Link className="site-link" href="/docs">
+              read the docs
+            </Link>
+          </p>
         </section>
 
         <section className="nw-what" aria-labelledby="what-heading">

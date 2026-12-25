@@ -67,7 +67,7 @@ hero:
   # after that it moves only with the reader's cursor: where the cursor rests, as shares of the hero's width and height
   cursor: { x: 0.8, y: 0.8 }
   primary: { label: install peasant, target: install }
-  secondary: { label: see a session, target: session }
+  secondary: { label: see a demo, target: session }
 # the band under the hero: the harnesses peasant reads, each led by its mark
 agents:
   label: works with

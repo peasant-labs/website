@@ -1252,6 +1252,19 @@ test("how it works: three steps, each with its scene; choosing one makes it curr
   await expect(index.locator('.hw-layer[data-scene="index"] .pub-bar-action')).toHaveCount(0);
 });
 
+test("on a narrow phone the hero's two ways in stand on one line", async ({ browser }) => {
+  const context = await browser.newContext({ ...PHONE, viewport: { width: 360, height: 740 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const [primary, secondary] = await page
+    .locator(".lp-ctas a")
+    .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
+  expect(secondary.left).toBeGreaterThan(primary.right);
+  expect(secondary.top).toBeLessThan(primary.bottom);
+  await context.close();
+});
+
 test("on a short phone the held block still fits under the header", async ({ browser }) => {
   const context = await browser.newContext({ ...PHONE, viewport: { width: 375, height: 667 } });
   const page = await context.newPage();

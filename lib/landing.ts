@@ -25,14 +25,14 @@ function art(name: string, alt: string, width: number, height: number): Art {
  * with the people its owner permits, peasant and village are Apache-2.0,
  * peasant reads six harnesses' sessions, and a published session stays credited
  * to the person who made it. "install peasant" leads to the install section;
- * "see a session" to the published session on this page, which needs no account.
+ * "see a demo" to the sample session on this page, which needs no account.
  */
 export const HERO = {
   title: "the open-source commons for agent transcripts",
   titlePhrases: ["the open-source", "commons for", "agent transcripts"],
   lede: "Share the sessions from your coding harness. Peasant hides secrets and personal details first.",
   primary: { label: "install peasant", href: "#install" },
-  secondary: { label: "see a session", href: "#session" },
+  secondary: { label: "see a demo", href: "#session" },
   /* the film, silent, twenty-three seconds long and played over and over; the still is the frame it starts from */
   film: {
     label:

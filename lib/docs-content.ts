@@ -368,8 +368,8 @@ export const DOCS_HOME = {
       {
         name: "joining and leaving",
         items: [
-          "When you join, the owners see your profile. Everyone else sees your public profile, or anonymous if it is off.",
-          "When you leave, you choose whether to take your transcripts out. Some collectives always take them out.",
+          "**Join**: the owners see your profile. Everyone else sees your public profile, or anonymous if it is off.",
+          "**Leave**: you choose whether to take your transcripts out. Some collectives always take them out.",
         ],
       },
       {
