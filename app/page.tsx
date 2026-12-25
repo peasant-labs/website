@@ -60,7 +60,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          {/* the film stands in the field: the wheat is the ground behind it, from edge to edge */}
+          {/* the film stands before the field: the wheat is the ground far behind it, from edge to edge */}
           <div className="lp-hero-stage">
             <HeroField />
             <div className="site-wrap">
