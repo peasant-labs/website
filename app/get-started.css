@@ -275,3 +275,17 @@
     mask-image: none;
   }
 }
+
+/* between a tablet and a full desktop the card is narrow: its commands take the label size, so each stands on one line */
+@media (min-width: 64rem) and (max-width: 89.99rem) {
+  .gs .cli-cmd-wrap .cli-cmd-line,
+  .gs .cli-cmd-wrap .cli-cmd-line code {
+    font-size: var(--fs-label);
+  }
+
+  .gs .cli-cmd-wrap .cli-cmd-line {
+    align-content: center;
+    /* the copy button follows the line, so the space before it is spare */
+    padding-inline-end: 0;
+  }
+}

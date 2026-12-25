@@ -184,6 +184,8 @@ install:
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: more ways to install and run, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
+  # where the command has the room, it stands on one line
+  oneLine: { pages: [/, /docs], widths: [1024, 1280, 1440] }
   copyTarget: 44
 
 session:

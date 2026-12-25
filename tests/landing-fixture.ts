@@ -52,6 +52,7 @@ export type LandingFixture = {
     agents: string[];
     guide: Link;
     phoneWidths: number[];
+    oneLine: { pages: string[]; widths: number[] };
     copyTarget: number;
   };
   session: {

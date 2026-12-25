@@ -7,7 +7,7 @@ import { BrandMark, CopyIconButton, Tabs } from "@/components/fairtrade-client";
 import { AGENTS, INSTALL } from "@/lib/landing";
 import { ArrowRight } from "@peasant-labs/fairtrade/icons";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type PlatformId = (typeof INSTALL.platforms)[number]["id"];
 
@@ -26,7 +26,6 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
   const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
   const [chosen, setPlatform] = useState<PlatformId | null>(null);
   const platform = chosen ?? detected;
-  const id = useId();
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,8 +57,8 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
   return (
     <>
       <div ref={cardRef} className="gs" data-install-shell>
-        <section className="gs-step" aria-labelledby={`${id}-install`}>
-          <h3 id={`${id}-install`} className="gs-step-title">{INSTALL.install}</h3>
+        <div className="gs-step">
+          <h3 className="gs-step-title">{INSTALL.install}</h3>
           <div className="gs-systems">
             <Tabs
               aria-label="operating system"
@@ -77,9 +76,9 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
               }))}
             />
           </div>
-        </section>
-        <section className="gs-step" aria-labelledby={`${id}-open`}>
-          <h3 id={`${id}-open`} className="gs-step-title">{INSTALL.open}</h3>
+        </div>
+        <div className="gs-step">
+          <h3 className="gs-step-title">{INSTALL.open}</h3>
           <div className="gs-ways">
             <div className="gs-way">
               <h4 className="gs-way-title">{INSTALL.terminal.title}</h4>
@@ -89,7 +88,7 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
             <div className="gs-way">
               <div className="gs-way-head">
                 <h4 className="gs-way-title">{INSTALL.harness.title}</h4>
-                <ul className="gs-agents" aria-label="supported coding agents">
+                <ul className="gs-agents" aria-label="supported harnesses">
                   {AGENTS.list.map((agent) => (
                     <li key={agent.mark} aria-label={agent.name} title={agent.name}><BrandMark name={agent.mark} /></li>
                   ))}
@@ -110,7 +109,7 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
               <p className="gs-note">{INSTALL.harness.note}</p>
             </div>
           </div>
-        </section>
+        </div>
       </div>
       {showGuide && <Link className="gs-guide" href={INSTALL.guide.href}>
         {INSTALL.guide.label}
