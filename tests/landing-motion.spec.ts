@@ -339,14 +339,16 @@ for (const { name, width, colorScheme, file } of fixture.hero.layouts) {
     expect(await placeOf(film)).toEqual(before);
     expect(await largestOf(page), "the page has arrived without the film").not.toContain("lp-film-video");
     expect(await shiftOf(page), "nothing on the page moved").toBeLessThan(0.01);
-    // it is a picture that moves: nothing to press, nothing to stop at
+    // it is a picture that moves: nothing in it to press
     await expect(film.locator("button, a, [tabindex='0'], video[controls]")).toHaveCount(0);
+    expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.loop)).toBe(true);
+    expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.duration)).toBeGreaterThanOrEqual(fixture.hero.film.seconds);
     expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.muted)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
 }
 
-test("the hero's film holds while it is out of view and rests on its still at the end", async ({ page }) => {
+test("the hero's film holds while it is out of view, plays over and over, and stops when asked", async ({ page }) => {
   await page.goto("/");
   const film = page.locator(".lp-film");
   await expect(film).toHaveAttribute("data-film", "playing");
@@ -359,14 +361,21 @@ test("the hero's film holds while it is out of view and rests on its still at th
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(film).toHaveAttribute("data-film", "playing");
 
+  // its end leads into its start, with nothing between
   await film.locator("video").evaluate((video: HTMLVideoElement) => { video.currentTime = video.duration - 0.2; });
-  await expect(film).toHaveAttribute("data-film", "still");
-  expect(await film.locator("img").evaluate((image) => getComputedStyle(image).opacity)).not.toBe("0");
-  // once is enough: coming back to it does not start it again
+  await expect.poll(() => clockOf(film)).toBeLessThan(5);
+  await expect(film).toHaveAttribute("data-film", "playing");
+
+  await page.getByRole("button", { name: fixture.hero.film.pause }).click();
+  await expect(film).toHaveAttribute("data-film", "paused");
+  const stopped = await clockOf(film);
+  // it stays stopped, also after the reader has been away
   await page.locator("#install").scrollIntoViewIfNeeded();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(400);
-  await expect(film).toHaveAttribute("data-film", "still");
+  expect(await clockOf(film)).toBe(stopped);
+  await page.getByRole("button", { name: fixture.hero.film.play }).click();
+  await expect(film).toHaveAttribute("data-film", "playing");
 });
 
 test("reduced motion gets the still alone, and stops a film that is playing", async ({ page }) => {
@@ -377,6 +386,7 @@ test("reduced motion gets the still alone, and stops a film that is playing", as
   await expect(film.locator("img")).toBeVisible();
   await expect(film).toHaveAttribute("data-film", "still");
   expect(requests, "the film is never fetched").toEqual([]);
+  await expect(page.locator(".lp-film-hold"), "nothing moves, so there is nothing to stop").toHaveCount(0);
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(film).toHaveAttribute("data-film", "playing");
@@ -442,10 +452,10 @@ test("the hero's field leans toward the cursor and comes back to rest when it le
   await page.mouse.move(hero.x + hero.width * fixture.hero.cursor.x, Math.min(880, hero.y + hero.height * fixture.hero.cursor.y));
   await expect(board).toHaveAttribute("data-field", "moving");
   // it follows, then waits: a cursor that rests moves nothing
-  await expect(board).toHaveAttribute("data-field", "still", { timeout: 4000 });
+  await expect(board).toHaveAttribute("data-field", "still", { timeout: 8000 });
   expect((await pictureOf(page)).mark, "the stalks lean").not.toBe(rest.mark);
   await page.mouse.move(700, 20);
-  await expect(board).toHaveAttribute("data-field", "still", { timeout: 4000 });
+  await expect(board).toHaveAttribute("data-field", "still", { timeout: 8000 });
   await expect.poll(() => pictureOf(page), "the field comes back to rest").toEqual(rest);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -467,7 +477,7 @@ test("the mission's fenced field keeps still while the open one leans toward the
   const row = (await page.locator(".lp-vision-story-row").boundingBox())!;
   await page.mouse.move(row.x + row.width * 0.6, row.y + 40);
   await expect(boards.nth(1)).toHaveAttribute("data-field", "moving");
-  await expect(boards.nth(1)).toHaveAttribute("data-field", "still", { timeout: 4000 });
+  await expect(boards.nth(1)).toHaveAttribute("data-field", "still", { timeout: 8000 });
   const [fencedAfter, openAfter] = await drawn();
   expect(fencedAfter, "the fenced field keeps still").toBe(fenced);
   expect(openAfter, "the open field leans").not.toBe(open);

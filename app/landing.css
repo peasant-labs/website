@@ -311,6 +311,43 @@
   filter: contrast(1.2) invert(1) hue-rotate(180deg) brightness(1.06);
 }
 
+/* the film's one button, in the corner its faded edge leaves empty */
+.lp-film-place {
+  position: relative;
+  max-width: 58rem;
+  margin: 0 auto;
+}
+
+.lp-film-hold {
+  position: absolute;
+  right: var(--sp-4);
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color var(--dur-2) ease;
+}
+
+.lp-film-hold svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lp-film-hold:hover {
+  color: var(--ink-strong);
+}
+
+.lp-film-hold:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -4px;
+}
+
 /* on a phone the faded sides reach into the page's margin, so the picture keeps its size */
 @media (max-width: 47.99rem) {
   .lp-film {
