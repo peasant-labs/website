@@ -1,4 +1,4 @@
-import { WaitlistForm } from "@/components/neurips/waitlist-form";
+import { InstallCommand } from "@/components/install-command";
 import { SiteShell } from "@/components/site-shell";
 import { metadataForRoute } from "@/lib/projects";
 import { GITHUB_URL } from "@/lib/site";
@@ -9,7 +9,7 @@ import "./neurips.css";
 export const metadata = metadataForRoute({
   title: "neurips 2026 | peasant",
   description:
-    "Naming the model isn't enough: share the AI transcripts behind your research. Join the Peasant waitlist and see it live at NeurIPS 2026.",
+    "Naming the model isn't enough: share the AI transcripts behind your research. Peasant makes that practical.",
   canonical: "/neurips",
 });
 
@@ -20,31 +20,14 @@ const POINTS = [
   { icon: GitCommitHorizontal, text: "Links each session to the commit it produced." },
 ] as const;
 
-/* where the success state sends someone who wants more while they wait */
-function MeanwhileLinks() {
-  return (
-    <p className="nw-meanwhile">
-      Meanwhile,{" "}
-      <Link className="site-link" href="/docs">
-        read the docs
-      </Link>{" "}
-      or{" "}
-      <a className="site-link" href={GITHUB_URL}>
-        follow us on github
-      </a>
-      .
-    </p>
-  );
-}
-
 /**
  * The page the NeurIPS poster's QR code opens: the paper's claim, what Peasant does about it, and
- * the waitlist form. On a phone the form comes straight after the claim; on a wide screen it sits
- * beside the explanation.
+ * the install command. On a phone the command comes straight after the claim; on a wide screen it
+ * sits beside the explanation. The page ends on its own call to action, so the footer adds none.
  */
 export default function NeuripsPage() {
   return (
-    <SiteShell>
+    <SiteShell cta={false}>
       <main id="content" className="pj-main nw-main" tabIndex={-1}>
         <header className="nw-head">
           <h1 id="neurips-heading" tabIndex={-1}>
@@ -52,13 +35,16 @@ export default function NeuripsPage() {
           </h1>
           <p className="pj-lede" data-reading-text>
             Our NeurIPS 2026 paper argues that researchers should share the actual AI transcripts behind their work.
-            Peasant makes that practical, and you can see it live at NeurIPS 2026.
+            Peasant makes that practical.
           </p>
         </header>
 
-        <section className="nw-join" aria-labelledby="waitlist-heading">
-          <h2 id="waitlist-heading">join the waitlist</h2>
-          <WaitlistForm after={<MeanwhileLinks />} />
+        <section className="nw-install" aria-labelledby="install-heading">
+          <h2 id="install-heading">install it</h2>
+          <InstallCommand />
+          <Link className="site-link" href="/docs">
+            read the docs
+          </Link>
         </section>
 
         <section className="nw-what" aria-labelledby="what-heading">
@@ -75,7 +61,7 @@ export default function NeuripsPage() {
           <p className="nw-village">
             <Archive className="nw-point-ic" aria-hidden="true" focusable="false" />
             <span>
-              Village is the encrypted archive where you publish those sessions as transcripts, under a license.
+              Peasant online is where you publish those sessions as transcripts, under a license you pick.
             </span>
           </p>
           <p className="nw-links">

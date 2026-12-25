@@ -34,16 +34,18 @@
   line-height: var(--target-comfortable);
 }
 
-.gs .tab {
+.gs-systems .tab {
   min-height: var(--target-comfortable);
 }
 
-.gs .tabpanel {
+.gs-systems .tabpanel {
   max-width: none;
   padding: var(--sp-5) 0 0;
 }
 
-.gs-systems { min-width: 0; }
+.gs-systems {
+  min-width: 0;
+}
 
 .gs-command,
 .gs-way {

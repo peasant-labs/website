@@ -1,14 +1,14 @@
 /*
- * /neurips, the poster's waitlist. On a phone it reads top to bottom: the claim, the form, then
- * what Peasant does. From 64rem the claim and the explanation share the left column and the form
- * sits beside them, so it is on screen from the first view.
+ * /neurips, the page behind the poster. On a phone it reads top to bottom: the claim, the install
+ * command, then what Peasant does. From 64rem the claim and the explanation share the left column
+ * and the command sits beside them, so it is on screen from the first view.
  */
 .nw-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     "head"
-    "join"
+    "install"
     "what";
   gap: var(--sp-7);
   align-items: start;
@@ -18,8 +18,8 @@
   grid-area: head;
 }
 
-.nw-join {
-  grid-area: join;
+.nw-install {
+  grid-area: install;
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-4);
@@ -39,137 +39,25 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
     grid-template-rows: auto 1fr;
     grid-template-areas:
-      "head join"
-      "what join";
+      "head install"
+      "what install";
     column-gap: var(--sp-8);
     row-gap: var(--sp-7);
   }
 
-  .nw-join {
+  .nw-install {
     padding: var(--sp-6);
-  }
-
-  /* the explanation stays in view, under the header, while the long form scrolls past it */
-  .nw-what {
-    position: sticky;
-    inset-block-start: 4.5rem;
   }
 }
 
 @media (min-width: 30rem) and (max-width: 63.99rem) {
-  .nw-join {
+  .nw-install {
     padding: var(--sp-5);
   }
 }
 
-.nw-join-lede,
-.nw-what-lede,
-.nw-meanwhile {
+.nw-what-lede {
   color: var(--ink-2);
-}
-
-/* ---------- the form ---------- */
-
-.nw-waitlist {
-  display: grid;
-  gap: var(--sp-4);
-}
-
-.nw-form {
-  display: grid;
-  gap: var(--sp-5);
-}
-
-.nw-form .is-field {
-  margin: 0;
-}
-
-.nw-form .input:not([type="checkbox"], [type="radio"]) {
-  min-block-size: var(--target-comfortable);
-}
-
-.nw-group {
-  display: grid;
-  gap: var(--sp-3);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.nw-legend {
-  padding: 0;
-  margin-block-end: var(--sp-2);
-}
-
-.nw-options {
-  display: grid;
-  gap: var(--sp-1);
-}
-
-/* a label that wraps keeps its box beside the first line */
-.nw-options :is(.check, .is-radio) {
-  align-items: flex-start;
-  padding-block: var(--sp-1);
-  line-height: 1.5;
-}
-
-/* on a touch screen each choice is a full-height tap target */
-@media (pointer: coarse) {
-  .nw-options :is(.check, .is-radio) {
-    min-block-size: var(--target-comfortable);
-    padding-block: var(--sp-2);
-  }
-}
-
-.nw-options :is(.check-box, .is-radio-dot) {
-  margin-block-start: 2px;
-}
-
-/* clear of its field's focus ring; a group's own gap already does this */
-.nw-form .is-error {
-  margin: 0;
-}
-
-.nw-form .is-field .is-error {
-  margin-block-start: var(--sp-2);
-}
-
-.nw-privacy {
-  color: var(--ink-3);
-}
-
-.nw-form .btn-primary {
-  justify-self: start;
-  min-block-size: var(--target-comfortable);
-}
-
-@media (max-width: 47.99rem) {
-  .nw-form .btn-primary {
-    justify-self: stretch;
-  }
-}
-
-.nw-status {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  line-height: 1.5;
-}
-
-.nw-status[data-waitlist-status="problem"] {
-  color: var(--clay);
-}
-
-/* once Google has the response, the status is the page's answer, so it reads as body text */
-.nw-status[data-waitlist-status="done"] {
-  color: var(--ink-2);
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-}
-
-.nw-done {
-  outline: none;
 }
 
 /* ---------- what peasant does ---------- */
