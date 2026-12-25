@@ -103,7 +103,7 @@
 
 .gs-message-words {
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   flex: 1;
   min-width: 0;
   padding: var(--sp-4) 0 var(--sp-4) var(--sp-5);
@@ -121,19 +121,16 @@
 }
 
 /* no chip around a command, wherever the page draws one */
-.gs .gs-message-words code {
+.gs .gs-message-words p > code {
   padding: 0;
+  /* the docs keep a command whole; here it wraps inside the message, on any page */
+  white-space: normal;
   background: none;
   color: var(--ink-strong);
   font-family: var(--font-mono);
   font-size: 0.94em;
   letter-spacing: 0;
   word-spacing: normal;
-}
-
-/* a command stays on one line wherever the message is wide enough for the longest of them */
-@container get-started (min-width: 20rem) {
-  .gs-message-words code { white-space: nowrap; }
 }
 
 .gs-message-copy {

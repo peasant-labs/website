@@ -248,7 +248,6 @@
   --field-near: var(--ink-3);
   --field-far: var(--rule-strong);
   --field-ripe: var(--amber);
-  --field-fence: var(--ink-3);
 
   font-family: var(--font-mono);
 }
@@ -2120,60 +2119,43 @@
 /* a published session */
 
 /*
- * One demo in the middle, close to the screen's full width, and what people
- * write about it in two level rows: two messages over the window, two under
- * it, each as far in from its side as the one across. On a phone they follow
- * the session, one under the other.
+ * One demo on the page's own column, and under it what people write about it:
+ * one row of equal cards, edge to edge with the window and drawn like it, read
+ * from left to right in the order they were sent. Two by two on a tablet, one
+ * under the other on a phone.
  */
-.lp-session { max-width: 92rem; }
-.lp-session > .lp-head { justify-content: center; }
-.lp-session .lp-title { text-align: center; }
 .lp-session-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--sp-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
 }
-.lp-session-wide {
-  grid-area: 2 / 1 / 3 / 3;
-  min-width: 0;
-}
+.lp-session-wide { min-width: 0; }
 .lp-session-win .mac-body {
   flex: none;
-  block-size: 40rem;
+  block-size: 35rem;
 }
 
-.lp-msgs { display: contents; }
+.lp-msgs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-/*
- * A message is a picture of a post or a chat in someone else's app, so it has
- * that world's round corners and the system's face; its colours are the
- * page's, so it stays quiet beside the demo in both themes. The squared corner
- * is the bubble's tail, on the side of the demo.
- */
 .lp-msg {
   box-sizing: border-box;
-  max-inline-size: 22rem;
-  margin-inline: var(--sp-7);
-  padding: var(--sp-3) var(--sp-4);
+  min-width: 0;
+  padding: var(--sp-4);
   border: var(--bd);
-  border-radius: 16px;
-  background: var(--surface-2);
-  color: var(--ink-strong);
-  font-family: var(--mac-font);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
   font-size: var(--fs-body);
-  letter-spacing: normal;
-  word-spacing: normal;
-  line-height: 1.4;
+  line-height: 1.5;
 }
-.lp-msg:nth-child(odd) { justify-self: start; }
-.lp-msg:nth-child(even) { justify-self: end; }
-/* over the demo they stand on one line, under it they hang from one */
-.lp-msg:nth-child(-n + 2) { grid-row: 1; align-self: end; }
-.lp-msg:nth-child(n + 3) { grid-row: 3; align-self: start; }
-.lp-msg:nth-child(1) { border-end-start-radius: 4px; }
-.lp-msg:nth-child(2) { border-end-end-radius: 4px; }
-.lp-msg:nth-child(3) { border-start-start-radius: 4px; }
-.lp-msg:nth-child(4) { border-start-end-radius: 4px; }
 .lp-msg-head {
   display: flex;
   align-items: center;
@@ -2183,34 +2165,38 @@
   white-space: nowrap;
 }
 .lp-msg-avatar {
+  display: grid;
   flex: none;
-  width: 20px;
-  height: 20px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: var(--bd);
   border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
 }
-.lp-msg-avatar-mira { background: #7a5cff; }
-.lp-msg-avatar-doofus { background: #c44; }
-.lp-msg-avatar-sam { background: #2f8f6b; }
-.lp-msg-name { font-weight: 700; }
+/* its first letter, a picture of the name beside it */
+.lp-msg-avatar::before { content: attr(data-letter); }
+.lp-msg-name { color: var(--ink-strong); font-weight: 700; }
 .lp-msg-handle {
   overflow: hidden;
   color: var(--ink-3);
   text-overflow: ellipsis;
 }
 .lp-msg-text {
-  margin-block-start: var(--sp-1);
-  word-spacing: normal;
+  margin-block-start: var(--sp-3);
   text-wrap: pretty;
 }
 .lp-msg-link {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  margin-block-start: var(--sp-2);
+  margin-block-start: var(--sp-3);
 }
 .lp-msg-link b,
 .lp-msg-from { display: block; }
-.lp-msg-link b { font-weight: 600; }
+.lp-msg-link b { color: var(--ink-strong); font-weight: 700; }
 .lp-msg-from {
   color: var(--ink-3);
   font-size: var(--fs-sm);
@@ -2219,6 +2205,10 @@
   flex: none;
   width: 1.25rem;
   height: 1.5rem;
+}
+
+@media (max-width: 63.99rem) {
+  .lp-msgs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /*
@@ -2241,24 +2231,9 @@
     min-width: 0;
   }
 
-  .lp-session-stage {
+  .lp-msgs {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3);
-  }
-
-  .lp-phone { margin-block-end: var(--sp-4); }
-
-  .lp-msgs > .lp-msg {
-    grid-row: auto;
-    margin-inline: 0;
-    max-inline-size: 18rem;
-    border-radius: 16px;
-    border-end-start-radius: 4px;
-  }
-
-  .lp-msgs > .lp-msg:nth-child(even) {
-    border-end-start-radius: 16px;
-    border-end-end-radius: 4px;
   }
 
   /* each block takes the column's width, however wide its longest line, with one even gap between blocks */
@@ -2323,6 +2298,14 @@
 }
 
 /*
+ * Its facts keep to one line in the window: the count the bar under them says
+ * again, and the tools the list shows, step aside where that line would break.
+ */
+@media (min-width: 72rem) {
+  .lp-viewer .txn-meta > .metaitem:is(:has(.lucide-list-tree), :has(.lucide-wrench)) { display: none; }
+}
+
+/*
  * The viewer's columns scroll down, never sideways: its hidden tooltips run
  * past their column's edge, and without this a sideways swipe over the window
  * slid the conversation and the filters out from under their own edges. A
@@ -2380,18 +2363,9 @@
   margin-block-start: var(--sp-7);
 }
 
-.lp-vision-part { min-width: 0; }
-
-.lp-vision-field {
-  --field-near: var(--ink-2);
-
-  height: 8rem;
-  max-inline-size: 34rem;
-}
-
 .lp-vision-story {
   max-inline-size: 34rem;
-  margin-block-start: var(--sp-5);
+  min-width: 0;
   color: var(--ink-2);
   font-family: var(--font-body);
   font-size: var(--fs-md);
@@ -2415,8 +2389,6 @@
     gap: var(--sp-8);
     margin-block-start: var(--sp-8);
   }
-
-  .lp-vision-field { height: 10rem; }
 }
 
 /* The closing invitation: one large thought in the middle, over the field the hero opened with. */

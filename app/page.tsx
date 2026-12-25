@@ -97,7 +97,7 @@ export default function Home() {
                 {SESSION.title}
               </h2>
             </div>
-            {/* one demo and what people write about it: from a tablet's width the transcript browser in its window, on
+            {/* one demo, then what people write about it: from a tablet's width the transcript browser in its window, on
                 a phone a short slice of the same session */}
             <div className="lp-session-body">
               <div className="lp-session-stage">
@@ -131,13 +131,9 @@ export default function Home() {
               </p>
               <Art art={VISION.art} className="lp-vision-art" />
             </div>
-            {/* then and now: the shared land behind its fence, and the same land open */}
             <div className="lp-vision-story-row">
-              {VISION.story.map((paragraph, index) => (
-                <div key={paragraph} className="lp-vision-part">
-                  <WheatField className="lp-vision-field" ripe={index === 0 ? [] : [0.3, 0.72]} fenced={index === 0} />
-                  <p className="lp-vision-story">{paragraph}</p>
-                </div>
+              {VISION.story.map((paragraph) => (
+                <p key={paragraph} className="lp-vision-story">{paragraph}</p>
               ))}
             </div>
             <Link className="btn btn-secondary site-btn site-btn-lg lp-vision-cta" href={VISION.cta.href} data-fade style={fade(1)}>

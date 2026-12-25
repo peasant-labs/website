@@ -172,35 +172,32 @@ install:
   steps: [install, open a session]
   # from the terminal: every session on this computer
   terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser, with every session on your computer" }
-  # or from the session itself: a message an agent can follow without knowing Peasant, its commands marked as copied
+  # or from the session itself: one short message, its command marked as copied
   harness:
     title: or ask your harness
     note: send this in the session you want to see
     copy: copy the message for your harness
     prompt:
-      - Open this session in Peasant, a command line tool installed on this computer. Run `peasant open --session <id>` with this session's id.
-      - In Claude Code, the id is `$CLAUDE_CODE_SESSION_ID`. In another harness, run `peasant harvest --since 1d`, then `peasant sessions list`, and use the newest session of this project.
-      - If `peasant` is not found, use `~/.local/bin/peasant`. Do not publish anything.
+      - "Run this to open this session in Peasant:"
+      - "`peasant open --session $CLAUDE_CODE_SESSION_ID`"
+      - "Outside Claude Code, use this session's own id."
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: more ways to install and run, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   copyTarget: 44
 
 session:
-  # one window with the demo in the middle, two messages in a level row over it and two under it; on a phone they follow it
+  # one window on the page's column, its messages under it in level rows of equal cards: how many stand in a row
   stage:
     themes: [light, dark]
     layouts:
-      - { name: wide, width: 1600, messages: around }
-      - { name: desktop, width: 1440, messages: around }
-      - { name: laptop, width: 1280, messages: around }
-      - { name: compact laptop, width: 1024, messages: around }
-      - { name: tablet, width: 768, messages: around }
-      - { name: phone, width: 390, messages: after }
-      - { name: small phone, width: 360, messages: after }
-    # the demo's least share of the screen's width, up to its widest
-    demoShare: 0.9
-    demoMax: 1408
+      - { name: wide, width: 1600, inRow: 4 }
+      - { name: desktop, width: 1440, inRow: 4 }
+      - { name: laptop, width: 1280, inRow: 4 }
+      - { name: compact laptop, width: 1024, inRow: 4 }
+      - { name: tablet, width: 768, inRow: 2 }
+      - { name: phone, width: 390, inRow: 1 }
+      - { name: small phone, width: 360, inRow: 1 }
     controls:
       bodyFont: Atkinson Hyperlegible
       minProseWidth: 240
@@ -241,7 +238,7 @@ graphs:
   - { name: landing-dark, path: /, selector: "[data-session-viewer]", width: 1440, theme: dark }
   - { name: projects-light, path: /projects, selector: "[data-transcript-demo]", width: 1440, theme: light }
   - { name: projects-dark, path: /projects, selector: "[data-transcript-demo]", width: 1440, theme: dark }
-# what people write about the session around the demo, in the order it was sent: public posts, then a direct message.
+# what people write about the session under the demo, in the order it was sent: public posts, then a direct message.
 # The third is only the transcript's link: the session's title and where it lives
 messages:
   label: messages about the session
@@ -250,8 +247,8 @@ messages:
     - { kind: post, name: doofus, handle: "@doofuslord69", text: wat prompt did u use, link: "" }
     - { kind: post, name: mira, handle: "@mira_builds", text: "", link: village.peasantlabs.org }
     - { kind: chat, name: sam, handle: "", text: just read the whole thing. mine next, link: "" }
-  # the system face messages are set in, at the head of the computed font stack
-  face: -apple-system
+  # the page's reading face, at the head of the computed font stack
+  face: Atkinson Hyperlegible
   minText: 14
 # the owner's statement, word for word: the lead line, then two paragraphs (the landing and /about)
 vision:

@@ -1022,7 +1022,8 @@ test("the selected landing sections share an open ground and coherent responsive
         open: [".lp-field", ".lp-vision-inner"].map(unframed),
         filmFrame: (({ outlineStyle, borderTopWidth, maskImage }) => ({ outlineStyle, borderTopWidth, faded: maskImage.split("linear-gradient").length - 1 }))(getComputedStyle(document.querySelector(".lp-film")!)),
         missionWords: rect("#vision-line"), missionArt: rect(".lp-vision-art"),
-        story: [...document.querySelectorAll(".lp-vision-part")].map((part) => ({ field: part.querySelector(".wheat")!.getBoundingClientRect().toJSON(), words: part.querySelector("p")!.getBoundingClientRect().toJSON() })),
+        fields: [...document.querySelectorAll("#content .wheat, footer .wheat")].map((field) => field.className),
+        story: [...document.querySelectorAll(".lp-vision-story")].map((words) => words.getBoundingClientRect().toJSON()),
         closeField: rect(".site-foot-field"),
         closeWords: rect(".site-foot-close .site-foot-line"),
         closeActions: rect(".site-foot-close .site-foot-actions"),
@@ -1034,7 +1035,7 @@ test("the selected landing sections share an open ground and coherent responsive
         leadSize: parseFloat(getComputedStyle(lead).fontSize),
         leading: parseFloat(getComputedStyle(lead).lineHeight) / parseFloat(getComputedStyle(lead).fontSize),
         reading: [...document.querySelectorAll(".lp-lede, .lp-vision-story")].map((element) => parseFloat(getComputedStyle(element).fontSize)),
-        paragraphEndings: ["#vision-line", ".lp-vision-part:nth-of-type(1) p", ".lp-vision-part:nth-of-type(2) p"].map((selector) => lines(selector).at(-1)),
+        paragraphEndings: ["#vision-line", ".lp-vision-story:nth-of-type(1)", ".lp-vision-story:nth-of-type(2)"].map((selector) => lines(selector).at(-1)),
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
@@ -1066,17 +1067,17 @@ test("the selected landing sections share an open ground and coherent responsive
     }
     expect(composition.missionArt.width, at).toBeLessThanOrEqual(missionArtMax);
     expect(Math.abs(composition.missionArt.width - composition.missionArt.height), at).toBeLessThan(1);
-    // then the two paragraphs, each under its own field, side by side where there is room
+    // then the two paragraphs, side by side where there is room; wheat grows only in the hero and the footer
+    expect(composition.fields, at).toEqual(["wheat lp-field", "wheat site-foot-field"]);
     const [then, now] = composition.story as [(typeof composition.story)[number], (typeof composition.story)[number]];
     for (const part of [then, now]) {
-      expect(part.field.bottom, `a field stands over its words ${at}`).toBeLessThan(part.words.top);
-      expect(part.words.width, `a readable column ${at}`).toBeLessThanOrEqual(fixture.vision.storyMax);
-      expect(part.field.top, `the statement comes first ${at}`).toBeGreaterThan(composition.missionWords.bottom);
+      expect(part.width, `a readable column ${at}`).toBeLessThanOrEqual(fixture.vision.storyMax);
+      expect(part.top, `the statement comes first ${at}`).toBeGreaterThan(composition.missionWords.bottom);
     }
     if (width >= 768) {
-      expect(then.words.right, at).toBeLessThan(now.words.left);
-      expect(Math.abs(then.words.top - now.words.top), at).toBeLessThan(1);
-    } else expect(then.words.bottom, at).toBeLessThan(now.field.top);
+      expect(then.right, at).toBeLessThan(now.left);
+      expect(Math.abs(then.top - now.top), at).toBeLessThan(1);
+    } else expect(then.bottom, at).toBeLessThan(now.top);
     expect(composition.closeContents, `the closing says one thing and offers two actions ${at}`).toEqual(["H2", "DIV"]);
     expect(composition.closeArtwork, at).toBe(0);
     expect(composition.closeText, at).toBe(fixture.footer.cta.landingLine);
@@ -1664,7 +1665,7 @@ test("the sample session carries the figures a share card shows", () => {
   for (const turn of turns) expect(Object.keys(turn).filter((key) => /token|usage/i.test(key))).toEqual([]);
 });
 
-test("the messages around the demo say who wrote what, in the order they were sent, with nothing to press", async ({ page }) => {
+test("the messages under the demo say who wrote what, in the order they were sent, with nothing to press", async ({ page }) => {
   await page.goto("/");
   const list = page.getByRole("list", { name: fixture.messages.label });
   await list.scrollIntoViewIfNeeded();
@@ -1681,7 +1682,7 @@ test("the messages around the demo say who wrote what, in the order they were se
   }
   await expect(list.locator("a, button, [tabindex]")).toHaveCount(0);
   const type = await list.locator(".lp-msg-text, .lp-msg-name, .lp-msg-handle, .lp-msg-from").evaluateAll((texts) =>
-    texts.map((text) => ({ size: parseFloat(getComputedStyle(text).fontSize), face: getComputedStyle(text).fontFamily.split(",")[0]!.trim() })),
+    texts.map((text) => ({ size: parseFloat(getComputedStyle(text).fontSize), face: getComputedStyle(text).fontFamily.split(",")[0]!.replaceAll('"', "").trim() })),
   );
   for (const { size, face } of type) {
     expect(size).toBeGreaterThanOrEqual(fixture.messages.minText);

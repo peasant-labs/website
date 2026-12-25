@@ -109,9 +109,9 @@ test("the agents drift past under the hero, hold when hovered, and stand still f
   expect(await track.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
 });
 
-test("one demo stands in the middle, its messages around it and never over it", async ({ page }) => {
+test("one demo stands on the page's column, its messages under it in level rows of equal cards", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const { name, width, messages } of fixture.session.stage.layouts) {
+  for (const { name, width, inRow } of fixture.session.stage.layouts) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const stage = page.locator("#session .lp-session-stage");
@@ -134,26 +134,23 @@ test("one demo stands in the middle, its messages around it and never over it", 
       expect(bubble.x, at).toBeGreaterThanOrEqual(0);
       expect(bubble.right, at).toBeLessThanOrEqual(width);
       expect(bubble.cut, at).toBeLessThanOrEqual(0);
-      if (messages === "after" || index > 1) expect(bubble.y, `${at} follows the demo`).toBeGreaterThanOrEqual(boxes.bottom);
-      else expect(bubble.bottom, `${at} stands over the demo`).toBeLessThanOrEqual(boxes.y);
+      expect(bubble.y, `${at} follows the demo`).toBeGreaterThanOrEqual(boxes.bottom);
       for (const other of bubbles.slice(index + 1)) {
         const apart = other.x >= bubble.right || other.right <= bubble.x || other.y >= bubble.bottom || other.bottom <= bubble.y;
         expect(apart, `${at} overlaps another`).toBe(true);
       }
     }
-    if (messages === "around") {
-      expect(Math.abs(reader.x + reader.width / 2 - width / 2), `the demo stands in the middle, ${name}`).toBeLessThanOrEqual(1);
-      expect(reader.width, `the demo takes the screen's width, ${name}`).toBeGreaterThanOrEqual(
-        Math.min(width * fixture.session.stage.demoShare, fixture.session.stage.demoMax),
-      );
-      // two level rows: over the demo they stand on one line, under it they hang from one, each as far in as the other
-      const [first, second, third, fourth] = bubbles as [(typeof bubbles)[number], (typeof bubbles)[number], (typeof bubbles)[number], (typeof bubbles)[number]];
-      expect(Math.abs(first.bottom - second.bottom), `the row over the demo is level, ${name}`).toBeLessThan(1);
-      expect(Math.abs(third.y - fourth.y), `the row under the demo is level, ${name}`).toBeLessThan(1);
-      const inset = first.x - reader.x;
-      expect(inset, name).toBeGreaterThan(0);
-      for (const other of [third.x - reader.x, boxes.right - second.right, boxes.right - fourth.right]) {
-        expect(Math.abs(other - inset), `the messages share one inset, ${name}`).toBeLessThan(1);
+    // the demo keeps the page's column, the edges the sections before it stand on
+    const column = (await page.locator("#install .gs").boundingBox())!;
+    expect(Math.abs(reader.x - column.x), `the demo starts at the column, ${name}`).toBeLessThan(1);
+    expect(Math.abs(reader.width - column.width), `the demo fills the column, ${name}`).toBeLessThan(1);
+    for (let start = 0; start < bubbles.length; start += inRow) {
+      const row = bubbles.slice(start, start + inRow);
+      expect(Math.abs(row[0]!.x - reader.x), `a row starts at the demo's edge, ${name}`).toBeLessThan(1);
+      expect(Math.abs(row.at(-1)!.right - boxes.right), `a row ends at the demo's edge, ${name}`).toBeLessThan(1);
+      for (const card of row) {
+        expect(Math.abs(card.y - row[0]!.y) + Math.abs(card.bottom - row[0]!.bottom), `a row is level, ${name}`).toBeLessThan(1);
+        expect(Math.abs(card.right - card.x - (row[0]!.right - row[0]!.x)), `its cards are equally wide, ${name}`).toBeLessThan(1);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBe(0);
@@ -462,25 +459,6 @@ test("the hero's field leans toward the cursor and comes back to rest when it le
   await page.mouse.move(hero.x + hero.width * fixture.hero.cursor.x, Math.min(880, hero.y + hero.height * fixture.hero.cursor.y));
   await page.waitForTimeout(400);
   expect(await pictureOf(page), "reduced motion keeps it still").toEqual(rest);
-});
-
-test("the mission's fenced field keeps still while the open one leans toward the cursor", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  const boards = page.locator(".lp-vision .wheat-board");
-  await expect(boards).toHaveCount(2);
-  await expect(page.locator('.lp-vision .wheat[aria-hidden="true"]')).toHaveCount(2);
-  await page.locator(".lp-vision-story-row").scrollIntoViewIfNeeded();
-  for (const board of await boards.all()) await expect(board).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
-  const drawn = () => boards.evaluateAll((items) => items.map((item) => (item as HTMLCanvasElement).toDataURL()));
-  const [fenced, open] = await drawn();
-  const row = (await page.locator(".lp-vision-story-row").boundingBox())!;
-  await page.mouse.move(row.x + row.width * 0.6, row.y + 40);
-  await expect(boards.nth(1)).toHaveAttribute("data-field", "moving");
-  await expect(boards.nth(1)).toHaveAttribute("data-field", "still", { timeout: 8000 });
-  const [fencedAfter, openAfter] = await drawn();
-  expect(fencedAfter, "the fenced field keeps still").toBe(fenced);
-  expect(openAfter, "the open field leans").not.toBe(open);
 });
 
 test("the hero's field is still at once for reduced motion, and follows the theme and the width", async ({ page }) => {
