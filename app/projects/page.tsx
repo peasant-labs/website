@@ -117,7 +117,7 @@ function WhatItIs() {
 /**
  * The two products, side by side, immediately before the comparison. By this
  * point a reader has seen what the project does and how it handles their work,
- * so a card is a route into one of them rather than an introduction.
+ * so a card leads to the docs on using it rather than introducing it.
  */
 function Tools() {
   return (
@@ -134,7 +134,7 @@ function Tools() {
             <LinkedCard
               key={slug}
               link
-              href={project.route}
+              href={project.href}
               className="pj-project-card"
               data-project-card={slug}
               /* The word this card is filed under, above the product's own name. */

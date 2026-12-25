@@ -7,7 +7,6 @@ export const SITE_NAME = "peasant" as const;
 export type ProjectSlug = "peasant" | "village";
 export type Three<T> = readonly [T, T, T];
 export type Four<T> = readonly [T, T, T, T];
-export type Five<T> = readonly [T, T, T, T, T];
 export type Six<T> = readonly [T, T, T, T, T, T];
 
 export type AdvertisedState =
@@ -73,7 +72,6 @@ export type EvidenceId = (typeof EVIDENCE_IDS)[number];
 export type DateString = `${number}-${number}-${number}`;
 export type HttpsUrl = `https://${string}`;
 export type InternalHref = `/${string}`;
-export type PublicHref = InternalHref | HttpsUrl;
 
 export type EvidenceRecord = Readonly<{
   id: EvidenceId;
@@ -653,69 +651,10 @@ export const EVIDENCE = {
   },
 } as const satisfies Record<EvidenceId, EvidenceRecord>;
 
-type EvidenceBacked = Readonly<{
-  evidence: readonly [EvidenceId, ...EvidenceId[]];
-}>;
-
 export type RouteMetadata = Readonly<{
   title: string;
   description: string;
   canonical: InternalHref;
-}>;
-
-export type ProjectFeature = EvidenceBacked &
-  Readonly<{
-    id: string;
-    title: string;
-    body: string;
-    qualification: string;
-    state: AdvertisedState;
-  }>;
-
-export type ProjectInstruction = EvidenceBacked &
-  Readonly<{
-    id: string;
-    title: string;
-    body: string;
-    qualification: string;
-    state: AdvertisedState;
-    command?: string;
-    action?: Readonly<{
-      label: string;
-      accessibleName: string;
-      href: HttpsUrl;
-    }>;
-  }>;
-
-export type ProjectStory = EvidenceBacked &
-  Readonly<{
-    id: string;
-    actor: string;
-    need: string;
-    action: string;
-    outcome: string;
-  }>;
-
-export type RepresentativeOutput = EvidenceBacked &
-  Readonly<{
-    id: string;
-    label: string;
-    qualification: string;
-    state: AdvertisedState;
-    lines: readonly [string, ...string[]];
-  }>;
-
-export type ProjectLink = Readonly<{
-  id: string;
-  label: string;
-  href: PublicHref;
-  kind: "internal" | "public-source";
-}>;
-
-export type HeroFigureContent = Readonly<{
-  accessibleName: string;
-  stateText: string;
-  caption: string;
 }>;
 
 export type ProjectCard = Readonly<{
@@ -727,126 +666,17 @@ export type ProjectCard = Readonly<{
   availability: string;
 }>;
 
-/** one situation peasant helps with, stated in a reader's own terms. */
-export type PeasantUse = Readonly<{
-  id: string;
-  title: string;
-  body: string;
-}>;
-
-/**
- * The peasant detail page explains one product to a first-time reader, so it
- * carries plain copy and the sequence that gets them running. Source-scoped
- * evidence, availability qualifiers, and the comparison stay on /projects,
- * where a reader has already asked for them.
- */
-export type PeasantPageContent = Readonly<{
-  slug: "peasant";
-  name: "peasant";
-  route: "/projects/peasant";
-  metadata: RouteMetadata;
-  card: ProjectCard;
-  hero: Readonly<{ title: string; body: string }>;
-  start: StartSection;
-  usesTitle: string;
-  usesIntro: string;
-  uses: Three<PeasantUse>;
-  related: readonly [ProjectLink, ...ProjectLink[]];
-}>;
-
-export type VillageExampleCollective = Readonly<{
-/** one collective card shown as an example of a community to join. */
-  head: string;
-  title: string;
-  desc: string;
-  bullets: readonly [string, string];
-  members: string;
-  transcripts: string;
-  linked: string;
-}>;
-
-/**
- * The village detail page is a short product explainer: title, the same
- * get-started wizard pattern as peasant, and a join-community example.
- */
-export type VillagePageContent = Readonly<{
-  slug: "village";
-  /** shown as the project's name; the slug and route keep the repository's. */
-  name: "online";
-  route: "/projects/village";
-  metadata: RouteMetadata;
-  card: ProjectCard;
-  hero: Readonly<{ title: string; body: string }>;
-  start: StartSection;
-  community: Readonly<{
-    title: string;
-    body: string;
-    joinLabel: string;
-  }>;
-  example: VillageExampleCollective;
-  governance: Readonly<{
-    title: string;
-    body: string;
-  }>;
-  related: readonly [ProjectLink, ...ProjectLink[]];
-}>;
-
-export type ProjectPageContent = Readonly<{
+export type Project = Readonly<{
   slug: ProjectSlug;
-  name: "peasant" | "online";
-  route: `/projects/${ProjectSlug}`;
-  metadata: RouteMetadata;
+  name: string;
+  href: InternalHref;
   card: ProjectCard;
-  hero: EvidenceBacked &
-    Readonly<{
-      title: string;
-      body: string;
-      state: AdvertisedState;
-    }>;
-  availability: EvidenceBacked &
-    Readonly<{
-      title: string;
-      body: string;
-      qualification: string;
-      state: AdvertisedState;
-    }>;
-  features: Five<ProjectFeature>;
-  flow: EvidenceBacked &
-    Readonly<{
-      title: string;
-      intro: string;
-      steps: readonly [string, string, string, string, string];
-    }>;
-  proof: EvidenceBacked &
-    Readonly<{
-      title: string;
-      body: string;
-      points: readonly [string, string, string];
-    }>;
-  access: readonly [ProjectInstruction, ...ProjectInstruction[]];
-  run: readonly [ProjectInstruction, ...ProjectInstruction[]];
-  stories: readonly [ProjectStory, ...ProjectStory[]];
-  outputs: readonly [RepresentativeOutput, ...RepresentativeOutput[]];
-  related: readonly [ProjectLink, ...ProjectLink[]];
-  requiredEvidence: readonly [EvidenceId, ...EvidenceId[]];
 }>;
 
 export const PROJECT_ORDER = ["peasant", "village"] as const satisfies readonly [
   ProjectSlug,
   ProjectSlug,
 ];
-
-/**
- * One line of the install terminal: a shell comment saying what the step is
- * for, and the command that does it. A step without a command is a
- * prerequisite the reader satisfies away from the terminal.
- */
-export type StartStep = Readonly<{
-  id: string;
-  title: string;
-  comment: string;
-  command?: string;
-}>;
 
 /**
  * One step of the /projects walkthrough, shaped for fairtrade's CliSteps: a
@@ -859,18 +689,6 @@ export type StoryStep = Readonly<{
   title: string;
   body: string;
   command: string;
-}>;
-
-/** the first-run wizard: a rail of named steps, one command in view at a time. */
-export type StartSection = Readonly<{
-  title: string;
-  intro: string;
-  stepsLabel: string;
-  continueLabel: string;
-  doneLabel: string;
-  backLabel: string;
-  copyAllLabel: string;
-  steps: Five<StartStep>;
 }>;
 
 /** one question a first-time reader actually asks, answered without hedging. */
@@ -1002,17 +820,12 @@ export const SUITE = {
   },
 } as const;
 
+/** the two tools' cards on /projects; each opens the part of the docs that says how to use it. */
 export const PROJECTS = {
   peasant: {
     slug: "peasant",
     name: "peasant",
-    route: "/projects/peasant",
-    metadata: {
-      title: "peasant: local coding-agent project history",
-      description:
-        "peasant normalizes supported coding-agent sessions into a local project history for analysis, review, redaction, and explicit sharing.",
-      canonical: "/projects/peasant",
-    },
+    href: "/docs",
     card: {
       kind: "local",
       outcome: "saves the sessions from the coding agents you use to your own machine.",
@@ -1021,106 +834,15 @@ export const PROJECTS = {
         "search and reread everything locally",
         "nothing is shared unless you say so",
       ],
-      action: "explore peasant",
+      action: "get started",
       availability: "public release",
     },
-    hero: {
-      title: "keep your coding-agent transcripts. share the ones you choose.",
-      body:
-        "Peasant gathers the sessions Claude Code, Codex, Cursor, OpenCode, Strike, Pi, and Antigravity CLI already save on your computer, in one place you can search and read back. Nothing goes anywhere else unless you send it.",
-    },
-    start: {
-      title: "get started",
-      intro:
-        "Five commands, start to finish. Everything here runs on your own machine.",
-      stepsLabel: "setup steps",
-      continueLabel: "continue",
-      doneLabel: "done",
-      backLabel: "back",
-      copyAllLabel: "copy all commands",
-      steps: [
-        {
-          id: "install",
-          title: "install",
-          comment: "# One line installs peasant",
-          command: "curl -fsSL https://peasantlabs.org/install | bash",
-        },
-        {
-          id: "set-up",
-          title: "set up",
-          comment: "# Choose which projects and sessions to keep",
-          command: "peasant kickstart",
-        },
-        {
-          id: "bring-work-in",
-          title: "bring your work in",
-          comment: "# Reads what your agents already saved",
-          command: "peasant harvest",
-        },
-        {
-          id: "open-it",
-          title: "open it",
-          comment: "# Opens your sessions in the browser",
-          command: "peasant web start",
-        },
-        {
-          id: "share-one",
-          title: "share one",
-          comment: "# Sends one copy to peasant online, only when you ask",
-          command: "peasant village push",
-        },
-      ] as Five<StartStep>,
-    },
-    usesTitle: "where it helps",
-    usesIntro: "Three things that get easier once every session is in one place.",
-    uses: [
-      {
-        id: "remember-why",
-        title: "you forgot how something got built",
-        body: "Find the session behind a change and read what you and the agent actually did.",
-      },
-      {
-        id: "one-list-for-every-tool",
-        title: "you use more than one coding agent",
-        body: "Every tool's sessions land in the same list, so you search once instead of four times.",
-      },
-      {
-        id: "share-just-one",
-        title: "you want to share one session",
-        body: "Check it, hide what should stay private, and publish that copy to peasant online.",
-      },
-    ],
-    related: [
-      {
-        id: "all-projects",
-        label: "all projects",
-        href: "/projects",
-        kind: "internal",
-      },
-      {
-        id: "village",
-        label: "see peasant online",
-        href: "/projects/village",
-        kind: "internal",
-      },
-      {
-        id: "comparison",
-        label: "compare with similar tools",
-        href: "/projects#comparison",
-        kind: "internal",
-      },
-    ],
   },
   village: {
     slug: "village",
+    /** shown as the project's name; the slug keeps the repository's. */
     name: "online",
-    route: "/projects/village",
-    metadata: {
-      title: "peasant online: a governed commons for agent sessions",
-      description:
-        "peasant online stores selected published session copies for governed discovery, collective access, licensing, audit history, and one-way pull.",
-      canonical: "/projects/village",
-    },
+    href: "/docs#publish",
     card: {
       kind: "open-source",
       outcome: "holds the copies you publish, with clear rules on who can read and reuse them.",
@@ -1129,103 +851,12 @@ export const PROJECTS = {
         "open or owner-approved groups",
         "pull other people's work in, one way",
       ],
-      action: "explore online",
+      action: "how to publish",
       availability: "source available; run locally",
     },
-    hero: {
-      title: "a shared home for the agent sessions people publish",
-      body:
-        "Peasant online holds the sessions people choose to publish. A collective decides who can read them, each one can carry an open license for reuse, and every change to who can see what is kept on record.",
-    },
-    start: {
-      title: "get started",
-      intro:
-        "Five commands, start to finish. Everything here runs on your own machine.",
-      stepsLabel: "setup steps",
-      continueLabel: "continue",
-      doneLabel: "done",
-      backLabel: "back",
-      copyAllLabel: "copy all commands",
-      // Same install sequence as peasant — village is reached after you share a copy.
-      steps: [
-        {
-          id: "install",
-          title: "install",
-          comment: "# One line installs peasant",
-          command: "curl -fsSL https://peasantlabs.org/install | bash",
-        },
-        {
-          id: "set-up",
-          title: "set up",
-          comment: "# Choose which projects and sessions to keep",
-          command: "peasant kickstart",
-        },
-        {
-          id: "bring-work-in",
-          title: "bring your work in",
-          comment: "# Reads what your agents already saved",
-          command: "peasant harvest",
-        },
-        {
-          id: "open-it",
-          title: "open it",
-          comment: "# Opens your sessions in the browser",
-          command: "peasant web start",
-        },
-        {
-          id: "share-one",
-          title: "share one",
-          comment: "# Sends one copy to peasant online, only when you ask",
-          command: "peasant village push",
-        },
-      ] as Five<StartStep>,
-    },
-    community: {
-      title: "join your community",
-      body:
-        "A collective is a shared shelf of sessions for a team or a group. Look at what one already shares, then join it when you want to add your own and learn from theirs.",
-      joinLabel: "join collective",
-    },
-    example: {
-      head: "example collective",
-      title: "desert archivists",
-      desc:
-        "A shared shelf for redacted transcripts about data pipelines and ingestion.",
-      bullets: ["verified-only acceptance", "redaction review required"],
-      members: "24",
-      transcripts: "118",
-      linked: "linked",
-    },
-    governance: {
-      title: "who sees what, written down first",
-      body:
-        "When you join, the owners see who you are. Everyone else sees your public profile, or anonymous if you turned it off. If yours is off, you are told what the owners will see before you agree.",
-    },
-    related: [
-      {
-        id: "all-projects",
-        label: "all projects",
-        href: "/projects",
-        kind: "internal",
-      },
-      {
-        id: "peasant",
-        label: "see peasant",
-        href: "/projects/peasant",
-        kind: "internal",
-      },
-      {
-        id: "comparison",
-        label: "compare with similar tools",
-        href: "/projects#comparison",
-        kind: "internal",
-      },
-    ],
   },
-} as const satisfies Readonly<{
-  peasant: PeasantPageContent;
-  village: VillagePageContent;
-}>;
+} as const satisfies Readonly<Record<ProjectSlug, Project>>;
+
 export type ComparisonCell = Readonly<{
   status: ComparisonStatus;
   qualification: string;
@@ -1437,8 +1068,6 @@ export const COMPARISON = {
 export const SITEMAP_URLS = [
   SITE_URL,
   `${SITE_URL}/projects`,
-  `${SITE_URL}/projects/peasant`,
-  `${SITE_URL}/projects/village`,
 ] as const;
 
 export function metadataForRoute(route: RouteMetadata): Metadata {

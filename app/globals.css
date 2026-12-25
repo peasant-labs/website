@@ -49,49 +49,7 @@
     padding-inline: 0;
   }
 
-  .pj-main .crumb {
-    margin-block-end: var(--sp-6);
-  }
-
-  /*
-   * The signup on /contact. fairtrade's fields carry their own label, border,
-   * and spacing, so the form only sets its own measure and the two accents the
-   * label text needs.
-   */
-  .pj-contact-form {
-    max-width: var(--measure-prose);
-  }
-
-  .pj-contact-form .pj-required {
-    color: var(--amber);
-  }
-
-  .pj-contact-form .pj-optional {
-    color: var(--ink-4);
-  }
-
-  .pj-contact-status {
-    margin-block-start: var(--sp-3);
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-  }
-
-  .pj-contact-status[data-contact-status="error"] {
-    color: var(--clay);
-  }
-
-  /* the honeypot: off-screen for everyone, reachable only by a bot reading the DOM. */
-  .pj-honeypot {
-    position: absolute;
-    inset-inline-start: -9999px;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-  }
-
-  .pj-catalog-hero,
-  .pj-detail-hero {
+  .pj-catalog-hero {
     display: grid;
     gap: var(--sp-6);
     align-items: start;
@@ -108,194 +66,6 @@
    */
   .pj-catalog-hero .pj-hero-copy {
     max-width: none;
-  }
-
-  .pj-detail-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* village: join community beside an example collective card. */
-  .pj-village-join {
-    display: grid;
-    gap: var(--sp-6);
-    align-items: start;
-  }
-
-  .pj-village-join-copy {
-    display: grid;
-    gap: var(--sp-3);
-    max-width: var(--measure-prose);
-  }
-
-  .pj-village-join-copy > h2 {
-    margin: 0;
-  }
-
-  .pj-village-example {
-    display: grid;
-    gap: var(--sp-4);
-    justify-items: start;
-    min-width: 0;
-  }
-
-  .pj-village-collective-card {
-    inline-size: 100%;
-    max-inline-size: 28rem;
-  }
-
-  /*
-   * fairtrade's `.card-thumb` is a fixed 4/3 band, so the specimen has to fill it
-   * rather than set it — a next/image static import arrives carrying the intrinsic
-   * width and height of the source, which would otherwise decide the band's shape.
-   */
-  .pj-village-collective-thumb {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-
-  /* the group glyph leads the collective's name on the same baseline. */
-  .pj-village-collective-head {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-2);
-    min-width: 0;
-  }
-
-  .pj-village-join-action {
-    justify-self: start;
-  }
-
-  /*
-   * The join dialog's summary panel. `ConsentSummary` is the wrong shape here: it
-   * boxes each icon in a bordered chip and sets the key beside the value in a
-   * three-column grid, where this states a bare icon and key over the thing that
-   * becomes true. The panel borrows the component's surface and its muted key so
-   * it still reads as the same family.
-   */
-  .pj-village-join-axes {
-    display: grid;
-    gap: var(--sp-3);
-    margin: 0;
-    padding: var(--sp-4);
-    border: var(--bd);
-    background: var(--surface-2);
-  }
-
-  .pj-village-join-axis {
-    display: grid;
-    gap: var(--sp-1);
-  }
-
-  .pj-village-join-axis-key {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    margin: 0;
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    line-height: var(--lh-mono);
-    text-transform: lowercase;
-  }
-
-  .pj-village-join-axis-key .lucide {
-    inline-size: var(--ic-md);
-    block-size: var(--ic-md);
-    flex: none;
-  }
-
-  /* the value hangs under its key, clear of the icon that labels the row. */
-  .pj-village-join-axis-value {
-    margin: 0;
-    padding-inline-start: calc(var(--ic-md) + var(--sp-2));
-    color: var(--ink-strong);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body);
-    line-height: var(--lh-mono);
-  }
-
-  /* governance: ConsentSummary card left, prose right. */
-  .pj-village-governance {
-    display: grid;
-    gap: var(--sp-6);
-    align-items: start;
-  }
-
-  /*
-   * ConsentSummary is built for a dialog of definite width, so it sizes itself with
-   * `width: max-content`. Dropped into a page grid that also sizes to content, the whole
-   * chain resolved to the max-content of the longest scope line: the summary grew past the
-   * card border and printed over the prose beside it. A definite column here, and a summary
-   * told to fill it, put the wrapping back under the card's control — `max-width: 100%`
-   * alone could not, because the parent it measured against had already grown.
-   */
-  /* the axes list is the one frame: the column around it draws none of its own */
-  .pj-village-governance-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-4);
-    min-width: 0;
-  }
-
-  .pj-village-governance-card .cns-summary {
-    inline-size: 100%;
-    min-width: 0;
-  }
-
-  /* the dialog's column gap is too generous at card width; the value column needs it more. */
-  .pj-village-governance-card :is(.cns-axes, .cns-axis) {
-    column-gap: var(--sp-4);
-  }
-
-  .pj-village-governance-card .cns-axis-value {
-    text-wrap: pretty;
-  }
-
-  .pj-village-governance-copy {
-    display: grid;
-    gap: var(--sp-3);
-    max-width: var(--measure-prose);
-  }
-
-  .pj-village-governance-copy > h2 {
-    margin: 0;
-  }
-
-  /*
-   * Narrow: the fixed chip and the `max-content` key column together take most of a
-   * phone-width card, ratcheting the value into a one-word column. Below the point where
-   * the section stops being two columns, the value drops to its own full-width row instead.
-   */
-  @media (max-width: 47.99rem) {
-    .pj-village-governance-card .cns-axes {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .pj-village-governance-card .cns-axis {
-      grid-template-columns: var(--control-h-sm) minmax(0, 1fr);
-      align-items: center;
-    }
-
-    .pj-village-governance-card .cns-axis-val {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media (min-width: 48rem) {
-    /*
-     * The short join copy sits beside the example card and the card lies on its
-     * side, picture beside its words, so neither column stands half empty.
-     */
-    .pj-village-join {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      align-items: center;
-    }
-
-
-    .pj-village-governance {
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    }
   }
 
   .pj-main h1 {
@@ -346,21 +116,6 @@
     text-wrap: balance;
   }
 
-  .pj-product-name,
-  .pj-user-content {
-    color: var(--ink-strong);
-    font-family: var(--font-body);
-    font-size: var(--fs-body);
-    font-weight: 700;
-    text-transform: none;
-  }
-
-  .pj-detail-hero > .pj-hero-copy > .pj-product-name {
-    margin-block-end: var(--sp-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-  }
-
   /* sections are set apart by whitespace alone, on the site's subpage rhythm: 56px on a phone to 112px */
   .pj-section {
     margin-block-start: var(--pj-sec-gap);
@@ -393,16 +148,11 @@
     margin-block-end: var(--sp-8);
   }
 
-  .pj-section-heading > p,
-  .pj-proof > p {
+  .pj-section-heading > p {
     color: var(--ink-2);
   }
 
-  .pj-card-grid,
-  .pj-feature-grid,
-  .pj-benefit-grid,
-  .pj-story-grid,
-  .pj-instruction-list {
+  .pj-card-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);
@@ -495,84 +245,6 @@
     padding-inline: 0;
   }
 
-  .pj-flow ol {
-    display: grid;
-    gap: var(--sp-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .pj-flow li {
-    display: grid;
-    grid-template-columns: var(--control-h-sm) minmax(0, 1fr);
-    gap: var(--sp-3);
-    align-items: start;
-    padding-block: var(--sp-3);
-    border-bottom: var(--bd);
-  }
-
-  .pj-flow li > .tnum {
-    display: inline-grid;
-    place-items: center;
-    width: var(--control-h-sm);
-    height: var(--control-h-sm);
-    background: var(--amber-fill);
-    color: var(--amber-fill-ink);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    font-weight: 700;
-  }
-
-  /*
-   * get started: fairtrade's StepWizard carries the rail, the body panel, and the
-   * footer controls. The page only decides how wide it runs and where the
-   * copy-all control sits above it.
-   */
-  /* the wizard spans the column, so its "copy all" sits on the column's edge, not over an empty band */
-  .pj-start-body {
-    font-family: var(--font-mono);
-  }
-
-  /* right-aligned to the wizard, so it reads as the wizard's own control. */
-  .pj-start-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-block-end: var(--sp-4);
-  }
-
-  /* one step's prose sits above its command, both inside the wizard body. */
-  .pj-start-step {
-    display: grid;
-    gap: var(--sp-2);
-  }
-
-  .pj-start-step > p {
-    margin: 0;
-    max-width: var(--measure-prose);
-    color: var(--ink-2);
-    font-family: var(--font-body);
-  }
-
-  /*
-   * Five step names do not fit across a narrow rail; left visible they overlap
-   * into each other. Below the layout breakpoint the rail keeps its numbers and
-   * the names go visually hidden — still in each marker's accessible name, and
-   * the step in view is named in full by the body kicker underneath.
-   */
-  @media (max-width: 47.99rem) {
-    .pj-start-body .swz-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
   .pj-terminal {
     min-width: 0;
     border: var(--bd-strong);
@@ -603,38 +275,11 @@
     line-height: var(--lh-mono);
   }
 
-  .pj-copy-all {
-    align-self: stretch;
-  }
-
   .pj-terminal-dot {
     inline-size: var(--sp-2);
     block-size: var(--sp-2);
     border-radius: 50%;
     background: var(--amber-dim);
-  }
-
-  .pj-terminal-lines {
-    display: grid;
-    gap: var(--sp-4);
-    margin: 0;
-    padding: var(--sp-4);
-    list-style: none;
-  }
-
-  .pj-terminal-lines li {
-    display: grid;
-    gap: var(--sp-1);
-    min-width: 0;
-  }
-
-  .pj-terminal-note {
-    margin: 0;
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-mono);
-    overflow-wrap: anywhere;
   }
 
   .pj-terminal .pj-command-scroll {
@@ -754,290 +399,19 @@
     max-width: var(--measure-prose);
   }
 
-  .pj-availability {
-    display: grid;
-    gap: var(--sp-3);
-    padding: var(--sp-5);
-    border: var(--bd-strong);
-    background: var(--surface);
-  }
-
-  /*
-   * Under-construction notice: spacing only. Visual language comes from
-   * fairtrade's DangerZone (.rr-danger) so the warning glyph + "warning" label
-   * match the rest of the system.
-   */
-  .pj-under-construction {
-    margin-block-end: var(--sp-6);
-  }
-
-  .pj-under-construction .rr-danger-body > p {
-    margin: 0;
-    max-width: var(--measure-prose);
-  }
-
-  .pj-proof {
-    display: grid;
-    gap: var(--sp-3);
-    padding: var(--sp-5);
-    border-inline-start: var(--stroke-emphasis) solid var(--rule-strong);
-    background: transparent;
-  }
-
-  .pj-proof ul {
-    display: grid;
-    gap: var(--sp-2);
-    margin: 0;
-    padding-inline-start: var(--sp-5);
-    color: var(--ink-2);
-  }
-
-  .pj-availability h2 {
-    font-size: var(--fs-lg);
-  }
-
-  .pj-figure {
-    display: grid;
-    gap: var(--sp-3);
-    margin: var(--group-y) 0 0;
-    padding: var(--sp-5);
-    border: var(--bd-strong);
-    background: var(--surface-2);
-  }
-
-  .pj-hero-figure {
-    grid-column: 1 / -1;
-    margin-block-start: 0;
-  }
-
-  .pj-figure-state {
-    display: grid;
-    place-items: center;
-    position: relative;
-    inline-size: 100%;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    border: var(--bd);
-    color: var(--ink-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    text-align: center;
-  }
-
-  .pj-figure-state::before,
-  .pj-figure-state::after {
-    position: absolute;
-    content: "";
-    pointer-events: none;
-  }
-
-  .pj-figure-state::before {
-    inset-block: var(--sp-5);
-    inset-inline-start: var(--sp-5);
-    inline-size: 50%;
-    border-block: var(--bd);
-    border-inline-start: var(--stroke-emphasis) solid var(--amber-dim);
-  }
-
-  .pj-figure-state::after {
-    inset-block-start: var(--sp-7);
-    inset-inline-end: var(--sp-6);
-    inline-size: 33%;
-    block-size: 40%;
-    border-block-start: var(--bd-strong);
-    border-inline-end: var(--bd-strong);
-  }
-
-  .pj-figure-label {
-    position: relative;
-    z-index: 1;
-    max-width: var(--measure-read);
-    padding: var(--sp-2) var(--sp-3);
-    border-block: var(--bd);
-    background: var(--surface-2);
-  }
-
-  .pj-figure figcaption {
-    max-width: var(--measure-prose);
-    color: var(--ink-3);
-    font-size: var(--fs-body);
-  }
-
-  .pj-feature,
-  .pj-benefit,
-  .pj-instruction,
-  .pj-story,
-  .pj-output {
-    display: grid;
-    gap: var(--sp-3);
-    min-width: 0;
-    padding: var(--sp-4);
-  }
-
-  .pj-benefit {
-    align-content: start;
-  }
-
-  .pj-story,
-  .pj-output {
-    padding-inline: 0;
-    border-block-start: var(--bd-strong);
-    background: transparent;
-  }
-
-  .pj-story dl {
-    display: grid;
-    gap: var(--sp-3);
-    margin: 0;
-  }
-
-  .pj-story dl > div {
-    display: grid;
-    gap: var(--sp-1);
-  }
-
-  .pj-story dt,
-  .pj-qualification {
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    line-height: var(--lh-mono);
-  }
-
-  .pj-story dd {
-    margin: 0;
-    color: var(--ink-2);
-  }
-
   .pj-command-scroll,
-  .pj-output-scroll,
   .pj-table-wrap {
     max-width: 100%;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
   }
 
-  .pj-command-scroll,
-  .pj-output-scroll {
+  .pj-command-scroll {
     margin-block-start: var(--sp-2);
   }
 
   .pj-command-scroll .cli-cmd {
     min-width: max-content;
-  }
-
-  .pj-instruction-action {
-    justify-self: start;
-  }
-
-  .pj-output pre {
-    min-width: max-content;
-    margin: 0;
-    padding: var(--sp-4);
-    border: var(--bd);
-    background: var(--canvas);
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-mono);
-  }
-
-  .pj-citations {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2) var(--sp-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .pj-citations li > a,
-  .pj-citations li > span {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--sp-1);
-    min-height: var(--target-min);
-    padding-block: var(--sp-1);
-    border-block-end: var(--bd);
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-mono);
-  }
-
-  .pj-citations li > a:hover,
-  .pj-citations li > a:focus-visible {
-    color: var(--ink-strong);
-    border-block-end-color: var(--rule-strong);
-  }
-
-  .pj-citation-label {
-    color: var(--ink-2);
-  }
-
-  .pj-citation-scope::before {
-    content: "[";
-  }
-
-  .pj-citation-scope::after {
-    content: "]";
-  }
-
-  .pj-evidence-disclosure {
-    border-block: var(--bd-strong);
-  }
-
-  .pj-evidence-disclosure summary {
-    min-height: var(--target-comfortable);
-    padding: var(--sp-4);
-    color: var(--ink-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    line-height: var(--lh-mono);
-    cursor: pointer;
-  }
-
-  .pj-evidence-disclosure summary:hover,
-  .pj-evidence-disclosure summary:focus-visible {
-    color: var(--ink-strong);
-  }
-
-  .pj-evidence-disclosure[open] summary {
-    border-block-end: var(--bd);
-  }
-
-  .pj-evidence-ledger {
-    display: grid;
-    gap: var(--sp-2);
-    margin: 0;
-    padding: var(--sp-3) 0;
-    list-style: none;
-  }
-
-  .pj-evidence-ledger li,
-  .pj-evidence-ledger li > a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--sp-1);
-    min-width: 0;
-  }
-
-  .pj-evidence-ledger li {
-    padding: var(--sp-3);
-    border-block-end: var(--bd);
-    color: var(--ink-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-mono);
-    overflow-wrap: anywhere;
-  }
-
-  .pj-evidence-ledger strong {
-    color: var(--ink-strong);
-  }
-
-  .pj-evidence-ledger a {
-    color: inherit;
   }
 
   .pj-meaning-note {
@@ -1140,13 +514,6 @@
     font-weight: 400;
   }
 
-  .pj-related {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-2);
-    margin-block-start: var(--pj-sec-gap);
-  }
-
   [data-reading-text] {
     font-family: var(--font-body);
     font-size: var(--fs-body);
@@ -1155,9 +522,6 @@
   }
 
   @media (min-width: 48rem) {
-    .pj-detail-hero {
-      grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
-    }
 
     .pj-card-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1187,32 +551,6 @@
       grid-column: 2;
     }
 
-    .pj-proof {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      column-gap: var(--sp-6);
-    }
-
-    .pj-proof > h2 {
-      grid-column: 1;
-      grid-row: 1 / span 4;
-    }
-
-    .pj-proof > :not(h2) {
-      grid-column: 2;
-    }
-
-    .pj-feature-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .pj-feature:last-child {
-      grid-column: 1 / -1;
-    }
-
-    .pj-benefit-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     /* the same columns and gap as every section heading, so the prose shares one second edge */
     .pj-community {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -1228,11 +566,6 @@
       grid-column: 2;
     }
 
-    .pj-story-grid,
-    .pj-instruction-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     /* with only three columns there is room to let the capability read normally. */
     .pj-comparison-table thead .tbl-th:first-child {
       inline-size: 54%;
@@ -1245,11 +578,6 @@
     .pj-comparison-table .pj-capability {
       overflow-wrap: normal;
     }
-
-    .pj-evidence-ledger {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--sp-5);
-    }
   }
 
   @media (max-width: 30rem) {
@@ -1260,21 +588,10 @@
     .pj-main h1 {
       font-size: var(--fs-xl);
     }
-
-    .pj-proof,
-    .pj-availability,
-    .pj-figure {
-      padding: var(--sp-4);
-    }
-
-    .pj-terminal-lines {
-      padding: var(--sp-3);
-    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .pj-project-card,
-    .pj-related .btn {
+    .pj-project-card {
       transition:
         border-color var(--dur-1) var(--ease-standard),
         background var(--dur-1) var(--ease-standard),
@@ -1311,17 +628,6 @@
 
 .pj-terminal .cli-cmd-line {
   padding: 0;
-}
-
-/* Scoped to the lines: "copy all" sits in the head and keeps its divider. */
-.pj-terminal-lines .cli-copy {
-  border-left: 0;
-}
-
-/* Outside a command block, "copy all" is its own control and needs its own box. */
-.pj-start-actions .cli-copy {
-  border: var(--bd);
-  background: var(--surface);
 }
 
 /*
@@ -2012,94 +1318,13 @@
 }
 
 /*
- * The get-started wizard on a page. fairtrade sticks the wizard's footer to the
- * bottom of the viewport, for a dialog that scrolls inside itself; on a page it
- * slid over the step's command and, on a phone, over the rail. Here it sits
- * under the body. Unlayered, like the overrides above, to win over fairtrade's
- * unlayered component CSS.
- */
-.pj-start-body .swz-foot {
-  position: static;
-}
-
-/*
- * On a phone a step's command breaks between its words onto as many lines as it
- * needs, with copy on its own full-width row under it, so the whole command and
- * its copy are always in view.
- */
-@media (max-width: 47.99rem) {
-  .pj-start-step .pj-command-scroll {
-    overflow: visible;
-  }
-
-  .pj-start-step .cli-cmd {
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-
-  /* at 14px the longest word of a command, the install address, fits a phone's wizard whole */
-  .pj-start-step .cli-cmd-line {
-    flex: 1 1 100%;
-    overflow: visible;
-    font-size: var(--fs-sm);
-  }
-
-  .pj-start-step .cli-cmd-line code {
-    white-space: pre-wrap;
-  }
-
-  .pj-start-step .cli-copy {
-    flex: 1 1 100%;
-    min-height: var(--target-comfortable);
-    border-top: var(--bd);
-    border-left: 0;
-  }
-
-  /* the contact form's field and button are full-size tap targets */
-  .pj-contact-form :is(input, button) {
-    min-height: var(--target-comfortable);
-  }
-}
-
-/*
- * On a wide screen the example collective card lies on its side, its picture
- * beside its words, so it stands about as tall as the join copy beside it.
- * Unlayered, to win over fairtrade's unlayered card CSS.
- */
-@media (min-width: 48rem) {
-  .pj-village-collective-card {
-    flex-direction: row;
-    max-inline-size: none;
-  }
-
-  .pj-village-collective-card .card-thumb {
-    flex: 0 0 40%;
-    aspect-ratio: auto;
-    max-height: none;
-    border-bottom: 0;
-    border-inline-end: var(--bd);
-  }
-
-  .pj-village-collective-card .card-body {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-}
-
-/*
  * On a phone every control on the project, about and contact pages is a full
- * 44px tap target: buttons, copy, the wizard's step markers (their square
- * mark keeps its size and place on the rail, the target reaching past it) and the redaction
- * demo's controls. A term with a definition stays inline with its sentence.
+ * 44px tap target: buttons, copy and the redaction demo's controls. A term
+ * with a definition stays inline with its sentence.
  * Unlayered, to win over fairtrade's unlayered control sizes.
  */
 @media (max-width: 47.99rem) {
   .pj-main :is(.btn, .cli-copy, .rdx-seg-opt, .rdx-toggle) {
-    min-height: var(--target-comfortable);
-  }
-
-  .pj-main .swz-step {
-    min-width: var(--target-comfortable);
     min-height: var(--target-comfortable);
   }
 }

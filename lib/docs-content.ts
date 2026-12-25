@@ -366,6 +366,13 @@ export const DOCS_HOME = {
         items: ["Members only, or members and contributors."],
       },
       {
+        name: "joining and leaving",
+        items: [
+          "When you join, the owners see your profile. Everyone else sees your public profile, or anonymous if it is off.",
+          "When you leave, you choose whether to take your transcripts out. Some collectives always take them out.",
+        ],
+      },
+      {
         name: "visibility",
         items: [
           "**Private**: only you.",
