@@ -427,6 +427,28 @@ for (const { name, width, colorScheme } of fixture.hero.layouts) {
   });
 }
 
+test("the hero's field leans toward the cursor and comes back to rest when it leaves", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const board = page.locator(".lp-field-board");
+  await expect(board).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+  const rest = await pictureOf(page);
+  const hero = (await page.locator(".lp-hero").boundingBox())!;
+  await page.mouse.move(hero.x + hero.width * fixture.hero.cursor.x, Math.min(880, hero.y + hero.height * fixture.hero.cursor.y));
+  await expect(board).toHaveAttribute("data-field", "moving");
+  // it follows, then waits: a cursor that rests moves nothing
+  await expect(board).toHaveAttribute("data-field", "still", { timeout: 4000 });
+  expect((await pictureOf(page)).mark, "the stalks lean").not.toBe(rest.mark);
+  await page.mouse.move(700, 20);
+  await expect(board).toHaveAttribute("data-field", "still", { timeout: 4000 });
+  await expect.poll(() => pictureOf(page), "the field comes back to rest").toEqual(rest);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.mouse.move(hero.x + hero.width * fixture.hero.cursor.x, Math.min(880, hero.y + hero.height * fixture.hero.cursor.y));
+  await page.waitForTimeout(400);
+  expect(await pictureOf(page), "reduced motion keeps it still").toEqual(rest);
+});
+
 test("the hero's field is still at once for reduced motion, and follows the theme and the width", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -442,7 +464,7 @@ test("the hero's field is still at once for reduced motion, and follows the them
       const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
       let light = 0;
       let count = 0;
-      for (let at = 0; at < data.length; at += 4) if (data[at + 3]! > 200) { light += data[at + 1]!; count += 1; }
+      for (let at = 0; at < data.length; at += 4) if (data[at + 3]! > 80) { light += data[at + 1]!; count += 1; }
       return light / count;
     });
   const dark = await colorAt();

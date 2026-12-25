@@ -30,9 +30,11 @@ footer:
 hero:
   title: the open-source commons for agent transcripts
   lede: Share the sessions from your coding harness. Peasant hides secrets and personal details first.
+  # the title's line height, as a share of its size: its lines read as one phrase
+  leading: { min: 1.1, max: 1.2 }
   # the widths where the lede must not end on a word or two
   ledeWidths: [1440, 768, 390, 360]
-  # the words in one centred column, then the film standing in the field; a phone gets the small file
+  # the words in one centred column, then the film before the field; a phone gets the small file
   layouts:
     - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
     - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 224 }
@@ -46,10 +48,10 @@ hero:
   film:
     label: [Claude Code, key, hidden, published, collective]
     # its widest, and the least of it a 900px-high desktop screen shows before any scrolling
-    maxWidth: 834
+    maxWidth: 928
     firstScreen: 0.6
-    # the least of the field that shows on each side of it: a phone's page margin
-    around: 16
+    # the least of the field that shows over and under it; it fades out at every side, with no frame of its own
+    around: 32
     # what each file may weigh, in bytes
     budgets:
       - { file: hero-film-still.webp, max: 40000 }
@@ -57,6 +59,8 @@ hero:
       - { file: hero-film-small.mp4, max: 850000 }
   # the field stands still for good by now, in milliseconds
   settledBy: 5000
+  # after that it moves only with the reader's cursor: where the cursor rests, as shares of the hero's width and height
+  cursor: { x: 0.8, y: 0.8 }
   primary: { label: share a session, target: install }
   secondary: { label: see one, target: session }
 # the band under the hero: the harnesses peasant reads, each led by its mark

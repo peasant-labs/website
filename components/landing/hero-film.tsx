@@ -42,9 +42,9 @@ function useRoomForFilm() {
  * holds while nobody can see it, and ends on the frame it started from.
  * Reduced motion, data saving and a film that cannot play keep the still.
  *
- * It stands on the field of wheat, on the page's own colour with a hairline
- * around it, so no stalk shows through; in the light theme it turns to ink on
- * paper (app/landing.css).
+ * It has no frame: it stands before the field of wheat on the page's own
+ * colour, and its edges fade out, so no stalk shows through its middle; in the
+ * light theme it turns to ink on paper (app/landing.css).
  */
 export function HeroFilm() {
   const figure = useRef<HTMLElement>(null);

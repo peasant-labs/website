@@ -14,10 +14,12 @@ export type LandingFixture = {
   hero: {
     title: string;
     lede: string;
+    leading: { min: number; max: number };
     ledeWidths: number[];
     layouts: Array<{ name: string; width: number; colorScheme: "light" | "dark"; file: string; titleLines: string[]; missionBeside: boolean; missionArtMax: number }>;
     film: { label: string[]; maxWidth: number; firstScreen: number; around: number; budgets: Array<{ file: string; max: number }> };
     settledBy: number;
+    cursor: { x: number; y: number };
     primary: { label: string; target: string };
     secondary: { label: string; target: string };
   };

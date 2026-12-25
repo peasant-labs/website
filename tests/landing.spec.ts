@@ -1045,6 +1045,7 @@ test("the selected landing sections share an open ground and coherent responsive
         view: document.documentElement.clientWidth,
         heroWords: rect(".lp-hero-words"), field: rect(".lp-field"), film: rect(".lp-film"), agents: rect(".lp-agents"),
         open: [".lp-field", ".lp-vision-inner"].map(unframed),
+        filmFrame: (({ outlineStyle, borderTopWidth, maskImage }) => ({ outlineStyle, borderTopWidth, faded: maskImage.split("linear-gradient").length - 1 }))(getComputedStyle(document.querySelector(".lp-film")!)),
         missionWords: rect(".lp-vision-words"), missionArt: rect(".lp-vision-art"),
         closeWords: rect(".site-foot-close .site-foot-line"),
         closeActions: rect(".site-foot-close .site-foot-actions"),
@@ -1061,18 +1062,21 @@ test("the selected landing sections share an open ground and coherent responsive
       };
     });
     expect(composition.titleLines, at).toEqual(titleLines);
-    if (composition.titleLines.length > 1) expect(composition.titleLeading, `wrapped hero leading ${at}`).toBeGreaterThanOrEqual(1.4);
+    // the title's lines stand close, as one phrase, without touching
+    expect(composition.titleLeading, `hero leading ${at}`).toBeGreaterThanOrEqual(fixture.hero.leading.min);
+    expect(composition.titleLeading, `hero leading ${at}`).toBeLessThanOrEqual(fixture.hero.leading.max);
     if (composition.closingLines.length > 1) expect(composition.closingLeading, `wrapped closing leading ${at}`).toBeGreaterThanOrEqual(1.4);
     for (const center of composition.centers) expect(Math.abs(center - composition.view / 2), `the words stand in the middle ${at}`).toBeLessThanOrEqual(1);
     expect(composition.heroWords.bottom, `the words come before the field ${at}`).toBeLessThanOrEqual(composition.field.top);
     expect([composition.field.left, composition.field.width], `the field runs from edge to edge ${at}`).toEqual([0, composition.view]);
-    // the film stands in the field: wheat over it, under it and at both sides
+    // the film stands before the field: wheat over it and under it, and at both sides where the screen has room
     const { film, field, view } = composition;
     expect(Math.abs(film.left + film.width / 2 - view / 2), `the film stands in the middle ${at}`).toBeLessThanOrEqual(1);
     expect(film.width, at).toBeLessThanOrEqual(fixture.hero.film.maxWidth);
-    for (const [side, room] of Object.entries({ over: film.top - field.top, under: field.bottom - film.bottom, beside: film.left - field.left })) {
+    for (const [side, room] of Object.entries({ over: film.top - field.top, under: field.bottom - film.bottom })) {
       expect(room, `the field shows ${side} the film ${at}`).toBeGreaterThanOrEqual(fixture.hero.film.around);
     }
+    expect(composition.filmFrame, `the film fades into the page, both ways ${at}`).toEqual({ outlineStyle: "none", borderTopWidth: "0px", faded: 2 });
     if (width >= 1024) expect((900 - film.top) / film.height, `the film shows on the first screen ${at}`).toBeGreaterThanOrEqual(fixture.hero.film.firstScreen);
     expect(composition.field.bottom, `the harnesses come after the field ${at}`).toBeLessThanOrEqual(composition.agents.top);
     expect(composition.open, `the hero and mission share the page ground ${at}`).toEqual([true, true]);

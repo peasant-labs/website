@@ -75,6 +75,8 @@
   font-family: var(--font-display);
   font-size: var(--site-title-fs);
   font-weight: 700;
+  letter-spacing: -0.02em;
+  word-spacing: -0.2em;
   line-height: 1.12;
   text-wrap: balance;
 }
@@ -171,8 +173,10 @@
   font-family: var(--font-display);
   font-size: clamp(var(--fs-xl), 8.4vw, var(--fs-hero));
   font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  /* a monospaced face sets wide gaps; at this size they are drawn in so the title reads as one phrase */
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  word-spacing: -0.22em;
   text-wrap: balance;
 }
 
@@ -233,22 +237,22 @@
 }
 
 
-/* the film in the field: heads of wheat over its top edge, stalks at its sides, their feet under it */
+/* the film in front of the field: the wheat is far off, and fades out where the film begins */
 .lp-hero-stage {
   position: relative;
-  padding-block: calc(var(--sp-8) + var(--sp-2)) var(--sp-8);
+  padding-block: var(--sp-8) var(--sp-7);
 }
 
 /* the field, from edge to edge of the screen, fading into the page at its top and its foot */
 .lp-field {
-  --field-ink: var(--ink-2);
-  --field-dim: var(--rule-strong);
+  --field-near: var(--ink-3);
+  --field-far: var(--rule-strong);
   --field-ripe: var(--amber);
 
   position: absolute;
   inset: 0;
   font-family: var(--font-mono);
-  mask-image: linear-gradient(to bottom, transparent, #000 4%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 70%, transparent);
 }
 
 .lp-field-board {
@@ -258,21 +262,28 @@
 }
 
 /*
- * The film stands on the page's own colour with a hairline around it, so no
- * stalk shows through. Its black ground takes that colour (lighten keeps
- * whichever is lighter), and its place is held in its own shape before
- * anything loads. The light theme turns it to ink on paper: light for dark,
- * with the hues turned back so its amber stays amber.
+ * The film has no frame. It stands on the page's own colour, and that ground
+ * and the film fade out at every side, so the wheat comes up to it
+ * softly and never shows through its middle. Its blacks are pressed down to
+ * nothing and take the page's colour (lighten keeps whichever is lighter). Its
+ * place is held in its own shape before anything loads. The light theme turns
+ * it to ink on paper: light for dark, with the hues turned back so its amber
+ * stays amber.
  */
 .lp-film {
+  /* the ground is whole before the film is, so no stalk crosses the film's own words */
+  --ground: transparent, rgb(0 0 0 / 30%) 2%, rgb(0 0 0 / 80%) 5%, #000 8%, #000 92%, rgb(0 0 0 / 80%) 95%, rgb(0 0 0 / 30%) 98%, transparent;
+  --fade: transparent 3%, rgb(0 0 0 / 15%) 7%, rgb(0 0 0 / 60%) 11%, #000 16%, #000 84%, rgb(0 0 0 / 60%) 89%, rgb(0 0 0 / 15%) 93%, transparent 97%;
+
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  max-width: 52rem;
+  max-width: 58rem;
   margin: 0 auto;
   aspect-ratio: 16 / 9;
-  outline: var(--bd);
   background: var(--canvas);
+  mask-image: linear-gradient(to right, var(--ground)), linear-gradient(to bottom, var(--ground));
+  mask-composite: intersect;
 }
 
 .lp-film-still,
@@ -284,13 +295,22 @@
   height: 100%;
   object-fit: cover;
   mix-blend-mode: lighten;
-  filter: contrast(1.06) brightness(1.2);
+  filter: contrast(1.2) brightness(1.2);
+  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
+  mask-composite: intersect;
   transition: opacity var(--dur-3) ease;
 }
 
 :root[data-theme="light"] :is(.lp-film-still, .lp-film-video) {
   mix-blend-mode: multiply;
-  filter: invert(1) hue-rotate(180deg) brightness(1.06);
+  filter: contrast(1.2) invert(1) hue-rotate(180deg) brightness(1.06);
+}
+
+/* on a phone the faded sides reach into the page's margin, so the picture keeps its size */
+@media (max-width: 47.99rem) {
+  .lp-film {
+    margin-inline: calc(var(--gutter) * -1);
+  }
 }
 
 /* a hair smaller than the still, so that the film never counts as a new, larger thing to have waited for */
@@ -643,6 +663,8 @@
   font-family: var(--font-display);
   font-size: var(--site-title-fs);
   font-weight: 700;
+  letter-spacing: -0.02em;
+  word-spacing: -0.2em;
   line-height: 1.12;
   text-wrap: balance;
 }
