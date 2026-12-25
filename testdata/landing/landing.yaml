@@ -172,15 +172,13 @@ install:
   steps: [install, open a session]
   # from the terminal: every session on this computer
   terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser, with every session on your computer" }
-  # or from the session itself: one short message, its command marked as copied
+  # or from the session itself: one sentence, its command marked as copied
   harness:
     title: or ask your harness
     note: send this in the session you want to see
     copy: copy the message for your harness
     prompt:
-      - "Run this to open this session in Peasant:"
-      - "`peasant open --session $CLAUDE_CODE_SESSION_ID`"
-      - "Outside Claude Code, use this session's own id."
+      - "Run `peasant open` to show me this session in Peasant."
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: more ways to install and run, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
