@@ -147,7 +147,7 @@ export const DOCS_HOME = {
     ],
     command: "peasant harvest",
     flags: [
-      "`--since 2w`: only sessions from the last two weeks (or `7d`, `3m`).",
+      "`--since 2w`: only sessions from the last two weeks (or `7d`, `3mo`).",
       "`--dry-run`: show what would be processed, without writing.",
       "`--all`: process every session again.",
     ],
@@ -212,7 +212,7 @@ export const DOCS_HOME = {
     },
     others: {
       title: "from another harness",
-      body: "`/peasant` is for Claude Code. In any other harness, run `peasant web start`, open the session, and publish from its page.",
+      body: "`/peasant` is for Claude Code. In any other harness, run `peasant open`, and publish from the session's page.",
     },
     // `peasant village login --help`, `peasant village push --help`
     terminal: {
@@ -443,7 +443,7 @@ export const DOCS_HOME = {
     commands: [
       { command: "peasant kickstart", does: "Set peasant up, then import your first sessions." },
       { command: "peasant harvest", does: "[Index](#record) the sessions on this computer." },
-      { command: "peasant open", does: "Index one session and open its transcript in the web dashboard." },
+      { command: "peasant open", does: "Open the current session's transcript in the web dashboard." },
       { command: "peasant web start", does: "Open peasant in your browser. It runs in that terminal until you press `ctrl+c`. `--background` keeps it running, and `peasant web stop` stops it." },
       { command: "peasant village login", does: "Log in to peasant online with GitHub." },
       { command: "peasant village logout", does: "Log out, and revoke this computer's key online." },

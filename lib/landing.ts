@@ -271,11 +271,10 @@ export const HOW = {
 
 /**
  * Install, then open a session, from the terminal or by a message to the
- * harness. The message is for an agent that has never heard of Peasant: it says
- * what Peasant is, the exact commands, where the session's id is, where the
- * program is when a harness started before the install cannot find it, and that
- * nothing is published. Each command is the released program's own (peasant
- * docs/cli: web start, open, harvest, sessions list).
+ * harness. The message is one sentence for any harness: the exact command, and
+ * what it is for. `peasant open` finds the current session itself and publishes
+ * nothing. Each command is the released program's own (peasant docs/cli: web
+ * start, open).
  */
 export const INSTALL = {
   title: "install, then open a session",
@@ -296,9 +295,7 @@ export const INSTALL = {
     note: "send this in the session you want to see",
     copy: "copy the message for your harness",
     prompt: [
-      "Run this to open this session in Peasant:",
-      "`peasant open --session $CLAUDE_CODE_SESSION_ID`",
-      "Outside Claude Code, use this session's own id.",
+      "Run `peasant open` to show me this session in Peasant.",
     ],
   },
 } as const;
