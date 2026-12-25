@@ -63,7 +63,7 @@ export default function NeuripsPage() {
           <p className="nw-village">
             <Archive className="nw-point-ic" aria-hidden="true" focusable="false" />
             <span>
-              Peasant online is where you publish those sessions as transcripts, under a license you pick.
+              Peasant online is where you publish transcripts, under a license, to the people you pick.
             </span>
           </p>
           <p className="nw-links">
