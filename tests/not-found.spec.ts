@@ -16,6 +16,8 @@ for (const colorScheme of ["dark", "light"] as const) {
     await expect(page.locator(".site-shell header").first()).toBeVisible();
     await expect(page.locator(".site-foot")).toBeVisible();
     await expect(page.getByRole("link", { name: "back to home", exact: true })).toHaveAttribute("href", "/");
+    // the way to the docs is offered once
+    await expect(page.getByRole("link", { name: /^read (the|our) docs$/ })).toHaveCount(1);
 
     const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(ground).not.toBe("rgb(0, 0, 0)");
