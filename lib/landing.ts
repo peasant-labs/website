@@ -34,10 +34,12 @@ export const HERO = {
   lede: "Share the sessions from your coding harness. Peasant hides secrets and personal details first.",
   primary: { label: "share a session", href: "#install" },
   secondary: { label: "see one", href: "#session" },
-  /* the film, silent and seventeen seconds long; the still is the frame it ends on */
+  /* the film, silent, forty seconds long and played over and over; the still is the frame it starts from */
   film: {
     label:
       "A Claude Code session opens in Peasant. The key in it is hidden, then the session is published and shared with a collective.",
+    pause: "pause the film",
+    play: "play the film",
     still: "/art/hero-film-still.webp",
     wide: "/art/hero-film.mp4",
     small: "/art/hero-film-small.mp4",

@@ -11,15 +11,18 @@ const GAP = { near: 60, far: 46 } as const;
 /** how strongly each row is drawn: a ground behind the film, never beside it in weight */
 const STRENGTH = { near: 0.5, far: 0.5, ripe: 0.7 } as const;
 /** how far the wind moves a stalk's top, in pixels */
-const WIND = { near: 9, far: 5 } as const;
+const WIND = { near: 3.5, far: 2 } as const;
+/** how fast the wind passes: one slow sway, no more, before it dies down */
+const GUST = 0.9;
 /** how far a stalk's top leans toward the cursor at most, in pixels; the row behind leans less, so the field has depth */
-const LEAN = { near: 16, far: 8 } as const;
+const LEAN = { near: 7, far: 3 } as const;
 /** how far from the cursor a stalk still feels it, in pixels */
-const REACH = 320;
-/** how long a stalk takes to follow the cursor most of the way */
-const FOLLOW_MS = 220;
+const REACH = 520;
+/** how long the field takes to notice the cursor has moved, and then a stalk to follow it most of the way: slow, so no stalk springs */
+const NOTICE_MS = 420;
+const FOLLOW_MS = 620;
 /** how long the field takes to stand up, once */
-const GROW_MS = 1800;
+const GROW_MS = 2600;
 /** when the wind has died down: under five seconds, so nothing moves on its own beside the words for longer */
 const STILL_MS = 4800;
 /** the fence: how far apart its posts stand, and how high its posts and two rails are, as shares of the picture's height */
@@ -61,7 +64,7 @@ function pull(stalk: Stalk, cursor: number | null, most: number) {
 function drawStalk(pen: CanvasRenderingContext2D, stalk: Stalk, ground: number, grown: number, seconds: number, wind: number) {
   const rows = Math.round((stalk.height * grown) / CELL.y);
   const lean = Math.sin(stalk.phase) * 5 + stalk.lean;
-  const gust = Math.sin(seconds * 1.6 - stalk.x * 0.005);
+  const gust = Math.sin(seconds * GUST - stalk.x * 0.003);
   const at = (row: number) => {
     const up = row / Math.max(1, stalk.height / CELL.y);
     return stalk.x + (lean + gust * wind) * up * up;
@@ -126,6 +129,8 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
     let far: Stalk[] = [];
     let colors = { near: "", far: "", ripe: "", fence: "" };
     let cursor: number | null = null;
+    // where the field takes the cursor to be: it glides after the real one
+    let felt = 0;
     let frame = 0;
     let last = 0;
 
@@ -153,9 +158,14 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
     const follow = (elapsed: number) => {
       const step = 1 - Math.exp(-elapsed / FOLLOW_MS);
       let going = false;
+      if (cursor !== null) {
+        felt += (cursor - felt) * (1 - Math.exp(-elapsed / NOTICE_MS));
+        if (Math.abs(cursor - felt) > 1) going = true;
+        else felt = cursor;
+      }
       for (const [row, most] of [[near, LEAN.near], [far, LEAN.far]] as const) {
         for (const stalk of row) {
-          const left = pull(stalk, cursor, most) - stalk.lean;
+          const left = pull(stalk, cursor === null ? null : felt, most) - stalk.lean;
           if (Math.abs(left) < 0.05) { stalk.lean += left; continue; }
           stalk.lean += left * step;
           going = true;
@@ -207,7 +217,9 @@ export function WheatField({ className, ripe, fenced = false }: { className: str
     const moved = (event: PointerEvent) => {
       // a finger scrolls the page; only a cursor rests over the field
       if (event.pointerType !== "mouse") return;
-      cursor = event.clientX - board.getBoundingClientRect().left;
+      const at = event.clientX - board.getBoundingClientRect().left;
+      if (cursor === null) felt = at;
+      cursor = at;
       run();
     };
     const gone = () => {
