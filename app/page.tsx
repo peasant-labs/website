@@ -1,10 +1,10 @@
 import { Art } from "@/components/art";
 import { AgentMarquee } from "@/components/landing/agent-marquee";
 import { GetStarted } from "@/components/landing/get-started";
-import { HeroField } from "@/components/landing/hero-field";
 import { HeroFilm } from "@/components/landing/hero-film";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { SessionMessages } from "@/components/landing/session-messages";
+import { WheatField } from "@/components/landing/wheat-field";
 import { SessionPhone } from "@/components/landing/session-phone";
 import { SessionViewer } from "@/components/landing/session-viewer";
 import { UseCases } from "@/components/landing/use-cases";
@@ -62,7 +62,7 @@ export default function Home() {
           </div>
           {/* the film stands before the field: the wheat is the ground far behind it, from edge to edge */}
           <div className="lp-hero-stage">
-            <HeroField />
+            <WheatField className="lp-field" ripe={[0.9]} />
             <div className="site-wrap">
               <HeroFilm />
             </div>
@@ -124,31 +124,25 @@ export default function Home() {
         </section>
 
         <section className="lp-sec lp-vision" aria-labelledby="vision-line">
-          {/* the statement and its explanation read together beside the illustration */}
           <div className="site-wrap">
             <div className="lp-vision-inner">
-              <div className="lp-vision-words">
-                <p id="vision-line" className="lp-vision-line" data-fade>
-                  {VISION.line}
-                </p>
-                {VISION.story.map((paragraph) => (
-                  <p key={paragraph} className="lp-vision-story">
-                    {paragraph}
-                  </p>
-                ))}
-                <Link
-                  className="btn btn-secondary site-btn site-btn-lg lp-vision-cta"
-                  href={VISION.cta.href}
-                  data-fade
-                  style={fade(1)}
-                >
-                  {VISION.cta.label}
-                </Link>
-              </div>
-              <div className="lp-vision-scene">
-                <Art art={VISION.art} className="lp-vision-art" />
-              </div>
+              <p id="vision-line" className="lp-vision-line" data-fade>
+                {VISION.line}
+              </p>
+              <Art art={VISION.art} className="lp-vision-art" />
             </div>
+            {/* then and now: the shared land behind its fence, and the same land open */}
+            <div className="lp-vision-story-row">
+              {VISION.story.map((paragraph, index) => (
+                <div key={paragraph} className="lp-vision-part">
+                  <WheatField className="lp-vision-field" ripe={index === 0 ? [] : [0.3, 0.72]} fenced={index === 0} />
+                  <p className="lp-vision-story">{paragraph}</p>
+                </div>
+              ))}
+            </div>
+            <Link className="btn btn-secondary site-btn site-btn-lg lp-vision-cta" href={VISION.cta.href} data-fade style={fade(1)}>
+              {VISION.cta.label}
+            </Link>
           </div>
         </section>
       </main>

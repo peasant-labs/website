@@ -134,22 +134,27 @@ test("one demo stands in the middle, its messages around it and never over it", 
       expect(bubble.x, at).toBeGreaterThanOrEqual(0);
       expect(bubble.right, at).toBeLessThanOrEqual(width);
       expect(bubble.cut, at).toBeLessThanOrEqual(0);
-      if (messages === "after") {
-        expect(bubble.y, `${at} follows the demo`).toBeGreaterThanOrEqual(boxes.bottom);
-      } else {
-        if (index % 2) expect(bubble.x, `${at} stands at the right`).toBeGreaterThanOrEqual(boxes.right);
-        else expect(bubble.right, `${at} stands at the left`).toBeLessThanOrEqual(reader.x);
-        expect(bubble.y, at).toBeGreaterThanOrEqual(boxes.y);
-        expect(bubble.bottom, at).toBeLessThanOrEqual(boxes.bottom);
-      }
+      if (messages === "after" || index > 1) expect(bubble.y, `${at} follows the demo`).toBeGreaterThanOrEqual(boxes.bottom);
+      else expect(bubble.bottom, `${at} stands over the demo`).toBeLessThanOrEqual(boxes.y);
       for (const other of bubbles.slice(index + 1)) {
         const apart = other.x >= bubble.right || other.right <= bubble.x || other.y >= bubble.bottom || other.bottom <= bubble.y;
         expect(apart, `${at} overlaps another`).toBe(true);
       }
     }
-    if (messages === "beside") {
+    if (messages === "around") {
       expect(Math.abs(reader.x + reader.width / 2 - width / 2), `the demo stands in the middle, ${name}`).toBeLessThanOrEqual(1);
-      expect(reader.width, name).toBeGreaterThanOrEqual(fixture.session.stage.minReaderWidth);
+      expect(reader.width, `the demo takes the screen's width, ${name}`).toBeGreaterThanOrEqual(
+        Math.min(width * fixture.session.stage.demoShare, fixture.session.stage.demoMax),
+      );
+      // two level rows: over the demo they stand on one line, under it they hang from one, each as far in as the other
+      const [first, second, third, fourth] = bubbles as [(typeof bubbles)[number], (typeof bubbles)[number], (typeof bubbles)[number], (typeof bubbles)[number]];
+      expect(Math.abs(first.bottom - second.bottom), `the row over the demo is level, ${name}`).toBeLessThan(1);
+      expect(Math.abs(third.y - fourth.y), `the row under the demo is level, ${name}`).toBeLessThan(1);
+      const inset = first.x - reader.x;
+      expect(inset, name).toBeGreaterThan(0);
+      for (const other of [third.x - reader.x, boxes.right - second.right, boxes.right - fourth.right]) {
+        expect(Math.abs(other - inset), `the messages share one inset, ${name}`).toBeLessThan(1);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBe(0);
   }
@@ -390,7 +395,7 @@ test("a film that cannot play leaves the still", async ({ page }) => {
 
 /** the field's picture as drawn: how much of it has ink, and a mark that changes with any stroke */
 const pictureOf = (page: Page) =>
-  page.locator(".lp-field-board").evaluate((board: HTMLCanvasElement) => {
+  page.locator(".lp-field .wheat-board").evaluate((board: HTMLCanvasElement) => {
     const { data } = board.getContext("2d")!.getImageData(0, 0, board.width, board.height);
     let ink = 0;
     let mark = 0;
@@ -413,7 +418,7 @@ for (const { name, width, colorScheme } of fixture.hero.layouts) {
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto("/");
-    const board = page.locator(".lp-field-board");
+    const board = page.locator(".lp-field .wheat-board");
     await expect(board).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
     const settled = await pictureOf(page);
     expect(settled.ink, "the field is drawn").toBeGreaterThan(500);
@@ -430,7 +435,7 @@ for (const { name, width, colorScheme } of fixture.hero.layouts) {
 test("the hero's field leans toward the cursor and comes back to rest when it leaves", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const board = page.locator(".lp-field-board");
+  const board = page.locator(".lp-field .wheat-board");
   await expect(board).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
   const rest = await pictureOf(page);
   const hero = (await page.locator(".lp-hero").boundingBox())!;
@@ -449,11 +454,30 @@ test("the hero's field leans toward the cursor and comes back to rest when it le
   expect(await pictureOf(page), "reduced motion keeps it still").toEqual(rest);
 });
 
+test("the mission's fenced field keeps still while the open one leans toward the cursor", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const boards = page.locator(".lp-vision .wheat-board");
+  await expect(boards).toHaveCount(2);
+  await expect(page.locator('.lp-vision .wheat[aria-hidden="true"]')).toHaveCount(2);
+  await page.locator(".lp-vision-story-row").scrollIntoViewIfNeeded();
+  for (const board of await boards.all()) await expect(board).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+  const drawn = () => boards.evaluateAll((items) => items.map((item) => (item as HTMLCanvasElement).toDataURL()));
+  const [fenced, open] = await drawn();
+  const row = (await page.locator(".lp-vision-story-row").boundingBox())!;
+  await page.mouse.move(row.x + row.width * 0.6, row.y + 40);
+  await expect(boards.nth(1)).toHaveAttribute("data-field", "moving");
+  await expect(boards.nth(1)).toHaveAttribute("data-field", "still", { timeout: 4000 });
+  const [fencedAfter, openAfter] = await drawn();
+  expect(fencedAfter, "the fenced field keeps still").toBe(fenced);
+  expect(openAfter, "the open field leans").not.toBe(open);
+});
+
 test("the hero's field is still at once for reduced motion, and follows the theme and the width", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const board = page.locator(".lp-field-board");
+  const board = page.locator(".lp-field .wheat-board");
   await expect(board).toHaveAttribute("data-field", "still", { timeout: 1000 });
   const wide = await pictureOf(page);
   expect(wide.ink).toBeGreaterThan(500);

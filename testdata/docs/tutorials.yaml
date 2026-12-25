@@ -1,6 +1,5 @@
 version: 1
 quickstart:
-  prompt: Open this session in Peasant.
   command: curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart
 nextSteps:
   primary: { label: publish your first session, href: "/docs#publish" }

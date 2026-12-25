@@ -5,12 +5,12 @@ import { MESSAGES, SESSION } from "@/lib/landing";
  * What people write once a session is shared, around the demo: three short
  * posts and one direct message. They are pictures of messages, so they have
  * nothing to press; they are read as one list, in the order they were sent.
- * Beside a wide window each has its own place at its sides; in less room they
+ * Two stand in a row over the demo and two under it; on a phone all four
  * follow it (app/landing.css, `.lp-msg`).
  */
 export function SessionMessages() {
   return (
-    <ul className="lp-msgs" aria-label={MESSAGES.label}>
+    <ul className="lp-msgs" role="list" aria-label={MESSAGES.label}>
       {MESSAGES.items.map((message, index) => (
         <li key={index} className="lp-msg" data-kind={message.kind} data-place={index + 1} data-fade>
           <div className="lp-msg-head">

@@ -164,94 +164,59 @@ test("the hero buttons move to their sections, smoothly unless motion is reduced
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
 });
 
-test("the install card is fairtrade's tabs and CommandBlocks, one terminal command and one agent prompt", async ({
-  page,
-}) => {
+const MESSAGE = fixture.install.harness.prompt.join("\n\n");
+
+test("installing is one command per system, and a session opens from the terminal or by a message to the harness", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const shell = page.locator("[data-install-shell]");
+    await expect(shell.locator(".gs-step-title")).toHaveText(fixture.install.steps);
     // fairtrade's own parts, as the docs use them: its tablist and its command blocks; nothing of our own
     await expect(shell.locator('[role="tablist"].tabs')).toHaveCount(1);
-    await expect(shell.locator(".mac-win, .gs-prompt, .gs-copy")).toHaveCount(0);
+    const [install, open] = [shell.locator(".gs-step").first(), shell.locator(".gs-step").last()];
 
     for (const platform of fixture.install.platforms) {
       const tab = shell.getByRole("tab", { name: platform.label });
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
-      const panel = shell.locator('[role="tabpanel"]:not([hidden])');
-      const lines = panel.locator(".gs-line");
-      await expect(lines).toHaveCount(2);
+      const panel = install.locator('[role="tabpanel"]:not([hidden])');
       // fairtrade draws its muted "$" before each command; the line's characters are the command's, so a selection copies it
-      const drawn = await lines.locator(".cli-cmd code").evaluateAll((codes) => codes.map((code) => code.textContent));
-      expect(drawn).toEqual(
-        [`$ ${platform.command}`],
-      );
-      await expect(lines.locator(".gs-note")).toHaveText(platform.label === "windows" ? [platform.note] : []);
-      await expect(lines.locator(".gs-action")).toHaveText(fixture.install.actions);
-      await expect(lines.locator(".gs-agents li")).toHaveText(fixture.install.agents);
-      await expect(lines.locator(".gs-agents li svg")).toHaveCount(fixture.install.agents.length);
-      await expect(lines.locator(".gs-n")).toHaveCount(0);
-      const copySizes = await lines.locator("button").evaluateAll(buttons => buttons.map(button => { const box = button.getBoundingClientRect(); return [Math.round(box.width), Math.round(box.height)]; }));
-      expect(copySizes).toEqual(fixture.install.actions.map(() => [fixture.install.copyTarget, fixture.install.copyTarget]));
-
-      await expect(lines.last().locator(".gs-agent-prompt p")).toHaveText(fixture.install.prompt);
-      await expect(lines.last().locator(".cli-cmd, .cli-cmd-sigil")).toHaveCount(0);
-      expect(await lines.last().locator(".gs-agent-prompt").evaluate((prompt) => {
-        const box = prompt.getBoundingClientRect();
-        const copy = prompt.querySelector("button")!.getBoundingClientRect();
-        return Math.abs(box.right - parseFloat(getComputedStyle(prompt).paddingRight) - copy.right) <= 2;
-      }), "the prompt copy action aligns with the right edge").toBe(true);
-      const rows = await lines.first().evaluateAll((items) =>
-        items.map((item) => {
-          const block = item.querySelector(".cli-cmd")!.getBoundingClientRect();
-          const line = item.querySelector<HTMLElement>(".cli-cmd-line")!;
-          const code = item.querySelector(".cli-cmd code")!.getBoundingClientRect();
-          const copy = item.querySelector(".cli-copy")!.getBoundingClientRect();
-          return {
-            // the command's line sits inside its block, never under the copy button; it shows whole, or on a
-            // phone scrolls sideways inside its block
-            whole:
-              line.getBoundingClientRect().right <= copy.left + 1 &&
-              code.width > 0 &&
-              (code.right <= line.getBoundingClientRect().right + 1 || line.scrollWidth > line.clientWidth),
-            // commands read at the 16px floor, as in the docs
-            size: getComputedStyle(item.querySelector(".cli-cmd-line")!).fontSize,
-            // the copy button is a full tap target at the block's right edge
-            target: Math.round(copy.height) >= 44 && Math.round(copy.width) >= 44 && Math.abs(copy.right - block.right) < 2,
-            // the block runs across its row, not just around its command
-            across: block.width >= item.getBoundingClientRect().width * 0.8,
-          };
-        }),
-      );
-      for (const row of rows) {
-        expect(row, `a row is off at ${width} on ${platform.label}`).toEqual({
-          whole: true,
-          size: "16px",
-          target: true,
-          across: true,
-        });
-      }
+      await expect(panel.locator(".cli-cmd code")).toHaveText([`$ ${platform.command}`]);
+      await expect(panel.locator(".gs-note")).toHaveText([platform.note]);
+      await panel.getByRole("button").click();
+      await expect(panel.locator(".cli-copy")).toContainText("copied");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(platform.command);
     }
 
-    // the rows stand apart by space: no rule between them
-    expect(
-      await shell
-        .locator('[role="tabpanel"]:not([hidden]) .gs-line')
-        .evaluateAll((rows) => rows.filter((row) => getComputedStyle(row).borderTopWidth !== "0px").length),
-    ).toBe(0);
+    const { terminal, harness } = fixture.install;
+    const ways = open.locator(".gs-way");
+    await expect(ways.locator(".gs-way-title")).toHaveText([terminal.title, harness.title]);
+    await expect(ways.locator(".gs-note")).toHaveText([terminal.note, harness.note]);
+    await expect(ways.first().locator(".cli-cmd code")).toHaveText(`$ ${terminal.command}`);
+    await ways.first().getByRole("button").click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(terminal.command);
 
-    // The prompt copies as plain text for the agent, never an executable terminal action.
-    const promptLine = shell.locator('[role="tabpanel"]:not([hidden]) .gs-line').last();
-    await promptLine.getByRole("button").click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(fixture.install.prompt);
+    // the message reads as prose with its commands marked, and copies with the marks an agent reads
+    await expect(ways.last().locator(".gs-message p")).toHaveText(harness.prompt.map((part) => part.replaceAll("`", "")));
+    await expect(ways.last().locator(".gs-message code")).toHaveText([...MESSAGE.matchAll(/`([^`]+)`/g)].map((match) => match[1]!));
+    await expect(ways.last().locator(".cli-cmd")).toHaveCount(0);
+    await ways.last().getByRole("button", { name: harness.copy }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(MESSAGE);
+    expect(await ways.last().locator(".gs-agents li").evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")))).toEqual(fixture.install.agents);
+    await expect(ways.last().locator(".gs-agents li svg")).toHaveCount(fixture.install.agents.length);
 
-    // every command copies exactly, and says so
-    const command = fixture.install.platforms.at(-1)!.command;
-    const first = shell.locator('[role="tabpanel"]:not([hidden]) .gs-line').first();
-    await first.getByRole("button", { name: new RegExp(command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).click();
-    await expect(first.locator(".cli-copy")).toContainText("copied");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+    const shown = await shell.evaluate((element) => ({
+      copies: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map((button) => {
+        const box = button.getBoundingClientRect();
+        return [Math.round(box.width), Math.round(box.height)];
+      }),
+      sizes: [...element.querySelectorAll(".cli-cmd-line, .gs-message p, .gs-note")].map((text) => getComputedStyle(text).fontSize),
+      cut: [...element.querySelectorAll<HTMLElement>(".gs-message-words, .gs-message-words p")].filter((text) => text.scrollWidth > text.clientWidth).length,
+    }));
+    expect(shown.copies).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
+    expect(new Set(shown.sizes), "everything here reads at the 16px floor").toEqual(new Set(["16px"]));
+    expect(shown.cut, "the message shows whole").toBe(0);
 
     // the tabs are fairtrade's tablist: arrow keys move between systems
     await shell.getByRole("tab", { name: fixture.install.platforms[0]!.label }).click();
@@ -261,7 +226,7 @@ test("the install card is fairtrade's tabs and CommandBlocks, one terminal comma
   }
 });
 
-test("on a wide screen the install card keeps every command whole on its line, with the docs link after the instructions", async ({
+test("on a wide screen each step stands beside its name, every command whole on its line, with the docs link after them", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -275,15 +240,23 @@ test("on a wide screen the install card keeps every command whole on its line, w
   expect(link.y).toBeGreaterThan(card.y + card.height);
   // nothing scrolls: each command shows whole, on one line
   const lines = await section
-    .locator('[role="tabpanel"]:not([hidden]) .cli-cmd-line')
-    .evaluateAll((items) => items.map((line) => line.scrollWidth <= line.clientWidth + 1));
-  expect(lines).toEqual([true]);
+    .locator('[role="tabpanel"]:not([hidden]) .cli-cmd-line, .gs-way .cli-cmd-line')
+    .evaluateAll((items) => items.map((line) => line.scrollWidth <= line.clientWidth + 1 && line.getBoundingClientRect().height < 48));
+  expect(lines).toEqual([true, true]);
+  const columns = await section.locator(".gs-step").evaluateAll((steps) =>
+    steps.map((step) => {
+      const [name, content] = [step.children[0]!, step.children[1]!].map((element) => element.getBoundingClientRect());
+      return { beside: name!.right <= content!.left, left: Math.round(content!.left) };
+    }),
+  );
+  expect(columns.every((column) => column.beside), "each step's name stands at its left").toBe(true);
+  expect(new Set(columns.map((column) => column.left)).size, "both steps share one edge").toBe(1);
   await guide.click();
   await expect(page).toHaveURL((url) => `${url.pathname}${url.hash}` === fixture.install.guide.href);
   await expect(page.locator(new URL(fixture.install.guide.href, page.url()).hash)).toBeVisible();
 });
 
-test("on a phone installation keeps two plain actions, matching copy targets and reachable command text", async ({
+test("on a phone the install command scrolls in its block, the message wraps, and every copy target is full size", async ({
   browser,
 }) => {
   for (const width of fixture.install.phoneWidths) {
@@ -332,17 +305,15 @@ test("on a phone installation keeps two plain actions, matching copy targets and
       const command=panel.querySelector<HTMLElement>(".cli-cmd-line")!;
       return {
         scrolls: command.scrollWidth > command.clientWidth,
-        copySizes: [...panel.querySelectorAll("button")].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
-        numbers: panel.querySelectorAll(".gs-n").length,
+        copySizes: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
       };
     });
-    expect(geometry.numbers).toBe(0);
-    expect(geometry.copySizes).toEqual(fixture.install.actions.map(() => [fixture.install.copyTarget, fixture.install.copyTarget]));
+    expect(geometry.copySizes).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
     // the long address scrolls inside its block; the page itself never scrolls sideways
     expect(geometry.scrolls, `the curl line does not scroll ${at}`).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     // scrolled to its end, the line shows the command's last word, unfaded
-    const end = await shell.locator('[role="tabpanel"]:not([hidden]) .gs-line').first().locator(".cli-cmd-line").evaluate(async (line) => {
+    const end = await shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first().locator(".cli-cmd-line").evaluate(async (line) => {
       line.scrollTo({ left: line.scrollWidth, behavior: "instant" });
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const code = line.querySelector("code")!;
@@ -352,7 +323,7 @@ test("on a phone installation keeps two plain actions, matching copy targets and
     });
     expect(end.last, `the end of the curl line cannot be reached ${at}`).toBe(true);
     // a command that scrolls is a scroll area a keyboard reaches and moves, named as fairtrade names its own
-    const curl = shell.locator('[role="tabpanel"]:not([hidden]) .gs-line').first().locator(".cli-cmd-line");
+    const curl = shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first().locator(".cli-cmd-line");
     await expect(curl).toHaveAttribute("tabindex", "0");
     await expect(curl).toHaveAttribute("role", "region");
     await expect(curl).toHaveAttribute("aria-label", `command: ${fixture.install.platforms[0]!.command}`);
@@ -361,14 +332,14 @@ test("on a phone installation keeps two plain actions, matching copy targets and
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => curl.evaluate((line) => line.scrollLeft)).toBeGreaterThan(0);
     // The agent's prose wraps rather than pretending to be a terminal scroll area.
-    const prompt = shell.locator('[role="tabpanel"]:not([hidden]) .gs-agent-prompt');
-    await expect(prompt.locator(".cli-cmd-line, code, pre")).toHaveCount(0);
-    expect(await prompt.locator("p").evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
+    const message = shell.locator(".gs-message");
+    await expect(message.locator(".cli-cmd-line, pre")).toHaveCount(0);
+    expect(await message.locator("p").evaluateAll((parts) => parts.every((text) => text.scrollWidth <= text.clientWidth))).toBe(true);
     const axe = await new AxeBuilder({ page }).include("#install").withRules(["scrollable-region-focusable"]).analyze();
     expect(axe.violations, `a scrolling command cannot be reached ${at}`).toEqual([]);
     // the copy button gives the exact bytes
     const command = fixture.install.platforms[0]!.command;
-    const first = shell.locator('[role="tabpanel"]:not([hidden]) .gs-line').first();
+    const first = shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first();
     await first.locator(".cli-copy").click();
     await expect(first.locator(".cli-copy")).toContainText("copied");
     expect(await page.evaluate(() => (window as unknown as { copied?: string[] }).copied)).toEqual([command]);
@@ -963,7 +934,7 @@ test("a quiet line under the row marks where it is, from its start to its end, a
   }
 });
 
-test("every section opens on its title alone on a row, in one style at one edge, with room before its content", async ({
+test("every section opens on its title alone on a row, in one style, with room before its content", async ({
   page,
 }) => {
   for (const [width, least] of [
@@ -985,6 +956,7 @@ test("every section opens on its title alone on a row, in one style at one edge,
           others: [...head.children].filter((child) => child !== title).map((child) => child.tagName),
           room: content.getBoundingClientRect().top - head.getBoundingClientRect().bottom,
           left: Math.round(title.getBoundingClientRect().left),
+          middle: title.getBoundingClientRect().left + title.getBoundingClientRect().width / 2,
           size: style.fontSize,
           family: style.fontFamily,
         };
@@ -995,7 +967,10 @@ test("every section opens on its title alone on a row, in one style at one edge,
       expect(head.others.length, `#${head.id} crowds its title row at ${width}`).toBeLessThanOrEqual(1);
       expect(head.room, `too little room under #${head.id}'s title at ${width}`).toBeGreaterThanOrEqual(least);
     }
-    expect(new Set(heads.map((head) => head.left)).size, `the titles do not share one edge at ${width}`).toBe(1);
+    // the demo's title stands in the middle, over the demo; the others share the page's one edge
+    const demo = heads.find((head) => head.id === "session")!;
+    expect(Math.abs(demo.middle - width / 2), `the demo's title is not in the middle at ${width}`).toBeLessThanOrEqual(1);
+    expect(new Set(heads.filter((head) => head !== demo).map((head) => head.left)).size, `the titles do not share one edge at ${width}`).toBe(1);
     expect(new Set(heads.map((head) => `${head.size} ${head.family}`)).size, `the titles differ at ${width}`).toBe(1);
   }
 });
@@ -1009,7 +984,7 @@ test("the selected landing sections share an open ground and coherent responsive
     await page.goto("/");
     const mission = page.locator(".lp-vision-inner");
     await expect(mission.locator("#vision-line")).toHaveText(fixture.vision.line);
-    await expect(mission.locator(".lp-vision-story")).toHaveText(fixture.vision.story);
+    await expect(page.locator(".lp-vision-story-row .lp-vision-story")).toHaveText(fixture.vision.story);
     await expect(page.locator(".lp-lede")).toHaveText(fixture.hero.lede);
     const composition = await page.evaluate(() => {
       const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().toJSON();
@@ -1046,7 +1021,9 @@ test("the selected landing sections share an open ground and coherent responsive
         heroWords: rect(".lp-hero-words"), field: rect(".lp-field"), film: rect(".lp-film"), agents: rect(".lp-agents"),
         open: [".lp-field", ".lp-vision-inner"].map(unframed),
         filmFrame: (({ outlineStyle, borderTopWidth, maskImage }) => ({ outlineStyle, borderTopWidth, faded: maskImage.split("linear-gradient").length - 1 }))(getComputedStyle(document.querySelector(".lp-film")!)),
-        missionWords: rect(".lp-vision-words"), missionArt: rect(".lp-vision-art"),
+        missionWords: rect("#vision-line"), missionArt: rect(".lp-vision-art"),
+        story: [...document.querySelectorAll(".lp-vision-part")].map((part) => ({ field: part.querySelector(".wheat")!.getBoundingClientRect().toJSON(), words: part.querySelector("p")!.getBoundingClientRect().toJSON() })),
+        closeField: rect(".site-foot-field"),
         closeWords: rect(".site-foot-close .site-foot-line"),
         closeActions: rect(".site-foot-close .site-foot-actions"),
         closeContents: [...document.querySelector(".site-foot-close .site-foot-cta")!.children].map((element) => element.tagName),
@@ -1057,7 +1034,7 @@ test("the selected landing sections share an open ground and coherent responsive
         leadSize: parseFloat(getComputedStyle(lead).fontSize),
         leading: parseFloat(getComputedStyle(lead).lineHeight) / parseFloat(getComputedStyle(lead).fontSize),
         reading: [...document.querySelectorAll(".lp-lede, .lp-vision-story")].map((element) => parseFloat(getComputedStyle(element).fontSize)),
-        paragraphEndings: ["#vision-line", ".lp-vision-story:nth-of-type(2)", ".lp-vision-story:nth-of-type(3)"].map((selector) => lines(selector).at(-1)),
+        paragraphEndings: ["#vision-line", ".lp-vision-part:nth-of-type(1) p", ".lp-vision-part:nth-of-type(2) p"].map((selector) => lines(selector).at(-1)),
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
@@ -1065,7 +1042,8 @@ test("the selected landing sections share an open ground and coherent responsive
     // the title's lines stand close, as one phrase, without touching
     expect(composition.titleLeading, `hero leading ${at}`).toBeGreaterThanOrEqual(fixture.hero.leading.min);
     expect(composition.titleLeading, `hero leading ${at}`).toBeLessThanOrEqual(fixture.hero.leading.max);
-    if (composition.closingLines.length > 1) expect(composition.closingLeading, `wrapped closing leading ${at}`).toBeGreaterThanOrEqual(1.4);
+    expect(composition.closingLines.length, `the invitation is two thoughts ${at}`).toBeGreaterThanOrEqual(2);
+    expect(composition.closingLeading, `closing leading ${at}`).toBeGreaterThanOrEqual(1.2);
     for (const center of composition.centers) expect(Math.abs(center - composition.view / 2), `the words stand in the middle ${at}`).toBeLessThanOrEqual(1);
     expect(composition.heroWords.bottom, `the words come before the field ${at}`).toBeLessThanOrEqual(composition.field.top);
     expect([composition.field.left, composition.field.width], `the field runs from edge to edge ${at}`).toEqual([0, composition.view]);
@@ -1088,21 +1066,31 @@ test("the selected landing sections share an open ground and coherent responsive
     }
     expect(composition.missionArt.width, at).toBeLessThanOrEqual(missionArtMax);
     expect(Math.abs(composition.missionArt.width - composition.missionArt.height), at).toBeLessThan(1);
-    expect(composition.closeContents, `closing band contains only invitation and actions ${at}`).toEqual(["H2", "DIV"]);
-    expect(composition.closeArtwork, `closing band has no floating artwork ${at}`).toBe(0);
-    expect(composition.closeText, at).toBe(fixture.footer.cta.landingLine);
-    if (width >= 1024) {
-      expect(composition.closeWords.right, `invitation leads left ${at}`).toBeLessThan(composition.closeActions.left);
-      expect(Math.abs((composition.closeWords.top + composition.closeWords.bottom - composition.closeActions.top - composition.closeActions.bottom) / 2), `closing actions center on invitation ${at}`).toBeLessThan(2);
-    } else {
-      expect(composition.closeWords.bottom, `invitation precedes actions ${at}`).toBeLessThan(composition.closeActions.top);
-      expect(Math.abs(composition.closeWords.left - composition.closeActions.left), `closing content shares one edge ${at}`).toBeLessThan(1);
+    // then the two paragraphs, each under its own field, side by side where there is room
+    const [then, now] = composition.story as [(typeof composition.story)[number], (typeof composition.story)[number]];
+    for (const part of [then, now]) {
+      expect(part.field.bottom, `a field stands over its words ${at}`).toBeLessThan(part.words.top);
+      expect(part.words.width, `a readable column ${at}`).toBeLessThanOrEqual(fixture.vision.storyMax);
+      expect(part.field.top, `the statement comes first ${at}`).toBeGreaterThan(composition.missionWords.bottom);
     }
+    if (width >= 768) {
+      expect(then.words.right, at).toBeLessThan(now.words.left);
+      expect(Math.abs(then.words.top - now.words.top), at).toBeLessThan(1);
+    } else expect(then.words.bottom, at).toBeLessThan(now.field.top);
+    expect(composition.closeContents, `the closing says one thing and offers two actions ${at}`).toEqual(["H2", "DIV"]);
+    expect(composition.closeArtwork, at).toBe(0);
+    expect(composition.closeText, at).toBe(fixture.footer.cta.landingLine);
+    for (const box of [composition.closeWords, composition.closeActions]) {
+      expect(Math.abs((box.left + box.right) / 2 - composition.view / 2), `the closing stands in the middle ${at}`).toBeLessThanOrEqual(1);
+    }
+    expect(composition.closeWords.bottom, `invitation precedes actions ${at}`).toBeLessThan(composition.closeActions.top);
+    expect(composition.closeActions.bottom, `the field lies under them ${at}`).toBeLessThan(composition.closeField.top);
+    expect([composition.closeField.left, composition.closeField.width], at).toEqual([0, composition.view]);
     expect(composition.closeButtons).toHaveLength(2);
     expect(Math.abs(composition.closeButtons[0]!.height - composition.closeButtons[1]!.height), at).toBeLessThan(1);
     expect(Math.abs(composition.closeButtons[0]!.top - composition.closeButtons[1]!.top), `compact CTA row ${at}`).toBeLessThan(1);
-    expect(composition.leadFace && composition.leadSize <= 28, `readable proportional mission lead ${at}`).toBe(true);
-    expect(composition.leading, at).toBeGreaterThanOrEqual(1.5);
+    expect(composition.leadFace && composition.leadSize >= fixture.vision.minLead, `a large proportional mission lead ${at}`).toBe(true);
+    expect(composition.leading, at).toBeGreaterThanOrEqual(1.25);
     expect(Math.min(...composition.reading), at).toBeGreaterThanOrEqual(16);
     for (const ending of composition.paragraphEndings) expect(ending, `no single-word paragraph endings ${at}`).toContain(" ");
     expect(composition.pageOverflow, at).toBe(0);
