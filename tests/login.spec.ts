@@ -95,6 +95,46 @@ test("on a wide screen the header's log in opens it in place and the scrim close
   await expect(login).toBeFocused();
 });
 
+test("it opens on the github button, ringed for the keyboard and not for the mouse", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const login = page.locator(".site-bar").getByRole("link", { name: "log in" });
+  const dialog = dialogOf(page);
+  const github = dialog.getByRole("button", { name: fixture.dialog.github });
+  const ringed = () => dialog.locator(":focus-visible").count();
+
+  await login.click();
+  await expect(github).toBeFocused();
+  expect(await ringed(), "a click draws no ring").toBe(0);
+  // the keyboard takes over from there, its ring shown
+  await page.keyboard.press("Tab");
+  expect(await ringed(), "the next key shows where it is").toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await login.focus();
+  await page.keyboard.press("Enter");
+  await expect(github).toBeFocused();
+  expect(await ringed(), "the keyboard sees its focus").toBe(1);
+});
+
+test("its words, button and link stand evenly apart", async ({ page }) => {
+  await page.goto("/?login");
+  const dialog = dialogOf(page);
+  await expect(dialog).toBeVisible();
+  const gaps = await dialog.locator(".dlg-body").evaluate((body) => {
+    const link = body.querySelector("a")!;
+    const words = document.createRange();
+    words.selectNodeContents(link);
+    const button = body.querySelector("button")!.getBoundingClientRect();
+    const text = words.getBoundingClientRect();
+    const box = body.getBoundingClientRect();
+    return { above: button.top - box.top, between: text.top - button.bottom, below: box.bottom - text.bottom };
+  });
+  expect(Math.abs(gaps.between - gaps.above), JSON.stringify(gaps)).toBeLessThanOrEqual(4);
+  expect(Math.abs(gaps.between - gaps.below), JSON.stringify(gaps)).toBeLessThanOrEqual(4);
+});
+
 test("on a phone the menu's log in closes the menu and opens it, inside the screen", async ({ browser }) => {
   const context = await browser.newContext(PHONE);
   await answerOnline(context);

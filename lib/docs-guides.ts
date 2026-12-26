@@ -1,4 +1,5 @@
 import { DOCS_GUIDES, type DocStep } from "@/lib/docs-content";
+import { INSTALL } from "@/lib/landing";
 
 /**
  * The guides' copy, as data: each step is a list of blocks the guide page
@@ -14,6 +15,8 @@ export type DocBlock =
   | Readonly<{ ul: readonly string[] }>
   | Readonly<{ cmds: readonly string[] }>
   | Readonly<{ captioned: readonly Readonly<{ caption: string; command: string }>[] }>
+  /* words to copy and fill in or send, not a command */
+  | Readonly<{ words: Readonly<{ caption: string; text: string }> }>
   | Readonly<{ options: readonly DocStep[] }>
   | Readonly<{ note: string }>
   | Readonly<{ path: string }>;
@@ -66,12 +69,10 @@ export const EVALS_GUIDE: GuideData = {
       "p": "Start the first agent session in this directory and paste the same prompt into each run:"
     },
     {
-      "captioned": [
-        {
-          "caption": "task prompt",
-          "command": "Implement parse_duration(value) in parser.py. Accept only a string of ASCII digits followed by s or m; return whole seconds as an integer. Zero is valid. Reject all other inputs with ValueError. Do not change cases.json or check.py. Run python3 check.py, report its output, and commit only parser.py."
-        }
-      ]
+      "words": {
+        "caption": "task prompt",
+        "text": "Implement parse_duration(value) in parser.py. Accept only a string of ASCII digits followed by s or m; return whole seconds as an integer. Zero is valid. Reject all other inputs with ValueError. Do not change cases.json or check.py. Run python3 check.py, report its output, and commit only parser.py."
+      }
     },
     {
       "p": "Record the base commit, agent configuration, model identifier, prompt, and permitted tools outside the task directory. After the first run, keep its commit and session reference. Start the second run in a fresh clone of the base commit, with the same files and prompt. Do not give it the first solution."
@@ -97,12 +98,10 @@ export const EVALS_GUIDE: GuideData = {
       "p": "A successful implementation prints six PASS lines, then `6/6 passed`, and exits 0. The checker only covers the listed cases; inspect the implementation against the full prompt too. For example, a parser accepting fractional minutes violates the task even if unrelated tests pass."
     },
     {
-      "captioned": [
-        {
-          "caption": "comparison worksheet: fill with your measurements",
-          "command": "run,base_commit,agent_config,model,transcript_id,passed,total,exit_status,notes\na,<same base>,<configuration a>,<model>,<id>,<measured>,6,<measured>,<observation>\nb,<same base>,<configuration b>,<model>,<id>,<measured>,6,<measured>,<observation>"
-        }
-      ]
+      "words": {
+        "caption": "comparison worksheet: fill with your measurements",
+        "text": "run,base_commit,agent_config,model,transcript_id,passed,total,exit_status,notes\na,<same base>,<configuration a>,<model>,<id>,<measured>,6,<measured>,<observation>\nb,<same base>,<configuration b>,<model>,<id>,<measured>,6,<measured>,<observation>"
+      }
     },
     {
       "p": "Report passed cases and task completion separately. State the sample size, task set, environment and review rule. Two runs of one toy parser are a worked example, not evidence that one model is generally better."
@@ -131,7 +130,8 @@ export const EVALS_GUIDE: GuideData = {
       toc: "install peasant",
       body: [
         { p: "Each contributor runs:" },
-        { p: "Follow [the quick setup](/docs#quickstart), including kickstart on Windows." },
+        { cmds: [INSTALL.platforms[0].command] },
+        { p: "On Windows, follow [the quick setup](/docs#quickstart)." },
         {
           p: "In setup they choose **online** and log in with GitHub. After it is saved, they choose their first sessions. What they leave out stays out.",
         },
@@ -268,12 +268,10 @@ export const REVIEWS_GUIDE: GuideData = {
       ]
     },
     {
-      "captioned": [
-        {
-          "caption": "example author instruction",
-          "command": "Fix retries so permanent billing errors stop immediately. Keep retries for temporary errors. Add regression coverage for both outcomes, run the relevant tests, and commit the change."
-        }
-      ]
+      "words": {
+        "caption": "example author instruction",
+        "text": "Fix retries so permanent billing errors stop immediately. Keep retries for temporary errors. Add regression coverage for both outcomes, run the relevant tests, and commit the change."
+      }
     },
     {
       "p": "Make and commit the change in the agent session. Push the branch and open the pull request with your usual Git workflow. Peasant does not replace your test runner or code review."
@@ -368,7 +366,7 @@ export const REVIEWS_GUIDE: GuideData = {
           "Expand the tool calls that ran the regression tests. Check the command, output and whether it tested both permanent and temporary failures. An agent saying tests passed is weaker evidence than the recorded tool output.",
           "Compare the final diff with that evidence and run the repository's checks yourself. Leave findings on the GitHub PR with the transcript link and the relevant commit."
         ] },
-        { captioned: [{ caption: "example reviewer finding", command: "The permanent-error path stops retrying, but the recorded test run only covers temporary errors. Please add and run a regression test proving a permanent failure makes exactly one request. Evidence: <transcript URL>, commit <actual commit>." }] },
+        { words: { caption: "example reviewer finding", text: "The permanent-error path stops retrying, but the recorded test run only covers temporary errors. Please add and run a regression test proving a permanent failure makes exactly one request. Evidence: <transcript URL>, commit <actual commit>." } },
         { note: "The check reports transcript coverage. It does not certify that the code is correct, that tests passed, or that every change was produced by an agent." },
       ],
     },
@@ -404,12 +402,10 @@ export const CLASSROOM_GUIDE: GuideData = {
           "p": "Worked example: students implement the duration parser from [the eval tutorial](/docs/guides/evals#task). Give everyone the same base files, task prompt and cases.json. Tell students that you will review the process as well as run the checker."
         },
         {
-          "captioned": [
-            {
-              "caption": "example submission brief",
-              "command": "Implement the duration parser. Submit your code commit, the actual output of python3 check.py, and the transcript of the agent session you used. In your own words, name one agent suggestion you accepted or corrected and explain why. Publish only to our class collective."
-            }
-          ]
+          "words": {
+            "caption": "example submission brief",
+            "text": "Implement the duration parser. Submit your code commit, the actual output of python3 check.py, and the transcript of the agent session you used. In your own words, name one agent suggestion you accepted or corrected and explain why. Publish only to our class collective."
+          }
         },
         {
           "p": "Agree what students should publish before they begin. Peasant contains only the sessions they choose to publish; an absent transcript cannot prove that no agent was used."
@@ -464,12 +460,10 @@ export const CLASSROOM_GUIDE: GuideData = {
           ]
         },
         {
-          "captioned": [
-            {
-              "caption": "example feedback",
-              "command": "Your transcript shows that you noticed the 1.5m case failed and changed the parser. Explain why rejecting a fractional value follows the assignment, and point to the final test run in your submission."
-            }
-          ]
+          "words": {
+            "caption": "example feedback",
+            "text": "Your transcript shows that you noticed the 1.5m case failed and changed the parser. Explain why rejecting a fractional value follows the assignment, and point to the final test run in your submission."
+          }
         },
         {
           "ul": [
@@ -521,12 +515,10 @@ export const ONBOARDING_GUIDE: GuideData = {
           ]
         },
         {
-          "captioned": [
-            {
-              "caption": "example reading notes: fill from the real session",
-              "command": "PR: <URL>\nCommit: <actual commit>\nTranscript: <URL>\nDecision: <what stops a retry>\nReason: <prompt or correction that explains it>\nEvidence: <test command and recorded result>\nOpen question: <what the trace does not establish>"
-            }
-          ]
+          "words": {
+            "caption": "example reading notes: fill from the real session",
+            "text": "PR: <URL>\nCommit: <actual commit>\nTranscript: <URL>\nDecision: <what stops a retry>\nReason: <prompt or correction that explains it>\nEvidence: <test command and recorded result>\nOpen question: <what the trace does not establish>"
+          }
         },
         {
           "p": "Treat the transcript as historical evidence. A suggestion that appeared early may have been rejected. Check the final code and current tests before reusing it."
@@ -600,7 +592,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
           ]
         },
         {
-          "p": "Open the local web at [localhost:8690](http://localhost:8690). Browse your sessions and use search to look for a distinctive instruction or phrase from the work, such as permanent error. Nothing needs to be published."
+          "p": "Open the local app at [localhost:8690](http://localhost:8690). Browse your sessions and use search to look for a distinctive instruction or phrase from the work, such as permanent error. Nothing needs to be published."
         },
         {
           "note": "Peasant can index source files that still exist. It cannot recover sessions your harness already deleted. [Indexing help](/docs#record) covers source locations and selection."
@@ -643,18 +635,16 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
       "body": [
         {
           "ol": [
-            "Open the matching session in the local web, or read its entries in the terminal. Confirm the repository and date before treating it as the right work.",
+            "Open the matching session in the local app, or read its entries in the terminal. Confirm the repository and date before treating it as the right work.",
             "Read the surrounding prompt, tool result and correction. Search hits alone can include a failed attempt or an abandoned plan.",
             "Check the recorded commits against the repository’s current history. Use the session to explain the change, then verify the current implementation."
           ]
         },
         {
-          "captioned": [
-            {
-              "caption": "example recovery note",
-              "command": "I found the retry session for <repository> on <date>. The relevant instruction was <prompt>. The agent changed <behavior> after <test or correction>. Recorded commit: <actual commit>. Current code still needs verification at <file or test>."
-            }
-          ]
+          "words": {
+            "caption": "example recovery note",
+            "text": "I found the retry session for <repository> on <date>. The relevant instruction was <prompt>. The agent changed <behavior> after <test or correction>. Recorded commit: <actual commit>. Current code still needs verification at <file or test>."
+          }
         },
         {
           "p": "Keep the session local if it is just for you. To send it to a teammate, choose publish, review redaction and select a collective they can read. Opening the session or copying its local URL does not publish it."
@@ -669,7 +659,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
         {
           "ul": [
             "Check the saved project selection with peasant config. Selection scopes discovery and lists; it does not erase already-stored sessions.",
-            "Check that the harness is turned on in local settings and that its saved files exist. For a custom source folder, follow [index sessions](/docs#record).",
+            "Check that the harness is turned on in the local app's settings and that its saved files exist. For a custom source folder, follow [index sessions](/docs#record).",
             "Run harvest again after the harness writes more of its transcript. Importing an active session does not make later turns appear without another import.",
             "A transcript pulled from peasant online is separate: use peasant village transcripts list --local and peasant village transcripts context <transcript-id> instead."
           ]

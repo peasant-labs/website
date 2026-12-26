@@ -14,20 +14,20 @@ const ANSWERED = TYPED + 2;
 const OPENED = TYPED + 3;
 
 /*
- * Record, on a Mac. In Claude Code, in Terminal, the pointer clicks into the
+ * Index, on a Mac. In Claude Code, in Terminal, the pointer clicks into the
  * input row, /peasant is typed and sent; peasant's hook answers with the line `peasant open`
  * prints (its own wording), and the input row glides down as the lines arrive.
  * Then Safari rises in front on the session it opened, Terminal dims behind
- * it, and the pointer crosses to the page and comes to rest on publish, where
- * the next steps pick it up.
+ * it, and the pointer crosses to the page and comes to rest on the
+ * conversation: the session is there to read, and publishing is a later step.
  */
-function Record({ phase }: { phase: number }) {
+function Index({ phase }: { phase: number }) {
   const sent = phase >= SENT;
   const opened = phase >= OPENED;
   const typed = sent ? "" : COMMAND.slice(0, Math.min(phase, TYPED));
   return (
     <MacDesktop app={<Swap on={opened ? 1 : 0}>{["Terminal", "Safari"]}</Swap>}>
-      <TerminalWindow title="shop — claude — 80×24" focus="term" active={!opened} className="scn-rec-term">
+      <TerminalWindow title="shop — claude — 80×24" focus="term" active={!opened} className="scn-idx-term">
         <div className="cc">
           <div className="cc-welcome">
             <span className="cc-accent">✻</span> <b>Welcome to Claude Code!</b>
@@ -49,15 +49,15 @@ function Record({ phase }: { phase: number }) {
           </div>
         </div>
       </TerminalWindow>
-      <SafariWindow focus="browser" className="scn-rec-browser" open={opened}>
-        <SessionPage />
+      <SafariWindow focus="browser" className="scn-idx-browser" open={opened}>
+        <SessionPage action={false} />
       </SafariWindow>
     </MacDesktop>
   );
 }
 
-export const RECORD_SCENE: SceneDefinition = {
-  id: "record",
+export const INDEX_SCENE: SceneDefinition = {
+  id: "index",
   duration: 7200,
   finalPhase: OPENED,
   cues: [
@@ -73,16 +73,16 @@ export const RECORD_SCENE: SceneDefinition = {
     { at: 2550, focus: "cc-out", move: 700, fill: 0.92, width: 430, cropBelow: 0.8 },
     // the camera crosses to Safari as it rises in front, and settles on the session it opened
     { at: 3400, focus: "browser", move: 1400, fill: 0.97 },
-    { at: 5000, focus: "page-head", move: 1100, ease: "settle", fill: 0.9 },
+    { at: 5000, focus: "page", move: 1100, ease: "settle", fill: 1 },
   ],
-  // the pointer clicks into Claude Code's input, then, once Safari is in front, crosses to it and settles on publish
+  // the pointer clicks into Claude Code's input, then, once Safari is in front, crosses to it and settles on what was said
   cursorFrom: [560, 330],
   cursor: [
     { at: 200, to: "cc-input", move: 700, press: true, hover: 180, shape: "ibeam", aim: [0.25, 0.5] },
     { at: 3900, to: "browser", move: 800, aim: [0.55, 0.62] },
-    { at: 5100, to: ".scn-page .pub-bar-action", move: 800 },
+    { at: 5100, to: ".scn-turn", move: 800, aim: [0.75, 0.6] },
   ],
-  finalFocus: "browser",
+  finalFocus: "page",
   finalFill: 0.97,
-  Render: Record,
+  Render: Index,
 };

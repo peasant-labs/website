@@ -1,0 +1,5 @@
+# every heading in the monospaced face sets its words equally close, as a share of its type size, on every page.
+# A heading in the reading face keeps that face's own spaces.
+version: 1
+wordGap: -0.2
+paths: [/, /docs, /docs/guides/evals, /blog, /blog/the-coding-agent-data-deal, /about, /contact, /neurips, /this-address-does-not-exist]

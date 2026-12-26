@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  */
 export default function NotFound() {
   return (
-    <SiteShell>
+    <SiteShell cta={false}>
       <main id="content" className="pj-main" tabIndex={-1}>
         <header className="pj-catalog-hero">
           <div className="pj-hero-copy">

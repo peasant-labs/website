@@ -126,8 +126,13 @@
   margin-block-start: 2px;
 }
 
+/* clear of its field's focus ring; a group's own gap already does this */
 .nw-form .is-error {
   margin: 0;
+}
+
+.nw-form .is-field .is-error {
+  margin-block-start: var(--sp-2);
 }
 
 .nw-privacy {
@@ -183,6 +188,8 @@
   gap: var(--sp-3);
   align-items: flex-start;
   color: var(--ink-2);
+  letter-spacing: var(--tracking-prose);
+  word-spacing: var(--word-spacing-prose);
 }
 
 .nw-point-ic {

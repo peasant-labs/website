@@ -9,7 +9,7 @@ type Tutorials = {
   quickstart: { command: string };
   nextSteps: { primary: { label: string; href: string }; peers: string[] };
   guides: Array<{ label: string; path: string; heading: string }>;
-  pager: Array<{ path: string; previous: { label: string; href: string }; next?: { label: string; href: string } }>;
+  pager: Array<{ path: string; previous?: { label: string; href: string }; next?: { label: string; href: string } }>;
 };
 const fixture = parse(readFileSync(resolve("testdata/docs/tutorials.yaml"), "utf8")) as Tutorials;
 
@@ -55,7 +55,7 @@ test("use-case guides open from the mounted sidebar and are searchable", async (
   }
 });
 
-test("every guide names the pages before and after it as the sidebar does", async ({ page }) => {
+test("every docs page names the pages before and after it as the sidebar does", async ({ page }) => {
   for (const { path, previous, next } of fixture.pager) {
     await page.goto(path);
     const pager = page.getByRole("navigation", { name: "more guides" }).getByRole("link");
@@ -66,7 +66,7 @@ test("every guide names the pages before and after it as the sidebar does", asyn
         href: link.getAttribute("href"),
       })),
     );
-    expect(shown, path).toEqual([{ way: "previous", ...previous }, ...(next ? [{ way: "next", ...next }] : [])]);
+    expect(shown, path).toEqual([...(previous ? [{ way: "previous", ...previous }] : []), ...(next ? [{ way: "next", ...next }] : [])]);
   }
 });
 

@@ -26,7 +26,7 @@ export default function RouteError({ reset }: { error: Error & { digest?: string
               this page could not load
             </h1>
             <p className="pj-lede" data-reading-text>
-              something went wrong while drawing it. try again, or go back to home.
+              something went wrong while loading it. try again, or go back to home.
             </p>
           </div>
           <div className="nf-actions">

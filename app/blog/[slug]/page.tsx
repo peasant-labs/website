@@ -13,6 +13,8 @@ import { notFound } from "next/navigation";
 
 /* what an essay calls the list of its parts */
 const CONTENTS = "contents";
+/* fewer parts than this need no list: the reader sees them all by scrolling */
+const CONTENTS_FROM = 3;
 
 export const dynamicParams = false;
 
@@ -50,6 +52,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   if (!post || !body) notFound();
   const { Body, toc } = body;
   const next = postAfter(post.slug);
+  const contents = toc.length >= CONTENTS_FROM;
 
   return (
     <SiteShell cta={false}>
@@ -72,7 +75,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 by <span className="bx-author">{post.author}</span>
               </p>
             </header>
-            {toc.length > 0 ? <DocJump items={toc} label={CONTENTS} /> : null}
+            {contents ? <DocJump items={toc} label={CONTENTS} /> : null}
             <Art art={post.art} className="bx-lead" important />
             <article className="dx-prose bx-prose" aria-labelledby="page-heading">
               {post.origin ? (
@@ -103,7 +106,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               </Link>
             </footer>
           </div>
-          {toc.length > 0 ? (
+          {contents ? (
             <aside className="bx-contents">
               <OnThisPage items={toc} label={CONTENTS} />
             </aside>

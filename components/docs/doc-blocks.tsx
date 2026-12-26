@@ -32,6 +32,10 @@ export function DocBlocks({ blocks }: { blocks: readonly DocBlock[] }) {
         </Fragment>
       );
     }
+    if ("words" in block) {
+      const { caption, text } = block.words;
+      return <DocCaptionedCommand key={index} caption={caption} command={text} shell={false} />;
+    }
     if ("options" in block) return <DocProcedure key={index} steps={block.options} ordered={false} />;
     if ("note" in block) {
       return (

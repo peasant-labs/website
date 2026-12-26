@@ -6,7 +6,6 @@
 .bx-page {
   /* the post's column; the list is wider, for the pictures beside its words */
   --dx-col: 42.5rem;
-  --dx-wide: 42.5rem;
   --bx-list: 55rem;
   --bx-gap: var(--sp-7);
 
