@@ -53,7 +53,7 @@ html {
  */
 :is(.site-shell, .dx-app, .site-login-dialog)
   :is(h1, h2, h3, h4, .site-foot-line, .hw-step-title):not(
-    :where(.lp-viewer *, .lp-phone *, .scn-screen *, .pj-transcript *, .ab-person-name)
+    :where(.lp-viewer *, .lp-phone *, .scn-screen *, .ab-person-name)
   ) {
   word-spacing: -0.2em;
 }

@@ -24,7 +24,6 @@ footer:
   nav:
     - { label: docs, href: /docs }
     - { label: blog, href: /blog }
-    - { label: projects, href: /projects }
     - { label: github, href: https://github.com/peasant-labs }
     - { label: contact, href: "mailto:hello@peasantlabs.org" }
 hero:
@@ -246,8 +245,6 @@ session:
 graphs:
   - { name: landing-light, path: /, selector: "[data-session-viewer]", width: 1440, theme: light }
   - { name: landing-dark, path: /, selector: "[data-session-viewer]", width: 1440, theme: dark }
-  - { name: projects-light, path: /projects, selector: "[data-transcript-demo]", width: 1440, theme: light }
-  - { name: projects-dark, path: /projects, selector: "[data-transcript-demo]", width: 1440, theme: dark }
 # what people write about the session under the demo, in the order it was sent: public posts, then a direct message.
 # The third is only the transcript's link: the session's title and where it lives
 messages:

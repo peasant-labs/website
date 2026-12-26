@@ -59,7 +59,6 @@ export const CONTACT_EMAIL = "hello@peasantlabs.org";
 export const FOOTER_NAV = [
   { id: "docs", label: "docs", href: "/docs" },
   { id: "blog", label: "blog", href: "/blog" },
-  { id: "projects", label: "projects", href: "/projects" },
   { id: "github", label: "github", href: GITHUB_URL },
   { id: "contact", label: "contact", href: `mailto:${CONTACT_EMAIL}` },
 ] as const;

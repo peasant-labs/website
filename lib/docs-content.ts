@@ -109,6 +109,9 @@ export const DOCS_HOME = {
       "In WSL, use the macOS and Linux command. It installs the Linux build.",
       "In Git Bash, MSYS2 or Cygwin, that command installs the same `peasant.exe` to the same folder.",
     ],
+    // the LICENSE file of each repository
+    source:
+      "[Peasant](https://github.com/peasant-labs/peasant), [peasant online](https://github.com/peasant-labs/village) and the [schema](https://github.com/peasant-labs/schema) they share are open source, under Apache-2.0.",
   },
 
   // peasant docs/KICKSTART.md; internal/onboarding/setup.go (the three steps, terminal and browser)
@@ -218,6 +221,7 @@ export const DOCS_HOME = {
         { text: "Publish your selected sessions, redacted and private.", commands: ["peasant village push"] },
       ] satisfies readonly DocStep[],
       body: [
+        "The labels you added to a session go with it. With `--session <id>`, its subagent sessions go too, unless you add `--without-subagents`.",
         "The unscoped push above does not pick collectives. Add them in the publish window, or on peasant online from the transcript's **manage access**.",
       ],
       flagsIntro: "Useful flags:",
