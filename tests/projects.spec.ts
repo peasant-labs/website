@@ -29,8 +29,6 @@ const PROJECT_IDS = ["peasant", "village"] as const;
 const REQUIRED_ROUTE_IDS = [
   "home",
   "projects",
-  "peasant",
-  "village",
   "docs",
   "guide-evals",
   "guide-reviews",
@@ -92,37 +90,6 @@ type HeroFigureFixture = {
   aspectRatio: string;
 };
 
-type VillageFixture = {
-  route: string;
-  hero: { title: string };
-  start: {
-    title: string;
-    stepsLabel: string;
-    continueLabel: string;
-    doneLabel: string;
-    backLabel: string;
-    copyAllLabel: string;
-    steps: StartStepFixture[];
-  };
-  community: {
-    title: string;
-    joinLabel: string;
-  };
-  example: {
-    head: string;
-    title: string;
-    desc: string;
-    bullets: string[];
-    members: string;
-    transcripts: string;
-    linked: string;
-  };
-  governance: {
-    title: string;
-  };
-  related: Array<{ id: string; target: string }>;
-};
-
 type EvidenceFixture = {
   id: string;
   sourceScope: SourceScope;
@@ -146,13 +113,6 @@ type ComparisonRowFixture = {
   capability: string;
   peasantLabs: ComparisonCellFixture;
   entire: ComparisonCellFixture;
-};
-
-type StartStepFixture = {
-  id: string;
-  title: string;
-  comment: string;
-  command: string | null;
 };
 
 /** a walkthrough step in fairtrade's onboarding component: title plus its command. */
@@ -227,22 +187,7 @@ type ProjectFixture = {
     forbiddenClaims: string[];
     questions: Array<{ id: string; question: string }>;
   };
-  peasant: {
-    route: string;
-    hero: { title: string };
-    start: {
-      title: string;
-      stepsLabel: string;
-      continueLabel: string;
-      doneLabel: string;
-      backLabel: string;
-      copyAllLabel: string;
-      steps: StartStepFixture[];
-    };
-    uses: Array<{ id: string; title: string }>;
-    related: Array<{ id: string; target: string }>;
-  };
-  village: VillageFixture;
+  redirects: Array<{ from: string; to: string }>;
   evidence: EvidenceFixture[];
   comparison: {
     title: string;
@@ -539,100 +484,6 @@ function parseHeroFigure(value: unknown, location: string): HeroFigureFixture {
   };
 }
 
-function parseVillage(value: unknown, location: string): VillageFixture {
-  const object = exactObject(value, location, [
-    "route",
-    "hero",
-    "start",
-    "community",
-    "example",
-    "governance",
-    "related",
-  ]);
-  const hero = exactObject(object.hero, `${location}.hero`, ["title"]);
-  const startObject = exactObject(object.start, `${location}.start`, [
-    "title",
-    "stepsLabel",
-    "continueLabel",
-    "doneLabel",
-    "backLabel",
-    "copyAllLabel",
-    "steps",
-  ]);
-  const steps = nonEmptyArray(startObject.steps, `${location}.start.steps`).map((item, index) =>
-    parseStartStep(item, `${location}.start.steps[${index}]`),
-  );
-  uniqueBy(steps, (step) => step.id, `${location}.start.steps.id`);
-  if (steps.filter((step) => step.command !== null).length < 2) {
-    fixtureError(
-      `${location}.start.steps`,
-      "fewer than two steps carry a command",
-      "a copy-all control only earns its place over a multi-command sequence",
-    );
-  }
-  const community = exactObject(object.community, `${location}.community`, [
-    "title",
-    "joinLabel",
-  ]);
-  const example = exactObject(object.example, `${location}.example`, [
-    "head",
-    "title",
-    "desc",
-    "bullets",
-    "members",
-    "transcripts",
-    "linked",
-  ]);
-  const bullets = stringArray(example.bullets, `${location}.example.bullets`);
-  if (bullets.length !== 2) {
-    fixtureError(
-      `${location}.example.bullets`,
-      `expected exactly two bullets, found ${bullets.length}`,
-      "keep the fairtrade collective card's two policy bullets",
-    );
-  }
-  const governance = exactObject(object.governance, `${location}.governance`, ["title"]);
-  const related = nonEmptyArray(object.related, `${location}.related`).map((item, index) => {
-    const link = exactObject(item, `${location}.related[${index}]`, ["id", "target"]);
-    return {
-      id: nonEmptyString(link.id, `${location}.related[${index}].id`),
-      target: nonEmptyString(link.target, `${location}.related[${index}].target`),
-    };
-  });
-  uniqueBy(related, (link) => link.id, `${location}.related.id`);
-
-  return {
-    route: internalPath(nonEmptyString(object.route, `${location}.route`), `${location}.route`),
-    hero: { title: nonEmptyString(hero.title, `${location}.hero.title`) },
-    start: {
-      title: nonEmptyString(startObject.title, `${location}.start.title`),
-      stepsLabel: nonEmptyString(startObject.stepsLabel, `${location}.start.stepsLabel`),
-      continueLabel: nonEmptyString(startObject.continueLabel, `${location}.start.continueLabel`),
-      doneLabel: nonEmptyString(startObject.doneLabel, `${location}.start.doneLabel`),
-      backLabel: nonEmptyString(startObject.backLabel, `${location}.start.backLabel`),
-      copyAllLabel: nonEmptyString(startObject.copyAllLabel, `${location}.start.copyAllLabel`),
-      steps,
-    },
-    community: {
-      title: nonEmptyString(community.title, `${location}.community.title`),
-      joinLabel: nonEmptyString(community.joinLabel, `${location}.community.joinLabel`),
-    },
-    example: {
-      head: nonEmptyString(example.head, `${location}.example.head`),
-      title: nonEmptyString(example.title, `${location}.example.title`),
-      desc: nonEmptyString(example.desc, `${location}.example.desc`),
-      bullets,
-      members: nonEmptyString(example.members, `${location}.example.members`),
-      transcripts: nonEmptyString(example.transcripts, `${location}.example.transcripts`),
-      linked: nonEmptyString(example.linked, `${location}.example.linked`),
-    },
-    governance: {
-      title: nonEmptyString(governance.title, `${location}.governance.title`),
-    },
-    related,
-  };
-}
-
 function parseEvidence(value: unknown, location: string): EvidenceFixture {
   const object = exactObject(value, location, [
     "id",
@@ -716,24 +567,6 @@ function parseStoryStep(value: unknown, location: string): StoryStepFixture {
   };
 }
 
-function parseStartStep(value: unknown, location: string): StartStepFixture {
-  const object = exactObject(value, location, ["id", "title", "comment", "command"]);
-  const comment = nonEmptyString(object.comment, `${location}.comment`);
-  if (!comment.startsWith("# ")) {
-    fixtureError(
-      `${location}.comment`,
-      `terminal annotation is not a shell comment: ${JSON.stringify(comment)}`,
-      "start the annotation with '# ' so it reads as a comment beside the command",
-    );
-  }
-  return {
-    id: nonEmptyString(object.id, `${location}.id`),
-    title: nonEmptyString(object.title, `${location}.title`),
-    comment,
-    command: nullableString(object.command, `${location}.command`),
-  };
-}
-
 function loadFixture(): ProjectFixture {
   let source: string;
   try {
@@ -764,8 +597,7 @@ function loadFixture(): ProjectFixture {
     "redaction",
     "community",
     "faq",
-    "peasant",
-    "village",
+    "redirects",
     "evidence",
     "comparison",
     "comparisonWidths",
@@ -964,71 +796,17 @@ function loadFixture(): ProjectFixture {
   });
   uniqueBy(faqQuestions, (entry) => entry.id, "faq.questions.id");
 
-  const peasantObject = exactObject(root.peasant, "peasant", [
-    "route",
-    "hero",
-    "start",
-    "uses",
-    "related",
-  ]);
-  const peasantHero = exactObject(peasantObject.hero, "peasant.hero", ["title"]);
-  const startObject = exactObject(peasantObject.start, "peasant.start", [
-    "title",
-    "stepsLabel",
-    "continueLabel",
-    "doneLabel",
-    "backLabel",
-    "copyAllLabel",
-    "steps",
-  ]);
-  const startSteps = nonEmptyArray(startObject.steps, "peasant.start.steps").map((item, index) =>
-    parseStartStep(item, `peasant.start.steps[${index}]`),
-  );
-  uniqueBy(startSteps, (step) => step.id, "peasant.start.steps.id");
-  if (startSteps.filter((step) => step.command !== null).length < 2) {
-    fixtureError(
-      "peasant.start.steps",
-      "fewer than two steps carry a command",
-      "a copy-all control only earns its place over a multi-command sequence",
-    );
-  }
-  const peasantUses = nonEmptyArray(peasantObject.uses, "peasant.uses").map((item, index) => {
-    const use = exactObject(item, `peasant.uses[${index}]`, ["id", "title"]);
+  const redirects = nonEmptyArray(root.redirects, "redirects").map((item, index) => {
+    const redirect = exactObject(item, `redirects[${index}]`, ["from", "to"]);
     return {
-      id: nonEmptyString(use.id, `peasant.uses[${index}].id`),
-      title: nonEmptyString(use.title, `peasant.uses[${index}].title`),
+      from: internalPath(nonEmptyString(redirect.from, `redirects[${index}].from`), `redirects[${index}].from`),
+      to: internalPath(nonEmptyString(redirect.to, `redirects[${index}].to`), `redirects[${index}].to`),
     };
   });
-  uniqueBy(peasantUses, (use) => use.id, "peasant.uses.id");
-  const peasantRelated = nonEmptyArray(peasantObject.related, "peasant.related").map(
-    (item, index) => {
-      const link = exactObject(item, `peasant.related[${index}]`, ["id", "target"]);
-      return {
-        id: nonEmptyString(link.id, `peasant.related[${index}].id`),
-        target: nonEmptyString(link.target, `peasant.related[${index}].target`),
-      };
-    },
-  );
-  uniqueBy(peasantRelated, (link) => link.id, "peasant.related.id");
-
-  const village = parseVillage(root.village, "village");
-  // both product detail pages are plain explainers now; comparison still carries
-  // the source-scoped evidence. Both routes must still be reachable from a card.
-  const peasantRoute = internalPath(
-    nonEmptyString(peasantObject.route, "peasant.route"),
-    "peasant.route",
-  );
-  const routeByCard = new Map<string, string>([
-    ["peasant", peasantRoute],
-    ["village", village.route],
-  ]);
-  for (const card of cards) {
-    if (card.target !== routeByCard.get(card.id)) {
-      fixtureError(
-        `catalog.cards.${card.id}.target`,
-        `card target ${card.target} differs from the page route ${routeByCard.get(card.id)}`,
-        "use one exact route per product",
-      );
+  // The addresses that were public pages, by name: a link to one from outside must never break.
+  for (const id of PROJECT_IDS) {
+    if (!redirects.some((redirect) => redirect.from === `/projects/${id}`)) {
+      fixtureError("redirects", `/projects/${id} is missing`, "restore the redirect");
     }
   }
 
@@ -1198,22 +976,7 @@ function loadFixture(): ProjectFixture {
       forbiddenClaims,
       questions: faqQuestions,
     },
-    peasant: {
-      route: peasantRoute,
-      hero: { title: nonEmptyString(peasantHero.title, "peasant.hero.title") },
-      start: {
-        title: nonEmptyString(startObject.title, "peasant.start.title"),
-        stepsLabel: nonEmptyString(startObject.stepsLabel, "peasant.start.stepsLabel"),
-        continueLabel: nonEmptyString(startObject.continueLabel, "peasant.start.continueLabel"),
-        doneLabel: nonEmptyString(startObject.doneLabel, "peasant.start.doneLabel"),
-        backLabel: nonEmptyString(startObject.backLabel, "peasant.start.backLabel"),
-        copyAllLabel: nonEmptyString(startObject.copyAllLabel, "peasant.start.copyAllLabel"),
-        steps: startSteps,
-      },
-      uses: peasantUses,
-      related: peasantRelated,
-    },
-    village,
+    redirects,
     evidence,
     comparison: {
       title: nonEmptyString(comparisonObject.title, "comparison.title"),
@@ -1393,9 +1156,7 @@ async function authoredCopy(page: Page): Promise<{ headings: string[]; prose: st
 
 test("the fixture is a complete independent oracle", () => {
   expect(fixture.catalog.cards.map((card) => card.id)).toEqual([...PROJECT_IDS]);
-  expect(fixture.village.start.steps.length).toBeGreaterThanOrEqual(3);
   expect(fixture.viewer.turns).toBeGreaterThanOrEqual(3);
-  expect(fixture.peasant.start.steps.length).toBeGreaterThanOrEqual(3);
   expect(fixture.story.steps.length).toBeGreaterThanOrEqual(2);
   expect(fixture.community.points.length).toBeGreaterThanOrEqual(3);
   expect(fixture.faq.questions.length).toBeGreaterThanOrEqual(4);
@@ -1446,14 +1207,10 @@ test("project copy: headings are authored lowercase, prose in sentence case, nev
 test("the page does not repeat stale private-preview license copy", async ({ page }) => {
   // Peasant is now Apache-2.0, so old private-preview license statements must
   // not survive in server-rendered project pages.
-  for (const route of ["/projects", fixture.peasant.route]) {
-    const response = await page.goto(route);
-    const serverHtml = (await response!.text()).toLowerCase();
-    for (const claim of fixture.faq.forbiddenClaims) {
-      expect(serverHtml, `${route} asserts ${JSON.stringify(claim)}`).not.toContain(
-        claim.toLowerCase(),
-      );
-    }
+  const response = await page.goto("/projects");
+  const serverHtml = (await response!.text()).toLowerCase();
+  for (const claim of fixture.faq.forbiddenClaims) {
+    expect(serverHtml, `/projects asserts ${JSON.stringify(claim)}`).not.toContain(claim.toLowerCase());
   }
 });
 
@@ -1463,11 +1220,6 @@ for (const route of fixture.site.routes) {
     expect(response?.status()).toBe(200);
     const serverHtml = await response!.text();
     expect(serverHtml).toContain(route.h1);
-    if (route.path === fixture.village.route) {
-      expect(serverHtml).toContain(fixture.village.start.title);
-      expect(serverHtml).toContain(fixture.village.community.title);
-      expect(serverHtml).toContain(fixture.village.example.title);
-    }
     await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText(route.h1);
@@ -1493,7 +1245,7 @@ test("the sitemap exposes exactly the fixture routes", async ({ request }) => {
   expect(body).not.toContain("<lastmod>");
 });
 
-test("the catalog has exactly two whole-card routes and working focus transfer", async ({ page }) => {
+test("the catalog has exactly two whole cards, each leading to its part of the docs", async ({ page }) => {
   await page.goto("/projects");
   const cards = page.locator("[data-project-card]");
   await expect(cards).toHaveCount(fixture.catalog.cards.length);
@@ -1512,261 +1264,27 @@ test("the catalog has exactly two whole-card routes and working focus transfer",
     await page.goto("/projects");
     await page.locator(`[data-project-card="${expected.id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${expected.target}$`));
-    await expect(page.locator("h1")).toBeFocused();
+    const [, section] = expected.target.split("#");
+    if (section) await expect(page.locator(`#${section}`)).toBeInViewport();
   }
 });
 
-test("village renders the title, get-started wizard, and join-community example", async ({ page }) => {
-  const response = await page.goto(fixture.village.route);
-  expect(response?.status()).toBe(200);
-  const serverHtml = await response!.text();
-
-  await expect(page.locator("h1")).toHaveText(fixture.village.hero.title);
-  await expect(page.locator("[data-availability]")).toHaveCount(0);
-  await expect(page.locator("[data-project-feature]")).toHaveCount(0);
-  await expect(page.locator("[data-evidence-disclosure]")).toHaveCount(0);
-  await expect(page.locator(".pj-citations")).toHaveCount(0);
-
-  // Same get-started chrome as peasant: title, copy-all, fairtrade wizard.
-  const start = page.locator("[data-start]");
-  await expect(start).toHaveCount(1);
-  await expect(start.locator("h2")).toHaveText(fixture.village.start.title);
-  expect(serverHtml).toContain("Five commands, start to finish. Everything here runs on your own machine.");
-  await expect(page.locator("[data-copy-all]")).toHaveAttribute(
-    "aria-label",
-    `copy ${fixture.village.start.copyAllLabel}`,
-  );
-
-  const wizard = start.locator(
-    `section.swz[aria-label="${fixture.village.start.stepsLabel}"]`,
-  );
-  await expect(wizard).toHaveCount(1);
-  const rail = wizard.locator("nav.swz-rail .swz-step");
-  await expect(rail).toHaveCount(fixture.village.start.steps.length);
-  for (const [index, expected] of fixture.village.start.steps.entries()) {
-    await expect(rail.nth(index).locator(".swz-label")).toHaveText(expected.title);
-    expect(serverHtml).toContain(expected.title);
+test("the addresses of the removed pages lead to the docs for good, and nothing links to them", async ({ page, request }) => {
+  for (const { from, to } of fixture.redirects) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(308);
+    expect(new URL(response.headers()["location"], fixture.site.baseUrl).pathname, from).toBe(to);
+    expect((await page.goto(from))?.status(), from).toBe(200);
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
   }
-
-  // Village runs the same wizard as peasant, so it inherits the same rule: a check
-  // marks a step the reader is past, and on arrival they are past none of them.
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(0);
-  const villageFoot = wizard.locator(".swz-foot");
-  await villageFoot.getByRole("button").last().click();
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(1);
-  await villageFoot.getByRole("button").first().click();
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(0);
-  // ...including the rail: every marker is a jump target here too.
-  await rail.last().click();
-  await expect(wizard.locator(".swz-body-kicker")).toHaveText(
-    `step ${fixture.village.start.steps.length}: ${fixture.village.start.steps.at(-1)!.title}`,
-  );
-  await rail.first().click();
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(0);
-
-  const join = page.locator("[data-village-join]");
-  await expect(join.locator("h2")).toHaveText(fixture.village.community.title);
-  const example = page.locator("[data-village-example]");
-  await expect(example).toContainText(fixture.village.example.head);
-  await expect(example).toContainText(fixture.village.example.title);
-  await expect(example).toContainText(fixture.village.example.desc);
-  for (const bullet of fixture.village.example.bullets) {
-    await expect(example).toContainText(bullet);
+  const removed = fixture.redirects.map(({ from }) => from);
+  for (const route of fixture.site.routes) {
+    await page.goto(route.path);
+    const links = await page
+      .locator("a[href]")
+      .evaluateAll((anchors) => anchors.map((anchor) => new URL(anchor.getAttribute("href")!, document.baseURI).pathname));
+    expect(links.filter((path) => removed.includes(path)), route.path).toEqual([]);
   }
-  await expect(example).toContainText(fixture.village.example.members);
-  await expect(example).toContainText("members");
-  await expect(example).toContainText(fixture.village.example.transcripts);
-  await expect(example).toContainText("transcripts");
-  await expect(example).toContainText(fixture.village.example.linked);
-  // the imagery band is what makes it a card-img rather than a plain card.
-  await expect(example.locator(".card-thumb img")).toHaveCount(1);
-  // fairtrade writes its own join control as a small primary button leading with a
-  // decorative UserPlus, so this one does too rather than inventing a plain button.
-  const joinControl = page.locator("[data-join-collective]");
-  await expect(joinControl).toHaveText(fixture.village.community.joinLabel);
-  await expect(joinControl).toHaveClass(/\bbtn\b/);
-  await expect(joinControl).toHaveClass(/\bbtn-sm\b/);
-  await expect(joinControl).toHaveClass(/\bbtn-primary\b/);
-  await expect(joinControl.locator("svg.lucide[aria-hidden='true']")).toHaveCount(1);
-
-  const governance = page.locator("[data-village-governance]");
-  await expect(governance).toHaveCount(1);
-  await expect(governance.locator("h2")).toHaveText(fixture.village.governance.title);
-  const governanceCard = governance.locator("[data-village-governance-card]");
-  await expect(governanceCard).toContainText("governance axes");
-  // every axis a collective governs, not just the one a join moves.
-  for (const axis of ["identity", "data access", "contribution", "retention"]) {
-    await expect(governanceCard).toContainText(axis);
-  }
-
-  const joinButton = page.locator("[data-join-collective]");
-  await joinButton.click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText(fixture.village.community.joinLabel);
-  await expect(dialog).toContainText("not discoverable");
-  // the dialog addresses the collective by handle, the way village does, not by the
-  // display name the card is titled with.
-  await expect(dialog).toContainText(
-    fixture.village.example.title.trim().replace(/\s+/g, "-"),
-  );
-
-  // three plain rows, each a key over the thing a join makes true. Not ConsentSummary:
-  // that boxes every icon in a chip and sets the key beside its value instead.
-  await expect(dialog.locator(".cns-summary")).toHaveCount(0);
-  const axes = dialog.locator("[data-join-axes]");
-  for (const [key, value] of [
-    ["identity", "profile shown to owners only"],
-    ["to other members", "you stay anon"],
-    ["your transcripts", "none contributed on joining"],
-  ]) {
-    await expect(axes).toContainText(key);
-    await expect(axes).toContainText(value);
-  }
-  await expect(axes.locator(".pj-village-join-axis")).toHaveCount(3);
-
-  await expect(dialog).toContainText("i understand and consent");
-  await expect(dialog.getByRole("button", { name: "reveal & join" })).toHaveCount(1);
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-
-  for (const link of fixture.village.related) {
-    await expect(page.locator(`[data-related-link="${link.id}"]`)).toHaveAttribute(
-      "href",
-      link.target,
-    );
-  }
-  const sibling = fixture.village.related.find((link) => link.id === "peasant");
-  expect(sibling).toBeDefined();
-  await page.locator(`[data-related-link="${sibling!.id}"]`).click();
-  await expect(page).toHaveURL(new RegExp(`${sibling!.target}$`));
-  await expect(page.locator("h1")).toBeFocused();
-});
-
-test("the getting-started wizard walks every step and copies each command", async ({ page }) => {
-  // The sequence lives with the product it installs, not in the catalog.
-  const response = await page.goto(`${fixture.peasant.route}#get-started`);
-  const serverHtml = await response!.text();
-  const start = page.locator("[data-start]");
-  await expect(start).toHaveCount(1);
-
-  // fairtrade's wizard surface and its own rail. The shell around the rail is ours
-  // because fairtrade's StepWizard owns its position uncontrolled and only ever adds
-  // to its completed set, which left a check standing over a re-opened step.
-  const wizard = start.locator(`section.swz[aria-label="${fixture.peasant.start.stepsLabel}"]`);
-  await expect(wizard).toHaveCount(1);
-  await expect(start.locator("[data-terminal]")).toHaveCount(0);
-
-  // The rail names the whole sequence up front, even though one step is in view.
-  const rail = wizard.locator("nav.swz-rail .swz-step");
-  await expect(rail).toHaveCount(fixture.peasant.start.steps.length);
-  for (const [index, expected] of fixture.peasant.start.steps.entries()) {
-    await expect(rail.nth(index).locator(".swz-label")).toHaveText(expected.title);
-    // Step names are server-rendered, so the sequence is findable without JavaScript.
-    expect(serverHtml).toContain(expected.title);
-  }
-
-  const body = wizard.locator(".swz-body");
-  const back = wizard.getByRole("button", { name: fixture.peasant.start.backLabel, exact: true });
-  const forward = wizard.locator(".swz-foot").getByRole("button").last();
-
-  for (const [index, expected] of fixture.peasant.start.steps.entries()) {
-    const isLast = index === fixture.peasant.start.steps.length - 1;
-
-    // The rail marks exactly one step current, and it is the one on show.
-    await expect(rail.nth(index)).toHaveAttribute("aria-current", "step");
-    await expect(wizard.locator('[aria-current="step"]')).toHaveCount(1);
-    // A check means "you are past this", so the rail carries exactly one per step
-    // behind the reader — and none at all while they are still on the first.
-    await expect(wizard.locator(".swz-mark-check")).toHaveCount(index);
-    await expect(body.locator(".swz-body-kicker")).toHaveText(`step ${index + 1}: ${expected.title}`);
-    await expect(body.locator(`[data-start-step="${expected.id}"]`)).toHaveCount(1);
-
-    // The shell sigil belongs to the terminal on /projects, not to step prose.
-    const prose = expected.comment.replace(/^#\s*/, "");
-    await expect(body.locator("[data-reading-text]")).toHaveText(prose);
-    expect(prose).not.toMatch(/^#/);
-
-    // Only the step in view carries a command: the wizard shows one at a time.
-    await expect(wizard.locator(".cli-cmd")).toHaveCount(expected.command === null ? 0 : 1);
-    if (expected.command !== null) {
-      await expect(body.locator("code")).toHaveText(`$ ${expected.command}`);
-
-      const copy = body.getByRole("button", { name: /^copy / });
-      await copy.focus();
-      await page.keyboard.press("Enter");
-      await expect(body.getByRole("button", { name: /^copied / })).toBeVisible();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expected.command);
-    }
-
-    // Back is dead on the first step and live everywhere after it.
-    if (index === 0) {
-      await expect(back).toBeDisabled();
-    } else {
-      await expect(back).toBeEnabled();
-    }
-    // The last step closes the sequence rather than promising another one.
-    await expect(forward).toHaveText(
-      isLast ? fixture.peasant.start.doneLabel : fixture.peasant.start.continueLabel,
-    );
-
-    if (!isLast) {
-      await forward.click();
-    }
-  }
-
-  // Walking back re-opens a finished step rather than locking the reader forward,
-  // and the check over it goes with it — a reader standing on a step is not past it.
-  await back.click();
-  await expect(body.locator(".swz-body-kicker")).toHaveText(
-    `step ${fixture.peasant.start.steps.length - 1}: ${fixture.peasant.start.steps.at(-2)!.title}`,
-  );
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(
-    fixture.peasant.start.steps.length - 2,
-  );
-  // Every marker is a jump target, forward as well as back. Nothing here is gated,
-  // so a reader who wants step four says so rather than pressing continue three times.
-  await expect(rail.last()).toBeEnabled();
-  await rail.last().click();
-  await expect(body.locator(".swz-body-kicker")).toHaveText(
-    `step ${fixture.peasant.start.steps.length}: ${fixture.peasant.start.steps.at(-1)!.title}`,
-  );
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(
-    fixture.peasant.start.steps.length - 1,
-  );
-
-  // A completed marker is a jump target, so the rail is navigable both ways.
-  await rail.first().click();
-  await expect(body.locator(".swz-body-kicker")).toHaveText(
-    `step 1: ${fixture.peasant.start.steps[0].title}`,
-  );
-  // Back at the top of the sequence, nothing behind the reader is claimed as done.
-  await expect(wizard.locator(".swz-mark-check")).toHaveCount(0);
-
-  const expectedCommands = fixture.peasant.start.steps
-    .map((step) => step.command)
-    .filter((command): command is string => command !== null);
-
-  // "copy all" sits above the wizard and yields the whole sequence, in order.
-  const copyAll = start.locator("[data-copy-all]");
-  await expect(copyAll).toHaveCount(1);
-  await expect(copyAll).toHaveAttribute("aria-label", `copy ${fixture.peasant.start.copyAllLabel}`);
-  const wizardBox = await wizard.boundingBox();
-  const copyAllBox = await copyAll.boundingBox();
-  expect(copyAllBox).not.toBeNull();
-  // above the rail and flush with the wizard's right edge, not inside the body
-  expect(copyAllBox!.y + copyAllBox!.height).toBeLessThanOrEqual(wizardBox!.y);
-  expect(copyAllBox!.x + copyAllBox!.width).toBeCloseTo(wizardBox!.x + wizardBox!.width, 0);
-  await copyAll.focus();
-  await expect(copyAll).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(start.getByRole("button", { name: `copied ${fixture.peasant.start.copyAllLabel}` })).toBeVisible();
-  // The page writes "\n"; the Windows clipboard hands back "\r\n". Compare line by line.
-  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-  expect(clipboard.split(/\r?\n/)).toEqual(expectedCommands);
-
-  // The install block is plain copy: source citations live with the comparison.
-  await expect(start.locator(".pj-citations")).toHaveCount(0);
 });
 
 test("the install line sits above the explanation and is copyable", async ({ page }) => {
@@ -1810,10 +1328,6 @@ test("the install line sits above the explanation and is copyable", async ({ pag
     "comparison",
     "faq",
   ]);
-
-  // The full sequence belongs to the peasant page; the catalog keeps the one line.
-  await expect(page.locator("[data-start]")).toHaveCount(0);
-  await expect(page.locator("section.swz")).toHaveCount(0);
 
   const copy = install.getByRole("button", { name: /^copy / });
   await copy.focus();
@@ -2174,40 +1688,6 @@ test("the FAQ is a keyboard-operable accordion carrying every fixture question",
   await expect(page.locator(`#${panelId}`)).toBeVisible();
 });
 
-test("the peasant page is a plain explainer with no evidence apparatus", async ({ page }) => {
-  const response = await page.goto(fixture.peasant.route);
-  expect(response?.status()).toBe(200);
-  const serverHtml = await response!.text();
-
-  await expect(page.locator("h1")).toHaveText(fixture.peasant.hero.title);
-
-  // The sequence that gets a reader running now lives here, headed by its own id.
-  const start = page.locator("#get-started[data-start]");
-  await expect(start).toHaveCount(1);
-  await expect(start.locator("h2")).toHaveText(fixture.peasant.start.title);
-  expect(serverHtml).toContain(fixture.peasant.start.title);
-
-  const uses = page.locator("[data-peasant-use]");
-  expect(
-    await uses.evaluateAll((elements) => elements.map((element) => element.getAttribute("data-peasant-use"))),
-  ).toEqual(fixture.peasant.uses.map((use) => use.id));
-  for (const [index, expected] of fixture.peasant.uses.entries()) {
-    await expect(uses.nth(index).locator("h3")).toHaveText(expected.title);
-  }
-
-  // The evidence apparatus and the comparison stay on /projects.
-  await expect(page.locator(".pj-citations")).toHaveCount(0);
-  await expect(page.locator("[data-evidence-disclosure]")).toHaveCount(0);
-  await expect(page.locator("[data-comparison]")).toHaveCount(0);
-
-  for (const link of fixture.peasant.related) {
-    await expect(page.locator(`[data-related-link="${link.id}"]`)).toHaveAttribute("href", link.target);
-  }
-  await page.locator('[data-related-link="village"]').click();
-  await expect(page).toHaveURL(/\/projects\/village$/);
-  await expect(page.locator("h1")).toBeFocused();
-});
-
 test("the comparison is one balanced native table of marks and nothing else", async ({ page }) => {
   await page.goto("/projects#comparison");
   const comparison = page.locator("[data-comparison]");
@@ -2342,7 +1822,7 @@ for (const width of fixture.comparisonWidths) {
   });
 }
 
-test("skip navigation, route focus, theme persistence, and command copy work by keyboard", async ({ page }) => {
+test("skip navigation and theme persistence work by keyboard", async ({ page }) => {
   await page.goto("/projects");
   await page.keyboard.press("Tab");
   const skipLink = page.getByRole("link", { name: "skip to content" });
@@ -2357,20 +1837,8 @@ test("skip navigation, route focus, theme persistence, and command copy work by 
   expect(await page.evaluate(() => window.localStorage.getItem("peasant-labs-theme"))).toBe("light");
 
   await page.locator('[data-project-card="peasant"]').click();
-  await expect(page).toHaveURL(new RegExp(`${fixture.peasant.route}$`));
+  await expect(page).toHaveURL(new RegExp(`${fixture.catalog.cards[0].target}$`));
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("h1")).toBeFocused();
-
-  // The wizard opens on the first step, so its command is the one in view.
-  const firstCommand = fixture.peasant.start.steps.find((step) => step.command !== null);
-  expect(firstCommand).toBeDefined();
-  expect(fixture.peasant.start.steps.indexOf(firstCommand!)).toBe(0);
-  const command = page.locator("section.swz .swz-body .cli-cmd");
-  const copy = command.getByRole("button", { name: /^copy / });
-  await copy.focus();
-  await page.keyboard.press("Enter");
-  await expect(command.getByRole("button", { name: /^copied / })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(firstCommand!.command);
 });
 
 test("Atkinson fonts and canonical fairtrade component styles mount from real production resources", async ({ page }) => {
@@ -2432,7 +1900,6 @@ test("Atkinson fonts and canonical fairtrade component styles mount from real pr
   expect(computed.chromeFamily).toContain("Atkinson Hyperlegible Mono");
   expect(computed.buttonHeight).toBeGreaterThanOrEqual(28);
 
-  await page.goto("/projects/peasant");
   const commandStyle = await page.locator(".cli-cmd").first().evaluate((command) => {
     const style = getComputedStyle(command);
     return {
@@ -2473,25 +1940,6 @@ for (const viewport of fixture.viewports) {
           ),
           `${route.path} has page-level overflow at ${viewport.id}`,
         ).toBe(false);
-      }
-
-      // A narrow wizard rail drops its step names to numbers rather than letting
-      // five of them collide. The names stay in the accessible layer regardless.
-      if (route.path === fixture.peasant.route) {
-        const rail = await page.evaluate(() => {
-          const marks = [...document.querySelectorAll<HTMLElement>("nav.swz-rail .swz-step")];
-          const boxes = marks.map((mark) => mark.getBoundingClientRect());
-          return {
-            names: marks.map((mark) => (mark.textContent ?? "").trim()),
-            overlapping: boxes.some((box, index) =>
-              boxes.slice(index + 1).some((other) => box.right > other.left + 1 && box.left < other.right - 1),
-            ),
-          };
-        });
-        expect(rail.names, `${route.path} rail names at ${viewport.id}`).toEqual(
-          fixture.peasant.start.steps.map((step, index) => `${index + 1}${step.title}`),
-        );
-        expect(rail.overlapping, `${route.path} rail names collide at ${viewport.id}`).toBe(false);
       }
     }
 
@@ -2586,14 +2034,6 @@ for (const viewport of fixture.viewports) {
           element.getAttribute("role") === "region" && Boolean(element.getAttribute("aria-label")),
       }));
       expect(tableOverflow).toEqual({ contained: false, labelled: true });
-
-      for (const route of [fixture.peasant.route, fixture.village.route]) {
-        await page.goto(route);
-        const detailOverflow = await page.evaluate(() => ({
-          page: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        }));
-        expect(detailOverflow.page, `${route} overflows at 320`).toBe(false);
-      }
     }
   });
 }

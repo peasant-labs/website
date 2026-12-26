@@ -3,52 +3,28 @@
 import "@/app/get-started.css";
 
 import { DocCommand } from "@/components/docs/doc-command";
-import { BrandMark, CopyIconButton, Tabs } from "@/components/fairtrade-client";
+import { BrandMark, CopyIconButton } from "@/components/fairtrade-client";
+import { InstallCommand } from "@/components/install-command";
 import { AGENTS, INSTALL } from "@/lib/landing";
 import { ArrowRight } from "@peasant-labs/fairtrade/icons";
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
-
-type PlatformId = (typeof INSTALL.platforms)[number]["id"];
+import { useSyncExternalStore } from "react";
 
 /** the message as it is copied, its commands still marked, so an agent reads them exactly */
 const MESSAGE = INSTALL.harness.prompt.join("\n\n");
 
 const noSubscription = () => () => {};
 
-function detectPlatform(): PlatformId {
-  return /windows/i.test(navigator.userAgent) ? "windows" : "unix";
-}
-
 /** Two steps: install, then open a session, from the terminal or by a message to the harness. */
 export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
-  const detected = useSyncExternalStore(noSubscription, detectPlatform, () => "unix" as const);
   const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
-  const [chosen, setPlatform] = useState<PlatformId | null>(null);
-  const platform = chosen ?? detected;
 
   return (
     <div className="gs-frame">
       <div className="gs" data-install-shell>
         <div className="gs-step">
           <h3 className="gs-step-title">{INSTALL.install}</h3>
-          <div className="gs-systems">
-            <Tabs
-              aria-label="operating system"
-              value={platform}
-              onChange={(chosen) => setPlatform(chosen as PlatformId)}
-              tabs={INSTALL.platforms.map((item) => ({
-                id: item.id,
-                label: item.label,
-                content: (
-                  <div className="gs-command">
-                    <DocCommand command={item.command} shell={item.shell} />
-                    <p className="gs-note">{item.note}</p>
-                  </div>
-                ),
-              }))}
-            />
-          </div>
+          <InstallCommand />
         </div>
         <div className="gs-step">
           <h3 className="gs-step-title">{INSTALL.open}</h3>

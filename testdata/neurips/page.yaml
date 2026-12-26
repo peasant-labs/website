@@ -1,0 +1,8 @@
+# /neurips as a reader meets it: the paper's claim and argument, then the install command.
+version: 1
+heading: Naming the model isn't enough.
+claim: Our NeurIPS 2026 paper argues that researchers should share the actual AI transcripts behind their work.
+install: install it
+what: what peasant does
+# the conference has passed, and the page asks for nothing
+absent: [waitlist, waiting list, see it live, early access]

@@ -1,10 +1,11 @@
-import { ContactForm } from "@/components/contact-form";
 import { SiteShell } from "@/components/site-shell";
 import { metadataForRoute } from "@/lib/projects";
+import { CONTACT_EMAIL } from "@/lib/site";
+import "./contact.css";
 
 export const metadata = metadataForRoute({
   title: "contact | peasant",
-  description: "leave your email and we will send you one message when it is ready.",
+  description: `write to us at ${CONTACT_EMAIL}.`,
   canonical: "/contact",
 });
 
@@ -18,14 +19,13 @@ export default function ContactPage() {
               contact
             </h1>
             <p className="pj-lede" data-reading-text>
-              Leave your email and we will send you one message when it is ready.
+              Questions, ideas, or a collective for your team? Write to us.
             </p>
+            <a className="site-link ct-email" href={`mailto:${CONTACT_EMAIL}`}>
+              {CONTACT_EMAIL}
+            </a>
           </div>
         </header>
-
-        <section className="pj-section pj-contact" aria-label="email signup">
-          <ContactForm />
-        </section>
       </main>
     </SiteShell>
   );

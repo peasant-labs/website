@@ -1,0 +1,9 @@
+/* the page's one action: the address itself, large, on a full tap target */
+.ct-email {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-comfortable);
+  margin-block-start: var(--sp-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+}

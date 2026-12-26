@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   transpilePackages: ["@peasant-labs/fairtrade"],
   env: { NEXT_PUBLIC_ART_VERSIONS: artVersions() },
+  /* the two tools' own pages; the docs say what they said */
+  async redirects() {
+    return [
+      { source: "/projects/peasant", destination: "/docs", permanent: true },
+      { source: "/projects/village", destination: "/docs", permanent: true },
+    ];
+  },
 };
 
 const withMDX = createMDX({

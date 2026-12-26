@@ -43,31 +43,12 @@ function LinkIcon({ kind }: { kind: PersonLinkKind }) {
 /* a site of the person's own reads as words; a profile or an address is its icon */
 const TEXT_LINKS: readonly PersonLinkKind[] = ["website", "newsletter"];
 
-/* the person's portrait, or until there is one a square holding their initials */
-function Portrait({ person }: { person: Person }) {
-  if (person.photo) {
-    // eslint-disable-next-line @next/next/no-img-element -- a small square portrait needs no optimisation
-    return <img className="ab-portrait" src={person.photo} alt="" width={96} height={96} />;
-  }
-  const initials = person.name
-    .split(" ")
-    .map((part) => part[0])
-    .filter((_, index, all) => index === 0 || index === all.length - 1)
-    .join("");
-  return (
-    <span className="ab-portrait ab-portrait-empty" aria-hidden="true">
-      {initials}
-    </span>
-  );
-}
-
-/* a person: their portrait, their name, the one line they give about themselves, and their own links */
+/* a person: their name, the one line they give about themselves, and their own links */
 function PersonCard({ person }: { person: Person }) {
   const words = person.links.filter((link) => TEXT_LINKS.includes(link.kind));
   const icons = person.links.filter((link) => !TEXT_LINKS.includes(link.kind));
   return (
     <li className="ab-person">
-      <Portrait person={person} />
       <h3 className="ab-person-name">{person.name}</h3>
       {person.role ? <p className="ab-person-role">{person.role}</p> : null}
       <ul className="ab-person-links" aria-label={`${person.name}'s links`}>
