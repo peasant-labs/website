@@ -117,7 +117,6 @@ test("every page ends with the footer's call to action", async ({ page }) => {
   for (const [path, installHref] of [
     ["/", cta.primary.landingHref],
     ["/about", cta.primary.href],
-    ["/projects", cta.primary.href],
   ] as const) {
     await page.goto(path);
     const band = page.locator("footer [data-footer-cta]");

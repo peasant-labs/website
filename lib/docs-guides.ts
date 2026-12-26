@@ -592,7 +592,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
           ]
         },
         {
-          "p": "Open the local app at [localhost:8690](http://localhost:8690). Browse your sessions and use search to look for a distinctive instruction or phrase from the work, such as permanent error. Nothing needs to be published."
+          "p": "Open the local app at [localhost:8690](http://localhost:8690). Browse your sessions and use search to look for a distinctive instruction or phrase from the work, such as permanent error. Search matches words, not meaning. Nothing needs to be published."
         },
         {
           "note": "Peasant can index source files that still exist. It cannot recover sessions your harness already deleted. [Indexing help](/docs#record) covers source locations and selection."

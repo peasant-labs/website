@@ -12,7 +12,7 @@ const headings = parse(readFileSync(resolve("testdata/pages/headings.yaml"), "ut
 };
 
 /*
- * The project, about and contact pages, checked on what a reader sees.
+ * The about and contact pages, checked on what a reader sees.
  */
 
 test("/contact is one email link, a full-size tap target on a phone, and asks for nothing", async ({ browser }) => {
@@ -42,21 +42,6 @@ test("/about says who we are, not that it will later, in sentence-case prose", a
   for (const person of await main.locator(".ab-person").all()) {
     await expect(person.locator(":scope > *").first()).toHaveClass("ab-person-name");
   }
-});
-
-test("on a phone every control on /projects is a full tap target", async ({ browser }) => {
-  const context = await browser.newContext(PHONE);
-  const page = await context.newPage();
-  await page.goto("/projects");
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("main a.btn, main button")]
-      // a term with a definition reads inline with its sentence; quoted transcripts are the viewer's own
-      .filter((control) => control.getClientRects().length && !control.matches(".term") && !control.closest("[data-transcript-demo], [inert]"))
-      .filter((control) => control.getBoundingClientRect().height < 44)
-      .map((control) => control.textContent?.trim() || control.getAttribute("aria-label")),
-  );
-  expect(small, "/projects has controls under 44px").toEqual([]);
-  await context.close();
 });
 
 test("every page's headings close their words by one measure, and a name in the reading face keeps its spaces", async ({ page }) => {

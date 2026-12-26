@@ -18,9 +18,10 @@ const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   transpilePackages: ["@peasant-labs/fairtrade"],
   env: { NEXT_PUBLIC_ART_VERSIONS: artVersions() },
-  /* the two tools' own pages; the docs say what they said */
+  /* the projects pages are gone; the docs say what they said. A browser carries an old #part along, and the docs open at the top. */
   async redirects() {
     return [
+      { source: "/projects", destination: "/docs", permanent: true },
       { source: "/projects/peasant", destination: "/docs", permanent: true },
       { source: "/projects/village", destination: "/docs", permanent: true },
     ];

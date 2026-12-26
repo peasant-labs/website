@@ -104,9 +104,9 @@ export function loadLandingFixture(): LandingFixture {
   if (root?.version !== 1) {
     throw new Error("testdata/landing/landing.yaml: expected version 1; update the loader with the fixture.");
   }
-  const requiredGraphs = ["landing-light", "landing-dark", "projects-light", "projects-dark"];
+  const requiredGraphs = ["landing-light", "landing-dark"];
   if (JSON.stringify(root.graphs?.map((graph) => graph.name)) !== JSON.stringify(requiredGraphs)) {
-    throw new Error("The graph fixture must retain both real viewer hosts in both themes.");
+    throw new Error("The graph fixture must retain the real viewer in both themes.");
   }
   const requiredHeroLayouts = ["phone-light", "phone-dark", "tablet-light", "tablet-dark", "laptop-dark", "desktop-light", "desktop-dark"];
   if (JSON.stringify(root.hero.layouts.map((layout) => layout.name)) !== JSON.stringify(requiredHeroLayouts)) {

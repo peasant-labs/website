@@ -69,6 +69,9 @@ export default function DocsHome() {
                 <Rich text={paragraph} />
               </p>
             ))}
+            <p>
+              <Rich text={install.source} />
+            </p>
           </section>
 
           <section className="dx-sec dx-prose" id={kickstart.id} aria-labelledby={`${kickstart.id}-title`}>
