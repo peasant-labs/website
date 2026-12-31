@@ -13,6 +13,13 @@ type SearchFixture = {
 };
 
 const anchors = parse(readFileSync(resolve("testdata/docs/anchors.yaml"), "utf8")) as AnchorsFixture;
+const llms = parse(readFileSync(resolve("testdata/docs/llms.yaml"), "utf8")) as {
+  path: string;
+  opens: string;
+  rules: string[];
+  headings: string[];
+  commands: string[];
+};
 const search = parse(readFileSync(resolve("testdata/docs/search.yaml"), "utf8")) as SearchFixture;
 const landing = parse(readFileSync(resolve("testdata/landing/landing.yaml"), "utf8")) as {
   posts: Array<{ slug: string }>;
@@ -40,6 +47,28 @@ test("the search index holds every docs page, every linked section and every pos
   }
   for (const post of landing.posts) expect(hrefs.has(`/blog/${post.slug}`), `${post.slug} is not indexed`).toBe(true);
   for (const doc of index.docs) expect(doc.text.length, `${doc.href} is indexed empty`).toBeGreaterThan(0);
+});
+
+test("the guide for agents holds its rules and names every docs page, linked section and command", async ({ page, request }) => {
+  const response = await request.get(llms.path);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/plain");
+  const text = await response.text();
+  expect(text.startsWith(llms.opens), text.slice(0, 200)).toBe(true);
+  for (const rule of llms.rules) expect(text).toContain(rule);
+  expect([...text.matchAll(/^## (.+)$/gm)].map((match) => match[1])).toEqual(llms.headings);
+
+  const links = [...text.matchAll(/^- \[(.+)\]\(https:\/\/peasantlabs\.org(\/[^)]*)\)/gm)].map((match) => ({ label: match[1]!, href: match[2]! }));
+  const hrefs = links.map(({ href }) => href);
+  for (const { path, ids } of anchors.pages) {
+    expect(hrefs).toContain(path);
+    if (path === "/docs") for (const id of ids) expect(hrefs).toContain(`${path}#${id}`);
+  }
+  for (const command of llms.commands) expect(links.map(({ label }) => label)).toContain(`\`${command}\``);
+
+  await page.goto("/docs");
+  const shown = await page.locator("#cli dt code").allTextContents();
+  expect(links.filter(({ href }) => href === "/docs#cli").slice(1).map(({ label }) => label)).toEqual(shown.map((command) => `\`${command}\``));
 });
 
 async function assertPhoneCommandWrap(page: Page, address: string) {

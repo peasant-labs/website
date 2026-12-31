@@ -1,0 +1,11 @@
+# /llms.txt, the plain-text guide for agents. Its lists come from the docs content, so this file
+# holds only what must always be in it: how it opens, the rules, and the headings of its lists.
+version: 1
+path: /llms.txt
+opens: "# peasant\n\n> the open-source commons for agent transcripts. "
+rules:
+  - Ask the person before you publish a session, share it, or make it public.
+  - The person signs in, in the browser.
+  - peasant sessions review --session <id>
+headings: [docs, sections of the overview, commands]
+commands: [peasant harvest, peasant sessions review, peasant village login, peasant village push]
