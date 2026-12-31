@@ -30,7 +30,7 @@ function art(name: string, alt: string, width: number, height: number): Art {
 export const HERO = {
   title: "the open-source commons for agent transcripts",
   titlePhrases: ["the open-source", "commons for", "agent transcripts"],
-  lede: "Share the sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
+  lede: "Share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
   primary: { label: "install peasant", href: "#install" },
   secondary: { label: "see a demo", href: "#session" },
   /* the film, silent, twenty-three seconds long and played over and over; the still is the frame it starts from */
