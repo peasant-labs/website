@@ -93,12 +93,8 @@ function print(board: HTMLCanvasElement, ratio: number): Prints | null {
   const style = getComputedStyle(board);
   const font = `${style.fontWeight} ${TYPE} ${style.fontFamily}`;
   // a pen takes its font smoothing from the page, and only while its canvas is in it
-  const write = () => {
-    board.after(sheet);
-    pen.font = font;
-    sheet.remove();
-  };
-  write();
+  board.after(sheet);
+  pen.font = font;
   const bar = pen.measureText("|");
   const aside = Math.ceil(CELL.x * ratio);
   const width = aside * 2 + Math.ceil(bar.width * ratio) + 2;
@@ -107,7 +103,7 @@ function print(board: HTMLCanvasElement, ratio: number): Prints | null {
   sheet.width = width * QUARTERS * 3;
   sheet.height = height * 9;
   // a new size gives the pen back its defaults
-  write();
+  pen.font = font;
   // the tokens themselves: `color` would still hold the old theme's ink while the page fades to the new one
   const inks = { near: "--field-near", far: "--field-far", ripe: "--field-ripe" };
   for (const kind of ["far", "near", "ripe"] as const) {
@@ -133,6 +129,7 @@ function print(board: HTMLCanvasElement, ratio: number): Prints | null {
       }
     }
   }
+  sheet.remove();
   return { sheet, ratio, half: bar.width / 2, width, height, aside, under };
 }
 
