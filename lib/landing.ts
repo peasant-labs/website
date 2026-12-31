@@ -20,7 +20,7 @@ function art(name: string, alt: string, width: number, height: number): Art {
 
 /*
  * The hero says the mission in the owner's words: the open-source commons for
- * agent transcripts. The lede says the one thing to do and why it is safe. The
+ * agent transcripts. The lede says what to do here and what it is good for. The
  * tags name the four promises the product stands on: a session is shared only
  * with the people its owner permits, peasant and village are Apache-2.0,
  * peasant reads six harnesses' sessions, and a published session stays credited
@@ -30,7 +30,7 @@ function art(name: string, alt: string, width: number, height: number): Art {
 export const HERO = {
   title: "the open-source commons for agent transcripts",
   titlePhrases: ["the open-source", "commons for", "agent transcripts"],
-  lede: "Share the sessions from your coding harness. Peasant hides secrets and personal details first.",
+  lede: "Share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
   primary: { label: "install peasant", href: "#install" },
   secondary: { label: "see a demo", href: "#session" },
   /* the film, silent, twenty-three seconds long and played over and over; the still is the frame it starts from */

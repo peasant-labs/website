@@ -169,6 +169,8 @@ export const DOCS_HOME = {
     body: [
       "Peasant keeps a key in `credentials.json` in your [config folder](#configuration).",
       "Or log in from the publish window: choose **continue with GitHub**.",
+      "An agent can start the command for you. You sign in yourself, in the browser, within 5 minutes.",
+      "The link it prints works only in a browser on the same computer. On a computer with no browser, you cannot log in.",
     ],
     logout: "To log this computer out and revoke its key on peasant online:",
     logoutCommand: "peasant village logout",
@@ -218,6 +220,10 @@ export const DOCS_HOME = {
       steps: [
         { text: "Log in to peasant online with GitHub.", commands: ["peasant village login"] },
         { text: "See what would be published, without uploading.", commands: ["peasant village push --dry-run"] },
+        {
+          text: "Review a session first. This looks for what redaction may have left in, such as credentials and other people's email addresses. It changes nothing.",
+          commands: ["peasant sessions review --session <id>"],
+        },
         { text: "Publish your selected sessions, redacted and private.", commands: ["peasant village push"] },
       ] satisfies readonly DocStep[],
       body: [
@@ -316,7 +322,9 @@ export const DOCS_HOME = {
     outro: "Antigravity CLI replaced Gemini CLI. Peasant reads Antigravity CLI sessions, but not older Gemini CLI ones.",
   },
 
-  // peasant docs/NETWORK.md; the redact engine's rules; internal/config/policy.go
+  // peasant docs/NETWORK.md; the redact engine's rules; internal/config/policy.go. The limits:
+  // internal/push/images.go and internal/sessionreview. Your own patterns: internal/config/config.go
+  // (CustomPattern) and the local app's settings page (CustomPatterns.tsx)
   redaction: {
     id: "redaction",
     title: "redaction",
@@ -341,6 +349,46 @@ export const DOCS_HOME = {
     caution:
       "Redaction is pattern matching, and it cannot promise it found everything. Leave out any session you do not want published.",
     server: "Peasant online also scans each transcript for secrets and refuses a publish that contains them.",
+    limits: {
+      id: "redaction-limits",
+      title: "what redaction does not catch",
+      intro: "Peasant looks for patterns in text. It does not know what a sentence means, so it leaves these in:",
+      items: [
+        "Names of people and places.",
+        "Private talk, such as health, money or opinions.",
+        "Faces, and text inside images.",
+      ],
+      notes: [
+        "An image you attach to a message is not published. An image a tool returned, such as a screenshot, is part of the transcript and can be published with it.",
+        "`peasant sessions review` does not look for names or look at images. Read the session yourself before you [publish](#publish) it.",
+      ],
+    },
+    ownPatterns: {
+      id: "own-patterns",
+      title: "hide your own words",
+      intro: "Peasant can also hide words it does not know, such as the code name of a project. In the local app:",
+      steps: [
+        "Open **settings** and find **redaction**.",
+        "Under **your own patterns**, choose **add a pattern**.",
+        "Fill in a name, a category, the pattern and what to replace it with. The pattern is a regular expression.",
+        "Choose **save pattern**.",
+      ],
+      fileIntro: "Or add it to `config.yaml` in your [config folder](#configuration):",
+      file: {
+        caption: "example pattern",
+        text: 'redaction:\n  custom_patterns:\n    - id: code-name\n      category: project\n      pattern: "(?i)bluefinch"\n      replacement: "<CODE_NAME>"',
+      },
+      keys: [
+        "`id`: a name you choose. Use each name once.",
+        "`category`: `secrets`, `pii`, `paths` or `project`.",
+        "`pattern`: a regular expression, in Go's syntax. `(?i)` ignores upper and lower case.",
+        "`replacement`: what to show instead. Leave it empty to remove the match.",
+      ],
+      notes: [
+        "Your patterns apply to what you publish from then on. A transcript that is already published does not change until you publish that session again.",
+        "They match text only, not what an image shows. They do not cover your labels and notes.",
+      ],
+    },
   },
 
   // village collective settings and handlers; peasant `village push --help`, `village auto --help`
@@ -381,7 +429,7 @@ export const DOCS_HOME = {
         items: [
           "**Private**: only you.",
           "**Shared**: set for you when you add a transcript to a collective.",
-          "**Public**: anyone can find and read it.",
+          "**Public**: anyone with the link can read it, without logging in. People who are logged in can also find it on the discover page. Search engines are asked not to list it.",
         ],
       },
       {
@@ -394,6 +442,32 @@ export const DOCS_HOME = {
         ],
       },
     ],
+    // village TranscriptHeaderActions, TranscriptEditDialog, ManageAccessDialog, TranscriptList and
+    // DeleteTranscript; peasant `village push --help` (--visibility)
+    takeBack: {
+      id: "take-back",
+      title: "take back a published transcript",
+      intro: "You can stop other people from reading it, or delete it. The session on your computer stays. Copies that people already downloaded stay with them.",
+      privateIntro: "To make it private, so that only you can read it:",
+      privateSteps: [
+        "Open the transcript on peasant online, then its **more** menu.",
+        "Choose **edit title**.",
+        "Under **visibility**, choose **private**. Then choose **save**.",
+      ],
+      terminal: "Or in the terminal. This covers its subagent sessions too. If the session changed since you published it, the new content is published as well.",
+      command: "peasant village push --session <id> --visibility private",
+      collective: "To take it back from one collective, choose **manage access** in the same menu and remove the collective.",
+      deleteIntro: "To delete it from peasant online:",
+      deleteSteps: [
+        "Open your account menu and choose **profile**.",
+        "Find the transcript in the list and choose its bin button, **delete transcript**.",
+        "Answer **yes**.",
+      ],
+      notes: [
+        "You cannot undo this, and no `peasant` command does it. Subagent sessions are transcripts of their own, so delete those too.",
+        "Publishing the session again puts it back online. Check your [automatic publishing](#auto-publish) rules first.",
+      ],
+    },
   },
 
   // peasant docs/cli/peasant_prune.md, cmd_prune.go, internal/store/prune.go; docs/KICKSTART.md
@@ -414,7 +488,7 @@ export const DOCS_HOME = {
       "`--dry-run` shows what would go; `--confirm` skips the question, for scripts.",
     ],
     notes: [
-      "Prune deletes nothing online: published transcripts stay.",
+      "Prune deletes nothing online: published transcripts stay. You can [take back a published transcript](#take-back) on peasant online.",
       "A saved selection never deletes. It only filters lists and search.",
       "`peasant kickstart --reset` also deletes the database and indexed files, along with your settings and key.",
     ],
@@ -427,7 +501,7 @@ export const DOCS_HOME = {
     title: "settings files",
     intro: "Peasant keeps its settings in `~/.config/peasant/`, or `$XDG_CONFIG_HOME/peasant/` when that is set:",
     files: [
-      "`config.yaml`: every setting.",
+      "`config.yaml`: every setting, with [your own redaction patterns](#own-patterns).",
       "`hooks.yaml`: the [automatic publishing](#auto-publish) rules.",
       "`credentials.json`: your peasant online key.",
     ],
@@ -446,6 +520,7 @@ export const DOCS_HOME = {
     id: "cli",
     title: "cli",
     intro: "These are the commands most people need. For any of them, run `peasant <command> --help`.",
+    agents: "An agent can run these commands for you, and can start the login. You sign in yourself, and you decide what is published.",
     commands: [
       { command: "peasant kickstart", does: "Set peasant up, then import your first sessions." },
       { command: "peasant harvest", does: "[Index](#record) the sessions on this computer." },
@@ -453,6 +528,7 @@ export const DOCS_HOME = {
       { command: "peasant web start", does: "Open the local app in your browser. It runs in that terminal until you press `ctrl+c`. `--background` keeps it running, and `peasant web stop` stops it." },
       { command: "peasant village login", does: "Log in to peasant online with GitHub." },
       { command: "peasant village logout", does: "Log out, and revoke this computer's key online." },
+      { command: "peasant sessions review", does: "Check sessions [before you publish](#publish) them. It changes nothing." },
       { command: "peasant village push", does: "Publish your selected sessions to peasant online." },
       {
         command: "peasant village auto",
