@@ -53,7 +53,6 @@ export const ABOUT = {
     people: [
       {
         name: "Nick Vincent",
-        role: "Assistant Professor, School of Computing Science, Simon Fraser University",
         links: [
           { kind: "website", label: "website", href: "https://www.nickmvincent.com/" },
           { kind: "newsletter", label: "data leverage newsletter", href: "https://dataleverage.substack.com/" },
