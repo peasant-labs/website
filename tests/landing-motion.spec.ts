@@ -330,8 +330,10 @@ for (const { name, width, colorScheme, file } of fixture.hero.layouts) {
     await page.setViewportSize({ width, height: 900 });
     await watchFilm(page);
     const requests = filmRequests(page);
+    const stills: string[] = [];
+    page.on("request", (request) => { if (request.url().includes("-still.webp")) stills.push(new URL(request.url()).pathname.split("/").at(-1)!); });
     const html = await (await page.request.get("/")).text();
-    expect(html, "the still is in the page itself").toContain("hero-film-still.webp");
+    expect(html, "the still is in the page itself").toContain(`hero-film-${colorScheme}-still.webp`);
     expect(html, "the film is not").not.toContain(".mp4");
 
     await page.goto("/");
@@ -343,7 +345,8 @@ for (const { name, width, colorScheme, file } of fixture.hero.layouts) {
     expect(before.width / before.height, "the film's place is held in its own shape").toBeCloseTo(16 / 9, 1);
     await expect(film).toHaveAttribute("data-film", "playing");
     await expect.poll(() => clockOf(film)).toBeGreaterThan(0.3);
-    expect(new Set(requests), "one file, the one for this width").toEqual(new Set([file]));
+    expect(new Set(requests), "one file, the one for this width and theme").toEqual(new Set([file]));
+    expect(new Set(stills), "one still, this theme's").toEqual(new Set([`hero-film-${colorScheme}-still.webp`]));
     expect(await placeOf(film)).toEqual(before);
     expect(await largestOf(page), "the page has arrived without the film").not.toContain("lp-film-video");
     expect(await shiftOf(page), "nothing on the page moved").toBeLessThan(0.01);
@@ -386,12 +389,84 @@ test("the hero's film holds while it is out of view, plays over and over, and st
   await expect(film).toHaveAttribute("data-film", "playing");
 });
 
+test("a change of theme changes the film at the same moment of it, playing or held", async ({ page }) => {
+  const requests = filmRequests(page);
+  await page.goto("/");
+  const film = page.locator(".lp-film");
+  await expect(film).toHaveAttribute("data-film", "playing");
+  await expect.poll(() => clockOf(film)).toBeGreaterThan(1);
+  // the film being watched is the last one: how far its clock ever leaves the wall's
+  const drift = page.evaluate(async () => {
+    const start = performance.now();
+    let from: number | null = null;
+    let most = 0;
+    while (performance.now() - start < 2500) {
+      const now = await new Promise(requestAnimationFrame);
+      const watched = [...document.querySelectorAll<HTMLVideoElement>(".lp-film-video")].at(-1)!;
+      const ahead = watched.currentTime - now / 1000;
+      from ??= ahead;
+      most = Math.max(most, Math.abs(ahead - from));
+      if (watched.readyState < 2) most = Infinity;
+    }
+    return most;
+  });
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!.click());
+  const light = film.locator('video[data-tone="light"]:not([data-stand-in])');
+  await expect(film.locator("video")).toHaveCount(1);
+  await expect(light).toHaveCount(1);
+  expect(await drift, "it neither stops nor jumps").toBeLessThan(fixture.hero.film.themeDrift);
+  await expect(film).toHaveAttribute("data-film", "playing");
+  expect(new Set(requests)).toEqual(new Set(["hero-film-dark.mp4", "hero-film-light.mp4"]));
+
+  await page.getByRole("button", { name: fixture.hero.film.pause }).click();
+  await expect(film).toHaveAttribute("data-film", "paused");
+  const held = await clockOf(film);
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!.click());
+  await expect(film.locator("video")).toHaveCount(1);
+  await expect(film.locator('video[data-tone="dark"]:not([data-stand-in])')).toHaveCount(1);
+  expect(await clockOf(film)).toBeCloseTo(held, 2);
+  expect(await film.locator("video").evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+});
+
+test("when the other theme's film does not come, the one being watched stays, turned round", async ({ page }) => {
+  await page.route("**/hero-film-light*.mp4*", (route) => route.abort());
+  await page.goto("/");
+  const film = page.locator(".lp-film");
+  await expect(film).toHaveAttribute("data-film", "playing");
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!.click());
+  const dark = film.locator('video[data-tone="dark"][data-stand-in]');
+  await expect(dark).toHaveCSS("filter", /invert/);
+  const before = await dark.evaluate((video: HTMLVideoElement) => video.currentTime);
+  await expect.poll(() => dark.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(before);
+  await expect(film).toHaveAttribute("data-film", "playing");
+});
+
+test("nothing that moves on the page is masked, filtered or blended", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".lp-film")).toHaveAttribute("data-film", "playing");
+  const costly = await page.evaluate((roots) => {
+    const found = new Set<string>();
+    const look = (element: Element) => {
+      const { maskImage, filter, backdropFilter, mixBlendMode } = getComputedStyle(element);
+      if (maskImage !== "none" || filter !== "none" || backdropFilter !== "none" || mixBlendMode !== "normal") found.add(element.className.toString() || element.tagName);
+    };
+    for (const root of roots) {
+      const top = document.querySelector(root);
+      if (!top) { found.add(`${root} is not on the page`); continue; }
+      for (const inside of [top, ...top.querySelectorAll("*")]) look(inside);
+      for (let around = top.parentElement; around; around = around.parentElement) look(around);
+    }
+    return [...found];
+  }, fixture.hero.film.plain);
+  expect(costly).toEqual([]);
+});
+
 test("reduced motion gets the still alone, and stops a film that is playing", async ({ page }) => {
   const requests = filmRequests(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/", { waitUntil: "networkidle" });
   const film = page.locator(".lp-film");
-  await expect(film.locator("img")).toBeVisible();
+  await expect(film.locator("img:visible")).toHaveCount(1);
   await expect(film).toHaveAttribute("data-film", "still");
   expect(requests, "the film is never fetched").toEqual([]);
   await expect(page.locator(".lp-film-hold"), "nothing moves, so there is nothing to stop").toHaveCount(0);
@@ -408,7 +483,7 @@ test("a film that cannot play leaves the still", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const film = page.locator(".lp-film");
   await expect(film).toHaveAttribute("data-film", "still");
-  await expect(film.locator("img")).toBeVisible();
+  await expect(film.locator("img:visible")).toHaveCount(1);
 });
 
 /** the field's picture as drawn: how much of it has ink, and a mark that changes with any stroke */
@@ -470,6 +545,50 @@ test("the hero's field leans toward the cursor and comes back to rest when it le
   await page.mouse.move(hero.x + hero.width * fixture.hero.cursor.x, Math.min(880, hero.y + hero.height * fixture.hero.cursor.y));
   await page.waitForTimeout(400);
   expect(await pictureOf(page), "reduced motion keeps it still").toEqual(rest);
+});
+
+test("a field at rest draws nothing, also under a cursor that rests", async ({ page }) => {
+  await page.addInitScript(() => {
+    // every stroke on a board of wheat, by the field it belongs to
+    const strokes: Record<string, number> = {};
+    Object.assign(window, { strokes });
+    const pens = CanvasRenderingContext2D.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+    for (const name of ["clearRect", "drawImage", "fillText", "fillRect", "fill", "stroke", "putImageData"]) {
+      const stroke = pens[name]!;
+      pens[name] = function (this: CanvasRenderingContext2D, ...args) {
+        const place = this.canvas.closest(".wheat")?.className;
+        if (place) strokes[place] = (strokes[place] ?? 0) + 1;
+        return stroke.apply(this, args);
+      };
+    }
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  /** how many strokes each field takes while the browser shows some frames */
+  const strokesOver = (frames: number) =>
+    page.evaluate(async (left) => {
+      const { strokes } = window as unknown as { strokes: Record<string, number> };
+      const before = { ...strokes };
+      for (let frame = 0; frame < left; frame += 1) await new Promise(requestAnimationFrame);
+      return Object.fromEntries(Object.entries(strokes).map(([place, count]) => [place, count - (before[place] ?? 0)]));
+    }, frames);
+  const still = { "wheat lp-field": 0, "wheat site-foot-field": 0 };
+
+  const hero = page.locator(".lp-field .wheat-board");
+  await expect(hero).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+  // both fields are in the count, so each was drawn at least once
+  expect(await strokesOver(fixture.hero.restFrames), "after it stood up").toEqual(still);
+
+  const box = (await page.locator(".lp-hero").boundingBox())!;
+  await page.mouse.move(box.x + box.width * fixture.hero.cursor.x, Math.min(880, box.y + box.height * fixture.hero.cursor.y));
+  await expect(hero).toHaveAttribute("data-field", "moving");
+  await expect(hero).toHaveAttribute("data-field", "still", { timeout: 8000 });
+  expect(await strokesOver(fixture.hero.restFrames), "under a cursor that rests").toEqual(still);
+
+  const foot = page.locator(".site-foot-field .wheat-board");
+  await foot.scrollIntoViewIfNeeded();
+  await expect(foot).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+  expect(await strokesOver(fixture.hero.restFrames), "in the footer").toEqual(still);
 });
 
 test("the hero's field is still at once for reduced motion, and follows the theme and the width", async ({ page }) => {
