@@ -1,6 +1,7 @@
 import { GetStarted } from "@/components/landing/get-started";
 import { Art } from "@/components/art";
 import {
+  DocCaptionedCommand,
   DocCommand,
   DocCommands,
   DocHead,
@@ -223,6 +224,23 @@ export default function DocsHome() {
             ))}
             <DocNote>{redaction.caution}</DocNote>
             <p>{redaction.server}</p>
+            <h3 id={redaction.limits.id}>{redaction.limits.title}</h3>
+            <p>{redaction.limits.intro}</p>
+            <DocList items={redaction.limits.items} />
+            <Paragraphs items={redaction.limits.notes} />
+            <h3 id={redaction.ownPatterns.id}>{redaction.ownPatterns.title}</h3>
+            <p>{redaction.ownPatterns.intro}</p>
+            <DocList items={redaction.ownPatterns.steps} ordered />
+            <p>
+              <Rich text={redaction.ownPatterns.fileIntro} />
+            </p>
+            <DocCaptionedCommand
+              caption={redaction.ownPatterns.file.caption}
+              command={redaction.ownPatterns.file.text}
+              shell={false}
+            />
+            <DocList items={redaction.ownPatterns.keys} />
+            <Paragraphs items={redaction.ownPatterns.notes} />
           </section>
 
           <section className="dx-sec dx-prose" id={access.id} aria-labelledby={`${access.id}-title`}>
@@ -238,6 +256,18 @@ export default function DocsHome() {
                 </div>
               ))}
             </dl>
+            <h3 id={access.takeBack.id}>{access.takeBack.title}</h3>
+            <p>{access.takeBack.intro}</p>
+            <p>{access.takeBack.privateIntro}</p>
+            <DocList items={access.takeBack.privateSteps} ordered />
+            <p>{access.takeBack.terminal}</p>
+            <DocCommand command={access.takeBack.command} />
+            <p>
+              <Rich text={access.takeBack.collective} />
+            </p>
+            <p>{access.takeBack.deleteIntro}</p>
+            <DocList items={access.takeBack.deleteSteps} ordered />
+            <Paragraphs items={access.takeBack.notes} />
           </section>
 
           <section className="dx-sec dx-prose" id={prune.id} aria-labelledby={`${prune.id}-title`}>
@@ -263,6 +293,7 @@ export default function DocsHome() {
             <p>
               <Rich text={cli.intro} />
             </p>
+            <p>{cli.agents}</p>
             <dl className="dx-ref">
               {cli.commands.map((row) => (
                 <div key={row.command}>

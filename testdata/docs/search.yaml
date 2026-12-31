@@ -5,6 +5,8 @@ cases:
   - { query: kickstart, href: "/docs#kickstart" }
   - { query: invite by github username, href: "/docs/guides/evals#invite" }
   - { query: prune, href: "/docs#prune" }
+  - { query: custom_patterns, href: "/docs#own-patterns" }
+  - { query: delete transcript, href: "/docs#take-back" }
   - { query: peasant attach, href: "/docs/guides/reviews#attach" }
   - { query: sign out everywhere, href: "/docs#sign-in" }
   - { query: walled gardens, href: "/blog/reclaiming-data-autonomy-as-a-peasant" }

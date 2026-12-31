@@ -37,6 +37,15 @@ const QUICKSTART_WORDS = [INSTALL.platforms, INSTALL.terminal, INSTALL.harness.p
 
 const SKIP = new Set(["id", "toc", "title", "brand", "category", "href", "art"]);
 
+type Part = Readonly<{ id: string; title: string }>;
+
+/** a part of a section with an address of its own: it has an id and a title */
+const isPart = (value: unknown): value is Part =>
+  typeof value === "object" && value !== null && "id" in value && "title" in value;
+
+/** a section's parts, in reading order */
+export const partsOf = (section: object): readonly Part[] => Object.values(section).filter(isPart);
+
 /** every string under a value, in order; `title` keys are collected as headings instead */
 function collect(value: unknown, words: string[], headings: string[]) {
   if (typeof value === "string") {
@@ -49,6 +58,7 @@ function collect(value: unknown, words: string[], headings: string[]) {
   }
   if (value && typeof value === "object") {
     for (const [key, item] of Object.entries(value)) {
+      if (isPart(item)) continue; // indexed at its own address
       if (key === "title" && typeof item === "string") headings.push(item);
       else if (!SKIP.has(key)) collect(item, words, headings);
     }
@@ -85,6 +95,17 @@ export function buildSearchIndex(): SearchIndex {
       text: words.join(" "),
       href: `/docs#${section.id}`,
     });
+    for (const part of partsOf(section)) {
+      const partWords: string[] = [];
+      collect(part, partWords, []);
+      docs.push({
+        id: `/docs#${part.id}`,
+        page: DOCS_HOME.title,
+        heading: part.title,
+        text: partWords.join(" "),
+        href: `/docs#${part.id}`,
+      });
+    }
   }
 
   // the guides: the header, then each step

@@ -4,7 +4,7 @@
 version: 1
 pages:
   - path: /docs
-    ids: [quickstart, install, kickstart, record, sign-in, publish, auto-publish, code-map, changes, agents, redaction, access, prune, configuration, cli]
+    ids: [quickstart, install, kickstart, record, sign-in, publish, auto-publish, code-map, changes, agents, redaction, redaction-limits, own-patterns, access, take-back, prune, configuration, cli]
   - path: /docs/guides/evals
     ids: [task, score, collective, install, invite, publish, approve, pull, inspect]
   - path: /docs/guides/reviews
