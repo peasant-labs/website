@@ -33,17 +33,20 @@ export const HERO = {
   lede: "Share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
   primary: { label: "install peasant", href: "#install" },
   secondary: { label: "see a demo", href: "#session" },
-  /* the film, silent, twenty-three seconds long and played over and over; the still is the frame it starts from */
+  /*
+   * The film, silent, twenty-three seconds long and played over and over; the still is the frame it starts from. It is
+   * drawn once per theme, on that theme's own ground, so the page has no colours to work out while it plays.
+   */
   film: {
     label:
       "A Claude Code session opens in Peasant. The key in it is hidden, then the session is published and shared with a collective.",
     pause: "pause the film",
     play: "play the film",
-    still: "/art/hero-film-still.webp",
-    wide: "/art/hero-film.mp4",
-    small: "/art/hero-film-small.mp4",
-    width: 1280,
-    height: 720,
+    still: { dark: "/art/hero-film-dark-still.webp", light: "/art/hero-film-light-still.webp" },
+    wide: { dark: "/art/hero-film-dark.mp4", light: "/art/hero-film-light.mp4" },
+    small: { dark: "/art/hero-film-dark-small.mp4", light: "/art/hero-film-light-small.mp4" },
+    width: 1600,
+    height: 900,
   },
 } as const;
 

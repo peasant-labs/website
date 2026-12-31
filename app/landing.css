@@ -80,11 +80,44 @@
   text-wrap: balance;
 }
 
+/*
+ * What moves on the page never carries a mask, a filter or a blend: the browser
+ * would draw it apart from the page and put it back on every frame, and the
+ * page would scroll in steps. The page's own colour lies over an edge instead,
+ * and looks the same.
+ */
+.lp-agents::after,
+.wheat::after,
+.lp-film::before,
+.lp-film::after {
+  --page: var(--canvas);
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* a printer leaves backgrounds out unless told, and would print the edges hard */
+  print-color-adjust: exact;
+}
+
+@media (forced-colors: active) {
+  .lp-agents::after,
+  .wheat::after,
+  .lp-film::before,
+  .lp-film::after {
+    --page: Canvas;
+  }
+}
+
 /* the agents peasant reads, drifting under the hero and fading out at both edges */
 .lp-agents {
+  position: relative;
   overflow: hidden;
   padding-block: var(--sp-6);
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.lp-agents::after {
+  background: linear-gradient(to right, var(--page), transparent 12%, transparent 88%, var(--page));
 }
 
 .lp-agents-track {
@@ -140,8 +173,8 @@
 }
 
 /* reduced motion: one still row, wrapped and centred */
-.lp-agents[data-static="true"] {
-  mask-image: none;
+.lp-agents[data-static="true"]::after {
+  content: none;
 }
 
 .lp-agents[data-static="true"] .lp-agents-track {
@@ -270,32 +303,46 @@
 .lp-field {
   position: absolute;
   inset: 0;
-  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 70%, transparent);
+}
+
+.lp-field::after {
+  background: linear-gradient(to bottom, var(--page), transparent 14%, transparent 70%, var(--page));
 }
 
 /*
  * The film has no frame. It stands on the page's own colour, and that ground
- * and the film fade out at every side, so the wheat comes up to it
- * softly and never shows through its middle. Its blacks are pressed down to
- * nothing and take the page's colour (lighten keeps whichever is lighter). Its
- * place is held in its own shape before anything loads. The light theme turns
- * it to ink on paper: light for dark, with the hues turned back so its amber
- * stays amber.
+ * fades out at every side, so the wheat comes up to it softly and never shows
+ * through its middle. The film stands where the ground is whole, and the page's
+ * colour lies over its edges, so they fade into it. The film is drawn on that
+ * colour, one file per theme. Its place is held in its own shape before
+ * anything loads.
  */
 .lp-film {
-  /* the ground is whole before the film is, so no stalk crosses the film's own words */
-  --ground: transparent, rgb(0 0 0 / 30%) 2%, rgb(0 0 0 / 80%) 5%, #000 8%, #000 92%, rgb(0 0 0 / 80%) 95%, rgb(0 0 0 / 30%) 98%, transparent;
-  --fade: transparent 3%, rgb(0 0 0 / 15%) 7%, rgb(0 0 0 / 60%) 11%, #000 16%, #000 84%, rgb(0 0 0 / 60%) 89%, rgb(0 0 0 / 15%) 93%, transparent 97%;
+  /* how far inside the ground the film begins, from every side */
+  --in: 8%;
 
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   max-width: 58rem;
   margin: 0 auto;
   aspect-ratio: 16 / 9;
-  background: var(--canvas);
+}
+
+/* the ground is whole before the film is, so no stalk crosses the film's own words. It never moves, so its mask costs nothing */
+.lp-film::before {
+  --ground: transparent, rgb(0 0 0 / 30%) 2%, rgb(0 0 0 / 80%) 5%, #000 8%, #000 92%, rgb(0 0 0 / 80%) 95%, rgb(0 0 0 / 30%) 98%, transparent;
+
+  background: var(--page);
   mask-image: linear-gradient(to right, var(--ground)), linear-gradient(to bottom, var(--ground));
   mask-composite: intersect;
+}
+
+.lp-film::after {
+  --thin: color-mix(in srgb, var(--page) 40%, transparent);
+  --edge: var(--page), var(--thin) 3.57%, transparent 9.52%, transparent 90.48%, var(--thin) 96.43%, var(--page);
+
+  inset: var(--in);
+  background: linear-gradient(to right, var(--edge)), linear-gradient(to bottom, var(--edge));
 }
 
 .lp-film-still,
@@ -306,16 +353,20 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  mix-blend-mode: lighten;
-  filter: contrast(1.2) brightness(1.2);
-  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
-  mask-composite: intersect;
+  /* a straight cut, which costs nothing; the film has only its ground beyond it */
+  clip-path: inset(var(--in));
   transition: opacity var(--dur-3) ease;
 }
 
-:root[data-theme="light"] :is(.lp-film-still, .lp-film-video) {
-  mix-blend-mode: multiply;
-  filter: contrast(1.2) invert(1) hue-rotate(180deg) brightness(1.06);
+/* one still per theme, as every picture on the page */
+:root[data-theme="light"] .lp-film-still[data-tone="dark"]:not([data-stand-in]),
+:root:not([data-theme="light"]) .lp-film-still[data-tone="light"]:not([data-stand-in]) {
+  display: none;
+}
+
+/* the other theme's picture, turned round, for the moment it takes this theme's to arrive */
+[data-stand-in] {
+  filter: invert(1) hue-rotate(180deg) brightness(1.06);
 }
 
 /* the film's one button, in the corner its faded edge leaves empty */
@@ -2441,9 +2492,13 @@
 }
 
 .site-foot-field {
+  position: relative;
   height: 15rem;
   margin-block-start: var(--sp-6);
-  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 60%, transparent);
+}
+
+.site-foot-field::after {
+  background: linear-gradient(to bottom, var(--page), transparent 20%, transparent 60%, var(--page));
 }
 
 @media (max-width: 22rem) {

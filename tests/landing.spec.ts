@@ -1042,7 +1042,7 @@ test("the selected landing sections share an open ground and coherent responsive
         view: document.documentElement.clientWidth,
         heroWords: rect(".lp-hero-words"), field: rect(".lp-field"), film: rect(".lp-film"), agents: rect(".lp-agents"),
         open: [".lp-field", ".lp-vision-inner"].map(unframed),
-        filmFrame: (({ outlineStyle, borderTopWidth, maskImage }) => ({ outlineStyle, borderTopWidth, faded: maskImage.split("linear-gradient").length - 1 }))(getComputedStyle(document.querySelector(".lp-film")!)),
+        filmFrame: (({ outlineStyle, borderTopWidth, maskImage }) => ({ outlineStyle, borderTopWidth, faded: maskImage.split("linear-gradient").length - 1 }))(getComputedStyle(document.querySelector(".lp-film")!, "::before")),
         missionWords: rect("#vision-line"), missionArt: rect(".lp-vision-art"),
         fields: [...document.querySelectorAll("#content .wheat, footer .wheat")].map((field) => field.className),
         story: [...document.querySelectorAll(".lp-vision-story")].map((words) => words.getBoundingClientRect().toJSON()),

@@ -35,13 +35,13 @@ hero:
   ledeWidths: [1440, 768, 390, 360]
   # the words in one centred column, then the film before the field; a phone gets the small file
   layouts:
-    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
-    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
-    - { name: tablet-light, width: 768, colorScheme: light, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-light-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
+    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-dark-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
+    - { name: tablet-light, width: 768, colorScheme: light, file: hero-film-light.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film-light.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
   # the film: a still in the page, the film once the page has loaded. Its accessible name tells what happens in it, in
   # these words.
   film:
@@ -58,9 +58,17 @@ hero:
     around: 32
     # what each file may weigh, in bytes
     budgets:
-      - { file: hero-film-still.webp, max: 40000 }
-      - { file: hero-film.mp4, max: 700000 }
-      - { file: hero-film-small.mp4, max: 400000 }
+      - { file: hero-film-dark-still.webp, max: 40000 }
+      - { file: hero-film-dark.mp4, max: 700000 }
+      - { file: hero-film-dark-small.mp4, max: 400000 }
+      - { file: hero-film-light-still.webp, max: 40000 }
+      - { file: hero-film-light.mp4, max: 700000 }
+      - { file: hero-film-light-small.mp4, max: 400000 }
+    # what moves: nothing in these, or around them, may carry a mask, a filter or a blend, which the browser would
+    # work out again on every frame
+    plain: [.lp-hero-stage, .lp-agents, .site-foot-field]
+    # how far the film may be from its own moment when the theme changes under it, in seconds
+    themeDrift: 0.15
   # the field stands still for good by now, in milliseconds
   settledBy: 5000
   # how many frames the browser shows while nothing may be drawn on a field at rest
