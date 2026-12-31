@@ -63,6 +63,8 @@ hero:
       - { file: hero-film-small.mp4, max: 400000 }
   # the field stands still for good by now, in milliseconds
   settledBy: 5000
+  # how many frames the browser shows while nothing may be drawn on a field at rest
+  restFrames: 40
   # after that it moves only with the reader's cursor: where the cursor rests, as shares of the hero's width and height
   cursor: { x: 0.8, y: 0.8 }
   primary: { label: install peasant, target: install }

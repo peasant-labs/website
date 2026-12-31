@@ -472,6 +472,50 @@ test("the hero's field leans toward the cursor and comes back to rest when it le
   expect(await pictureOf(page), "reduced motion keeps it still").toEqual(rest);
 });
 
+test("a field at rest draws nothing, also under a cursor that rests", async ({ page }) => {
+  await page.addInitScript(() => {
+    // every stroke on a board of wheat, by the field it belongs to
+    const strokes: Record<string, number> = {};
+    Object.assign(window, { strokes });
+    const pens = CanvasRenderingContext2D.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+    for (const name of ["clearRect", "drawImage", "fillText", "fillRect", "fill", "stroke", "putImageData"]) {
+      const stroke = pens[name]!;
+      pens[name] = function (this: CanvasRenderingContext2D, ...args) {
+        const place = this.canvas.closest(".wheat")?.className;
+        if (place) strokes[place] = (strokes[place] ?? 0) + 1;
+        return stroke.apply(this, args);
+      };
+    }
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  /** how many strokes each field takes while the browser shows some frames */
+  const strokesOver = (frames: number) =>
+    page.evaluate(async (left) => {
+      const { strokes } = window as unknown as { strokes: Record<string, number> };
+      const before = { ...strokes };
+      for (let frame = 0; frame < left; frame += 1) await new Promise(requestAnimationFrame);
+      return Object.fromEntries(Object.entries(strokes).map(([place, count]) => [place, count - (before[place] ?? 0)]));
+    }, frames);
+  const still = { "wheat lp-field": 0, "wheat site-foot-field": 0 };
+
+  const hero = page.locator(".lp-field .wheat-board");
+  await expect(hero).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+  // both fields are in the count, so each was drawn at least once
+  expect(await strokesOver(fixture.hero.restFrames), "after it stood up").toEqual(still);
+
+  const box = (await page.locator(".lp-hero").boundingBox())!;
+  await page.mouse.move(box.x + box.width * fixture.hero.cursor.x, Math.min(880, box.y + box.height * fixture.hero.cursor.y));
+  await expect(hero).toHaveAttribute("data-field", "moving");
+  await expect(hero).toHaveAttribute("data-field", "still", { timeout: 8000 });
+  expect(await strokesOver(fixture.hero.restFrames), "under a cursor that rests").toEqual(still);
+
+  const foot = page.locator(".site-foot-field .wheat-board");
+  await foot.scrollIntoViewIfNeeded();
+  await expect(foot).toHaveAttribute("data-field", "still", { timeout: fixture.hero.settledBy + 1500 });
+  expect(await strokesOver(fixture.hero.restFrames), "in the footer").toEqual(still);
+});
+
 test("the hero's field is still at once for reduced motion, and follows the theme and the width", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 900 });
