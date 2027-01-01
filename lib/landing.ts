@@ -232,7 +232,7 @@ export const USE_CASES = {
         },
         {
           text: "host it yourself",
-          detail: "Run peasant online on your own servers, so your transcripts never leave infrastructure you control.",
+          detail: "Run village, the app you publish to, on your own servers, so your transcripts never leave infrastructure you control.",
           icon: "company",
           art: capabilityArt("uc-door", "an arched door with an amber note pinned to it"),
         },

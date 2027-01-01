@@ -155,7 +155,7 @@ useCases:
       capabilities: ["start a private collective", "host it yourself"]
       details:
         - "Create a private collective for your development team, class or lab."
-        - "Run peasant online on your own servers, so your transcripts never leave infrastructure you control."
+        - "Run village, the app you publish to, on your own servers, so your transcripts never leave infrastructure you control."
       # each capability's own picture, in caption order: public/art/<name>-light.png and -dark.png
       pictures: [uc-chest, uc-door]
 how:
@@ -248,7 +248,7 @@ session:
   # what the sample carries so a card can show its figures: the prompt count equals the user turns, the token
   # total sits on the session, and no turn carries a usage count of its own
   figures: { model: claude-opus-5-5, inputSubmissionCount: 5, totalTokens: 52600 }
-  # the transcript browser's own tabs, as online's transcript page shows them
+  # the transcript browser's own tabs, as village's transcript page shows them
   tabs: [highlights, full trace, diffs, files, annotations]
   # placeholders the redaction engine writes, visible in the transcript
   markers: ["<USER>", "<AWS_ACCESS_KEY>", "<EMAIL>"]

@@ -115,7 +115,7 @@ export const EVALS_GUIDE: GuideData = {
       body: [
         {
           ol: [
-            "On peasant online, open **collectives** and choose **new collective**.",
+            "On village, where you publish transcripts, open **collectives** and choose **new collective**.",
             "Name it duration-eval and describe the fixed task, contribution rules and intended use.",
             "Set **who can publish** to **curated**, so each transcript waits for your approval.",
             "Set **who can read** to **members only**.",
@@ -165,7 +165,7 @@ export const EVALS_GUIDE: GuideData = {
           ],
         },
         {
-          p: "The session then waits for your approval, because the collective is curated. They see it on their peasant online home under **waiting for approval**.",
+          p: "The session then waits for your approval, because the collective is curated. They see it on their village home under **waiting for approval**.",
         },
         {
           note: "Redaction runs on each contributor's computer before anything is sent. Credentials, emails, phone numbers and usernames in file paths are replaced with placeholders. Names of people and projects stay, so read a session over before you publish it.",
@@ -287,7 +287,7 @@ export const REVIEWS_GUIDE: GuideData = {
         {
           ol: [
             "Open the collective's settings and choose **connect github** to install the GitHub app.",
-            "Back on peasant online, under **github orgs**, choose **manage**.",
+            "Back on village (where you publish transcripts), under **github orgs**, choose **manage**.",
             "Pick the repositories and save.",
           ],
         },
@@ -301,7 +301,7 @@ export const REVIEWS_GUIDE: GuideData = {
       body: [
         { p: "In the same settings, under **pull requests**, turn on **show transcripts on pull requests**." },
         {
-          p: "Peasant online then adds one `peasant / prompts` check and one comment to pull requests in the linked repositories. The comment lists which commits have transcripts.",
+          p: "Village then adds one `peasant / prompts` check and one comment to pull requests in the linked repositories. The comment lists which commits have transcripts.",
         },
         { p: "The comment is updated in place, and the check never blocks merging." },
       ],
@@ -333,15 +333,15 @@ export const REVIEWS_GUIDE: GuideData = {
         {
           ol: [
             "Comment `/peasant attach` on the pull request.",
-            "Peasant online replies with how many of your transcripts match, and a link.",
+            "Village replies with how many of your transcripts match, and a link.",
             "Open the link and choose **attach**.",
           ],
         },
         {
-          p: "Until one of your transcripts matches, the pull request waits in **pull requests** on peasant online. Publishing a session behind one of its commits links it with no click.",
+          p: "Until one of your transcripts matches, the pull request waits in **pull requests** on village. Publishing a session behind one of its commits links it with no click.",
         },
         {
-          p: "To skip the comment, turn on **link my transcripts to my pull requests automatically** in your own settings on peasant online, under **pull requests**. It is off by default, and covers the repositories your collectives link.",
+          p: "To skip the comment, turn on **link my transcripts to my pull requests automatically** in your own settings on village, under **pull requests**. It is off by default, and covers the repositories your collectives link.",
         },
         {
           note: "A transcript links only when one of its recorded commits is in the pull request; a matching branch name is not enough. Linking never changes who can read a transcript.",
@@ -354,14 +354,14 @@ export const REVIEWS_GUIDE: GuideData = {
       toc: "review",
       body: [
         {
-          p: "The comment counts the transcripts and the commits they trace. It links to the pull request's page on peasant online.",
+          p: "The comment counts the transcripts and the commits they trace. It links to the pull request's page on village.",
         },
         {
           p: "That page shows how many commits are traced, with the transcripts on the left and their prompts on the right. `j` and `k` move between them.",
         },
         { p: "Each reviewer sees only the transcripts they can read, so reviewers should be members of the collective." },
         { ol: [
-          "Start with the diff and identify the permanent-error branch. Open the peasant / prompts check or its comment, then the linked PR page on peasant online.",
+          "Start with the diff and identify the permanent-error branch. Open the peasant / prompts check or its comment, then the linked PR page on village.",
           "Open the transcript associated with the fix commit. Find the original instruction and the agent's decision about which failures can retry.",
           "Expand the tool calls that ran the regression tests. Check the command, output and whether it tested both permanent and temporary failures. An agent saying tests passed is weaker evidence than the recorded tool output.",
           "Compare the final diff with that evidence and run the repository's checks yourself. Leave findings on the GitHub PR with the transcript link and the relevant commit."
@@ -493,7 +493,7 @@ export const ONBOARDING_GUIDE: GuideData = {
           "ol": [
             "Read the PR description and the final diff before opening the transcript.",
             "Write down a question: why does a permanent error stop the loop, and what test protects that decision?",
-            "Open the peasant / prompts check or comment, then its linked PR page on peasant online."
+            "Open the peasant / prompts check or comment, then its linked PR page on village, where transcripts are published."
           ]
         },
         {
@@ -661,7 +661,7 @@ export const FIND_SESSIONS_GUIDE: GuideData = {
             "Check the saved project selection with peasant config. Selection scopes discovery and lists; it does not erase already-stored sessions.",
             "Check that the harness is turned on in the local app's settings and that its saved files exist. For a custom source folder, follow [index sessions](/docs#record).",
             "Run harvest again after the harness writes more of its transcript. Importing an active session does not make later turns appear without another import.",
-            "A transcript pulled from peasant online is separate: use peasant village transcripts list --local and peasant village transcripts context <transcript-id> instead."
+            "A transcript pulled from village, where people publish transcripts, is separate: use peasant village transcripts list --local and peasant village transcripts context <transcript-id> instead."
           ]
         }
       ]

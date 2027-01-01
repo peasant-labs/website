@@ -7,14 +7,14 @@ import type { RedactionCategory } from "@peasant-labs/fairtrade/ui";
  * place to land here:
  *   - peasant: README, docs/KICKSTART.md, docs/NETWORK.md, docs/pull.md,
  *     docs/cli/*.md (the generated `--help` text), internal/ingest/adapter.go
- *   - village (peasant online): the collective, settings, review and
+ *   - village: the collective, settings, review and
  *     pull-request pages
  *   - peasant-plugins: README (the Claude Code plugin)
  *   - this repository: scripts/install.sh and scripts/install.ps1
  *
  * The copy is written to be scanned: one idea per paragraph, procedures as
  * numbered steps, and commands in their own blocks. The hosted app is
- * "peasant online" in prose and peasant in your browser "the local app"; "village" stays only in commands and paths.
+ * "village" in prose and peasant in your browser "the local app".
  *
  * Every section id here is a public address: the online and local apps link
  * to them instead of teaching how-to in the app. Add ids freely; never rename
@@ -111,7 +111,7 @@ export const DOCS_HOME = {
     ],
     // the LICENSE file of each repository
     source:
-      "[Peasant](https://github.com/peasant-labs/peasant), [peasant online](https://github.com/peasant-labs/village) and the [schema](https://github.com/peasant-labs/schema) they share are open source, under Apache-2.0.",
+      "[Peasant](https://github.com/peasant-labs/peasant), [village](https://github.com/peasant-labs/village) (where you publish transcripts) and the [schema](https://github.com/peasant-labs/schema) they share are open source, under Apache-2.0.",
   },
 
   // peasant docs/KICKSTART.md; internal/onboarding/setup.go (the three steps, terminal and browser)
@@ -122,14 +122,14 @@ export const DOCS_HOME = {
     intro:
       "Run it once and choose where to set up: in your browser or in the terminal. Both ask the same three things:",
     steps: [
-      "**How you'll use peasant**: on this computer only, or with peasant online.",
+      "**How you'll use peasant**: on this computer only, or with village.",
       "**Import & privacy**: whether sessions on new Git branches come in by themselves, what peasant hides and, if you use Claude Code, how long it keeps its sessions.",
       "**Review & save**.",
     ],
     after: [
       "**First sessions** (optional): choose what to import now. What you leave out stays out. Choose it any time in settings.",
       "If you skip that, the next `peasant harvest` follows the choice you saved before. With none saved, it imports every session.",
-      "You only need to [log in to peasant online](#sign-in) to share sessions with others.",
+      "You only need to [log in to village](#sign-in) to share sessions with others.",
     ],
     never:
       "Setup never publishes and never installs a git hook. It does not install the Claude Code plugin.",
@@ -163,7 +163,7 @@ export const DOCS_HOME = {
   signIn: {
     id: "sign-in",
     toc: "log in",
-    title: "log in to peasant online",
+    title: "log in to village",
     intro: "Log in with GitHub to share your sessions with others:",
     command: "peasant village login",
     body: [
@@ -172,9 +172,9 @@ export const DOCS_HOME = {
       "An agent can start the command for you. You sign in yourself, in the browser, within 5 minutes.",
       "The link it prints works only in a browser on the same computer. On a computer with no browser, you cannot log in.",
     ],
-    logout: "To log this computer out and revoke its key on peasant online:",
+    logout: "To log this computer out and revoke its key on village:",
     logoutCommand: "peasant village logout",
-    note: "**log out** in the local app's settings removes the key from this computer only. To log out every computer, use **sign out everywhere** in your settings on peasant online, under **connections**.",
+    note: "**log out** in the local app's settings removes the key from this computer only. To log out every computer, use **sign out everywhere** in your settings on village, under **connections**.",
   },
 
   // peasant-plugins README; peasant `open --help`; fairtrade Publish (the publish window)
@@ -183,7 +183,7 @@ export const DOCS_HOME = {
     title: "publish a session",
     before: [
       "Before you publish: [install peasant](#quickstart), run [kickstart](#kickstart) and [log in](#sign-in).",
-      "Read [peasant online's privacy notice](https://village.peasantlabs.org/privacy).",
+      "Read [village's privacy notice](https://village.peasantlabs.org/privacy).",
     ],
     claude: {
       title: "from claude code",
@@ -218,7 +218,7 @@ export const DOCS_HOME = {
     terminal: {
       title: "from the terminal",
       steps: [
-        { text: "Log in to peasant online with GitHub.", commands: ["peasant village login"] },
+        { text: "Log in to village with GitHub.", commands: ["peasant village login"] },
         { text: "See what would be published, without uploading.", commands: ["peasant village push --dry-run"] },
         {
           text: "Review a session first. This looks for what redaction may have left in, such as credentials and other people's email addresses. It changes nothing.",
@@ -228,7 +228,7 @@ export const DOCS_HOME = {
       ] satisfies readonly DocStep[],
       body: [
         "The labels you added to a session go with it. With `--session <id>`, its subagent sessions go too, unless you add `--without-subagents`.",
-        "The unscoped push above does not pick collectives. Add them in the publish window, or on peasant online from the transcript's **manage access**.",
+        "The unscoped push above does not pick collectives. Add them in the publish window, or on village from the transcript's **manage access**.",
       ],
       flagsIntro: "Useful flags:",
       flags: [
@@ -348,7 +348,7 @@ export const DOCS_HOME = {
     ],
     caution:
       "Redaction is pattern matching, and it cannot promise it found everything. Leave out any session you do not want published.",
-    server: "Peasant online also scans each transcript for secrets and refuses a publish that contains them.",
+    server: "Village also scans each transcript for secrets and refuses a publish that contains them.",
     limits: {
       id: "redaction-limits",
       title: "what redaction does not catch",
@@ -450,14 +450,14 @@ export const DOCS_HOME = {
       intro: "You can stop other people from reading it, or delete it. The session on your computer stays. Copies that people already downloaded stay with them.",
       privateIntro: "To make it private, so that only you can read it:",
       privateSteps: [
-        "Open the transcript on peasant online, then its **more** menu.",
+        "Open the transcript on village, then its **more** menu.",
         "Choose **edit title**.",
         "Under **visibility**, choose **private**. Then choose **save**.",
       ],
       terminal: "Or in the terminal. This covers its subagent sessions too. If the session changed since you published it, the new content is published as well.",
       command: "peasant village push --session <id> --visibility private",
       collective: "To take it back from one collective, choose **manage access** in the same menu and remove the collective.",
-      deleteIntro: "To delete it from peasant online:",
+      deleteIntro: "To delete it from village:",
       deleteSteps: [
         "Open your account menu and choose **profile**.",
         "Find the transcript in the list and choose its bin button, **delete transcript**.",
@@ -488,7 +488,7 @@ export const DOCS_HOME = {
       "`--dry-run` shows what would go; `--confirm` skips the question, for scripts.",
     ],
     notes: [
-      "Prune deletes nothing online: published transcripts stay. You can [take back a published transcript](#take-back) on peasant online.",
+      "Prune deletes nothing online: published transcripts stay. You can [take back a published transcript](#take-back) on village.",
       "A saved selection never deletes. It only filters lists and search.",
       "`peasant kickstart --reset` also deletes the database and indexed files, along with your settings and key.",
     ],
@@ -503,7 +503,7 @@ export const DOCS_HOME = {
     files: [
       "`config.yaml`: every setting, with [your own redaction patterns](#own-patterns).",
       "`hooks.yaml`: the [automatic publishing](#auto-publish) rules.",
-      "`credentials.json`: your peasant online key.",
+      "`credentials.json`: your village key.",
     ],
     flags: [
       "`--config <file>` reads another `config.yaml`.",
@@ -526,10 +526,10 @@ export const DOCS_HOME = {
       { command: "peasant harvest", does: "[Index](#record) the sessions on this computer." },
       { command: "peasant open", does: "Open the current session in the local app." },
       { command: "peasant web start", does: "Open the local app in your browser. It runs in that terminal until you press `ctrl+c`. `--background` keeps it running, and `peasant web stop` stops it." },
-      { command: "peasant village login", does: "Log in to peasant online with GitHub." },
+      { command: "peasant village login", does: "Log in to village with GitHub." },
       { command: "peasant village logout", does: "Log out, and revoke this computer's key online." },
       { command: "peasant sessions review", does: "Check sessions [before you publish](#publish) them. It changes nothing." },
-      { command: "peasant village push", does: "Publish your selected sessions to peasant online." },
+      { command: "peasant village push", does: "Publish your selected sessions to village." },
       {
         command: "peasant village auto",
         does: "Publish this repository's sessions on every git push, to the collectives you published to last.",
@@ -537,7 +537,7 @@ export const DOCS_HOME = {
       { command: "peasant village hooks", does: "Install, inspect and remove the repository's upload hooks." },
       {
         command: "peasant village transcripts pull",
-        does: "Pull one transcript, or a collective's transcripts, from peasant online.",
+        does: "Pull one transcript, or a collective's transcripts, from village.",
       },
       { command: "peasant redact", does: "Redact local transcripts." },
       { command: "peasant prune", does: "[Remove sessions](#prune) from the local store and database." },
