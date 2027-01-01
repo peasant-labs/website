@@ -286,8 +286,8 @@ export const REVIEWS_GUIDE: GuideData = {
         { p: "As the collective's owner:" },
         {
           ol: [
-            "Open the collective's settings and choose **connect github** to install the GitHub app.",
-            "Back on village (where you publish transcripts), under **github orgs**, choose **manage**.",
+            "On village, where you publish transcripts, open the collective's settings and choose **connect github** to install the GitHub app.",
+            "Back on village, under **github orgs**, choose **manage**.",
             "Pick the repositories and save.",
           ],
         },
