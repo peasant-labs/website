@@ -19,8 +19,8 @@ function art(name: string, alt: string, width: number, height: number): Art {
 }
 
 /*
- * The hero says the mission in the owner's words: the open-source commons for
- * agent transcripts. The lede says what to do here and what it is good for. The
+ * The hero says the mission in the owner's words: open-source infra for agent
+ * transcripts. The lede says what to do here and what it is good for. The
  * tags name the four promises the product stands on: a session is shared only
  * with the people its owner permits, peasant and village are Apache-2.0,
  * peasant reads six harnesses' sessions, and a published session stays credited
@@ -28,9 +28,9 @@ function art(name: string, alt: string, width: number, height: number): Art {
  * "see a demo" to the sample session on this page, which needs no account.
  */
 export const HERO = {
-  title: "the open-source commons for agent transcripts",
-  titlePhrases: ["the open-source", "commons for", "agent transcripts"],
-  lede: "Share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
+  title: "open-source infra for agent transcripts",
+  titlePhrases: ["open-source", "infra for", "agent transcripts"],
+  lede: "Collect and share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
   primary: { label: "install peasant", href: "#install" },
   secondary: { label: "see a demo", href: "#session" },
   /*
@@ -272,15 +272,15 @@ export const HOW = {
 } as const;
 
 /**
- * Install, then open a session, from the terminal or by a message to the
+ * Setup: install, then open a session, from the terminal or by a message to the
  * harness. The message is one sentence for any harness: the exact command, and
  * what it is for. `peasant open` finds the current session itself and publishes
  * nothing. Each command is the released program's own (peasant docs/cli: web
  * start, open).
  */
 export const INSTALL = {
-  title: "install, then open a session",
-  guide: { label: "what the installer does", href: "/docs#install" },
+  title: "setup",
+  guide: { label: "what this installs", href: "/docs#install" },
   platforms: [
     { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" },
     { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" },
@@ -290,7 +290,7 @@ export const INSTALL = {
   terminal: {
     title: "from your terminal",
     command: "peasant web start",
-    note: "opens Peasant in your browser, with every session on your computer",
+    note: "opens Peasant in your browser",
   },
   harness: {
     title: "or ask your harness",

@@ -27,21 +27,21 @@ footer:
     - { label: github, href: https://github.com/peasant-labs }
     - { label: contact, href: "mailto:hello@peasantlabs.org" }
 hero:
-  title: the open-source commons for agent transcripts
-  lede: Share sessions from your coding harness. Audit agent logs, learn from others, and support open science.
+  title: open-source infra for agent transcripts
+  lede: Collect and share sessions from your coding harness. Audit agent logs, learn from others, and support open science.
   # the title's line height, as a share of its size: its lines read as one phrase
   leading: { min: 1.1, max: 1.2 }
   # the widths where the lede must not end on a word or two
   ledeWidths: [1440, 768, 390, 360]
   # the words in one centred column, then the film before the field; a phone gets the small file
   layouts:
-    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-light-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
-    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-dark-small.mp4, titleLines: [the open-source, commons for, agent transcripts], missionBeside: false, missionArtMax: 256 }
-    - { name: tablet-light, width: 768, colorScheme: light, file: hero-film-light.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film-light.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
-    - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [the open-source commons, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: phone-light, width: 390, colorScheme: light, file: hero-film-light-small.mp4, titleLines: [open-source, infra for, agent transcripts], missionBeside: false, missionArtMax: 256 }
+    - { name: phone-dark, width: 390, colorScheme: dark, file: hero-film-dark-small.mp4, titleLines: [open-source, infra for, agent transcripts], missionBeside: false, missionArtMax: 256 }
+    - { name: tablet-light, width: 768, colorScheme: light, file: hero-film-light.mp4, titleLines: [open-source infra, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: tablet-dark, width: 768, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [open-source infra, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: laptop-dark, width: 1024, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [open-source infra, for agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-light, width: 1440, colorScheme: light, file: hero-film-light.mp4, titleLines: [open-source infra for, agent transcripts], missionBeside: true, missionArtMax: 448 }
+    - { name: desktop-dark, width: 1440, colorScheme: dark, file: hero-film-dark.mp4, titleLines: [open-source infra for, agent transcripts], missionBeside: true, missionArtMax: 448 }
   # the film: a still in the page, the film once the page has loaded. Its accessible name tells what happens in it, in
   # these words.
   film:
@@ -85,7 +85,7 @@ agents:
   widths: [390, 1440, 1920]
 # the sections after the hero, in reading order: id and heading
 sections:
-  - { id: install, heading: "install, then open a session" }
+  - { id: install, heading: setup }
   - { id: uses, heading: find your use case }
   - { id: how, heading: how it works }
   - { id: session, heading: "a new standard for transcript sharing, viewing, and attribution" }
@@ -186,7 +186,7 @@ install:
     - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" }
   steps: [install, open a session]
   # from the terminal: every session on this computer
-  terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser, with every session on your computer" }
+  terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser" }
   # or from the session itself: one sentence, its command marked as copied
   harness:
     title: or ask your harness
@@ -195,7 +195,7 @@ install:
     prompt:
       - "Run `peasant open` to show me this session in Peasant."
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
-  guide: { label: what the installer does, href: "/docs#install" }
+  guide: { label: what this installs, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   # where the command has the room, it stands on one line
   oneLine: { pages: [/, /docs], widths: [1024, 1280, 1440] }
