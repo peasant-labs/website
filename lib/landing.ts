@@ -19,8 +19,8 @@ function art(name: string, alt: string, width: number, height: number): Art {
 }
 
 /*
- * The hero says the mission in the owner's words: the open-source commons for
- * agent transcripts. The lede says what to do here and what it is good for. The
+ * The hero says the mission in the owner's words: open-source infra for agent
+ * transcripts. The lede says what to do here and what it is good for. The
  * tags name the four promises the product stands on: a session is shared only
  * with the people its owner permits, peasant and village are Apache-2.0,
  * peasant reads six harnesses' sessions, and a published session stays credited
@@ -28,9 +28,9 @@ function art(name: string, alt: string, width: number, height: number): Art {
  * "see a demo" to the sample session on this page, which needs no account.
  */
 export const HERO = {
-  title: "the open-source commons for agent transcripts",
-  titlePhrases: ["the open-source", "commons for", "agent transcripts"],
-  lede: "Share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
+  title: "open-source infra for agent transcripts",
+  titlePhrases: ["open-source", "infra for", "agent transcripts"],
+  lede: "Collect and share sessions from your coding harness. Audit agent logs, learn from others, and support open science.",
   primary: { label: "install peasant", href: "#install" },
   secondary: { label: "see a demo", href: "#session" },
   /*
@@ -272,15 +272,15 @@ export const HOW = {
 } as const;
 
 /**
- * Install, then open a session, from the terminal or by a message to the
+ * Setup: install, then open a session, from the terminal or by a message to the
  * harness. The message is one sentence for any harness: the exact command, and
  * what it is for. `peasant open` finds the current session itself and publishes
  * nothing. Each command is the released program's own (peasant docs/cli: web
  * start, open).
  */
 export const INSTALL = {
-  title: "install, then open a session",
-  guide: { label: "what the installer does", href: "/docs#install" },
+  title: "setup",
+  guide: { label: "what this installs", href: "/docs#install" },
   platforms: [
     { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" },
     { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" },
@@ -290,7 +290,7 @@ export const INSTALL = {
   terminal: {
     title: "from your terminal",
     command: "peasant web start",
-    note: "opens Peasant in your browser, with every session on your computer",
+    note: "opens Peasant in your browser",
   },
   harness: {
     title: "or ask your harness",
@@ -348,14 +348,15 @@ export const MESSAGES = {
 } as const;
 
 /*
- * The owner's statement, word for word, in three paragraphs: the first is the
- * lead line; the other two say why. Short contexts keep only the lead line.
+ * The owner's statement, word for word, in four paragraphs: the first is the
+ * lead line; the other three say why. Short contexts keep only the lead line.
  */
 export const VISION = {
   line: "We are building a sustainable, respectful ecosystem where people have a stake in the data they produce.",
   story: [
-    "Peasants once worked shared land, until it was fenced off and sold. The work we do with AI is being fenced off the same way: every question, fix and judgment you make with an agent is becoming part of someone else's capital.",
-    "We think the work also belongs to the people who did it: everyone. Using Peasant, what you choose to give goes into a commons others can use. Help us build a traceable, open research ecosystem!",
+    "Peasants once worked shared, common land, until power-seeking individuals fenced it off in the name of improvement and charged them rent. Communities who had previously fed themselves started working the same soil for others' profits and goals.",
+    "Today, we see echoes of it happening again. Every question you ask an agent, every fix, every subjective judgment call becomes someone else's stepping stone to capital, control, or personal agendas. Yes, the people building these tools should be compensated. But it shouldn't make them kings.",
+    "We made this. It belongs to all of us. With Peasant, transcripts you choose to give go into collectives you trust or a commons that anyone can use. Help us build an open, traceable research ecosystem, and take back the land.",
   ],
   cta: { label: "about us", href: "/about" },
   art: art(

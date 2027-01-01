@@ -87,14 +87,14 @@ export const DOCS_HOME = {
 
   quickstart: {
     id: "quickstart",
-    title: "install, then open a session",
+    title: "setup",
   },
 
   // scripts/install.sh header and platform checks; scripts/install.ps1 header and arch checks
   install: {
     id: "install",
     toc: "the installer",
-    title: "what the installer does",
+    title: "what this installs",
     intro: "Peasant is one program for macOS and Linux, on Intel or Arm, and for Windows on x64.",
     installer: [
       "Shows its plan and waits for your yes.",

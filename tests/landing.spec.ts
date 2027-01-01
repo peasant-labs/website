@@ -1057,7 +1057,7 @@ test("the selected landing sections share an open ground and coherent responsive
         leadSize: parseFloat(getComputedStyle(lead).fontSize),
         leading: parseFloat(getComputedStyle(lead).lineHeight) / parseFloat(getComputedStyle(lead).fontSize),
         reading: [...document.querySelectorAll(".lp-lede, .lp-vision-story")].map((element) => parseFloat(getComputedStyle(element).fontSize)),
-        paragraphEndings: ["#vision-line", ".lp-vision-story:nth-of-type(1)", ".lp-vision-story:nth-of-type(2)"].map((selector) => lines(selector).at(-1)),
+        paragraphEndings: ["#vision-line", ".lp-vision-story:nth-of-type(1)", ".lp-vision-story:nth-of-type(2)", ".lp-vision-story:nth-of-type(3)"].map((selector) => lines(selector).at(-1)),
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
@@ -1081,7 +1081,11 @@ test("the selected landing sections share an open ground and coherent responsive
     if (width >= 1024) expect((900 - film.top) / film.height, `the film shows on the first screen ${at}`).toBeGreaterThanOrEqual(fixture.hero.film.firstScreen);
     expect(composition.field.bottom, `the harnesses come after the field ${at}`).toBeLessThanOrEqual(composition.agents.top);
     expect(composition.open, `the hero and mission share the page ground ${at}`).toEqual([true, true]);
-    if (missionBeside) {
+    if (width >= 1024) {
+      // the headline heads the column of words, and the picture starts level with it
+      expect(composition.missionWords.right, `mission text leads left ${at}`).toBeLessThan(composition.missionArt.left);
+      expect(Math.abs(composition.missionWords.top - composition.missionArt.top), `the picture starts with the headline ${at}`).toBeLessThan(2);
+    } else if (missionBeside) {
       expect(composition.missionWords.right, `mission text leads left ${at}`).toBeLessThan(composition.missionArt.left);
       expect(Math.abs((composition.missionWords.top + composition.missionWords.bottom - composition.missionArt.top - composition.missionArt.bottom) / 2), `mission stays together ${at}`).toBeLessThan(2);
     } else {
@@ -1089,17 +1093,19 @@ test("the selected landing sections share an open ground and coherent responsive
     }
     expect(composition.missionArt.width, at).toBeLessThanOrEqual(missionArtMax);
     expect(Math.abs(composition.missionArt.width - composition.missionArt.height), at).toBeLessThan(1);
-    // then the two paragraphs, side by side where there is room; wheat grows only in the hero and the footer
+    // then the three paragraphs, one under another at every width; wheat grows only in the hero and the footer
     expect(composition.fields, at).toEqual(["wheat lp-field", "wheat site-foot-field"]);
-    const [then, now] = composition.story as [(typeof composition.story)[number], (typeof composition.story)[number]];
-    for (const part of [then, now]) {
+    expect(composition.story, at).toHaveLength(fixture.vision.story.length);
+    for (const part of composition.story) {
       expect(part.width, `a readable column ${at}`).toBeLessThanOrEqual(fixture.vision.storyMax);
       expect(part.top, `the statement comes first ${at}`).toBeGreaterThan(composition.missionWords.bottom);
+      if (width >= 1024) expect(part.right, `the words stand beside the picture ${at}`).toBeLessThan(composition.missionArt.left);
     }
-    if (width >= 768) {
-      expect(then.right, at).toBeLessThan(now.left);
-      expect(Math.abs(then.top - now.top), at).toBeLessThan(1);
-    } else expect(then.bottom, at).toBeLessThan(now.top);
+    for (const [index, next] of composition.story.slice(1).entries()) {
+      const previous = composition.story[index]!;
+      expect(previous.bottom, at).toBeLessThan(next.top);
+      expect(Math.abs(previous.left - next.left), at).toBeLessThan(1);
+    }
     expect(composition.closeContents, `the closing says one thing and offers two actions ${at}`).toEqual(["H2", "DIV"]);
     expect(composition.closeArtwork, at).toBe(0);
     expect(composition.closeText, at).toBe(fixture.footer.cta.landingLine);
