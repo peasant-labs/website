@@ -51,6 +51,7 @@ export type LandingFixture = {
   install: {
     platforms: Array<{ label: string; command: string; shell: boolean; note: string }>;
     steps: string[];
+    parts: string[];
     terminal: { title: string; command: string; note: string };
     harness: { title: string; note: string; copy: string; prompt: string[] };
     agents: string[];

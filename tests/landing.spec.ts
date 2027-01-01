@@ -165,7 +165,7 @@ test("the hero buttons move to their sections, smoothly unless motion is reduced
 
 const MESSAGE = fixture.install.harness.prompt.join("\n\n");
 
-test("installing is one command per system, and a session opens from the terminal or by a message to the harness", async ({ page }) => {
+test("setup is a message to the harness, or one install command per system and one to open a session", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -173,7 +173,9 @@ test("installing is one command per system, and a session opens from the termina
     await expect(shell.locator(".gs-step-title")).toHaveText(fixture.install.steps);
     // fairtrade's own parts, as the docs use them: its tablist and its command blocks; nothing of our own
     await expect(shell.locator('[role="tablist"].tabs')).toHaveCount(1);
-    const [install, open] = [shell.locator(".gs-step").first(), shell.locator(".gs-step").last()];
+    const [ask, byHand] = [shell.locator(".gs-step").first(), shell.locator(".gs-step").last()];
+    const [install, open] = [byHand.locator(".gs-way").first(), byHand.locator(".gs-way").last()];
+    await expect(byHand.locator(".gs-way-title")).toHaveText(fixture.install.parts);
 
     for (const platform of fixture.install.platforms) {
       const tab = shell.getByRole("tab", { name: platform.label });
@@ -190,31 +192,30 @@ test("installing is one command per system, and a session opens from the termina
     }
 
     const { terminal, harness } = fixture.install;
-    const ways = open.locator(".gs-way");
-    await expect(ways.locator(".gs-way-title")).toHaveText([terminal.title, harness.title]);
-    await expect(ways.locator(".gs-note")).toHaveText([terminal.note, harness.note]);
-    await expect(ways.first().locator(".cli-cmd code")).toHaveText(`$ ${terminal.command}`);
-    await ways.first().getByRole("button").click();
+    await expect(ask.locator(".gs-note")).toHaveText([harness.note]);
+    await expect(open.locator(".gs-note")).toHaveText([terminal.note]);
+    await expect(open.locator(".cli-cmd code")).toHaveText(`$ ${terminal.command}`);
+    await open.getByRole("button").click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(terminal.command);
 
-    // the message reads as prose with its commands marked, and copies with the marks an agent reads
-    await expect(ways.last().locator(".gs-message p")).toHaveText(harness.prompt.map((part) => part.replaceAll("`", "")));
-    await expect(ways.last().locator(".gs-message code")).toHaveText([...MESSAGE.matchAll(/`([^`]+)`/g)].map((match) => match[1]!));
-    await expect(ways.last().locator(".cli-cmd")).toHaveCount(0);
-    await ways.last().getByRole("button", { name: harness.copy }).click();
+    // the message reads as prose, and copies exactly
+    await expect(ask.locator(".gs-message p")).toHaveText(harness.prompt.map((part) => part.replaceAll("`", "")));
+    await expect(ask.locator(".gs-message code")).toHaveText([...MESSAGE.matchAll(/`([^`]+)`/g)].map((match) => match[1]!));
+    await expect(ask.locator(".cli-cmd")).toHaveCount(0);
+    await ask.getByRole("button", { name: harness.copy }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(MESSAGE);
-    expect(await ways.last().locator(".gs-agents li").evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")))).toEqual(fixture.install.agents);
-    await expect(ways.last().locator(".gs-agents li svg")).toHaveCount(fixture.install.agents.length);
+    expect(await ask.locator(".gs-agents li").evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")))).toEqual(fixture.install.agents);
+    await expect(ask.locator(".gs-agents li svg")).toHaveCount(fixture.install.agents.length);
 
     const shown = await shell.evaluate((element) => ({
-      copies: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map((button) => {
+      copies: [...element.querySelectorAll('.gs-message button, [role="tabpanel"]:not([hidden]) button, .gs-ways > .gs-way:last-child button')].map((button) => {
         const box = button.getBoundingClientRect();
         return [Math.round(box.width), Math.round(box.height)];
       }),
       sizes: [...element.querySelectorAll(".cli-cmd-line, .gs-message p, .gs-note")].map((text) => getComputedStyle(text).fontSize),
       cut: [...element.querySelectorAll<HTMLElement>(".gs-message-words, .gs-message-words p")].filter((text) => text.scrollWidth > text.clientWidth).length,
     }));
-    const centres = await shell.locator('[role="tabpanel"]:not([hidden]) .cli-cmd, .gs-way .cli-cmd, .gs-message').evaluateAll((boxes) =>
+    const centres = await shell.locator('[role="tabpanel"]:not([hidden]) .cli-cmd, .gs-ways > .gs-way:last-child .cli-cmd, .gs-message').evaluateAll((boxes) =>
       boxes.map((box) => {
         const words = document.createRange();
         words.selectNodeContents(box.querySelector("code, p")!);
@@ -225,10 +226,6 @@ test("installing is one command per system, and a session opens from the termina
     );
     expect(centres).toHaveLength(3);
     for (const off of centres) expect(off, `the words and the copy icon share one middle at ${width}`).toBeLessThanOrEqual(fixture.install.offCentre);
-    if (width === 1440) {
-      const heights = await ways.locator(".cli-cmd, .gs-message").evaluateAll((boxes) => boxes.map((box) => Math.round(box.getBoundingClientRect().height)));
-      expect(new Set(heights).size, `both ways to open a session are one height: ${heights}`).toBe(1);
-    }
     expect(shown.copies).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
     expect(new Set(shown.sizes), "everything here reads at the 16px floor").toEqual(new Set(["16px"]));
     expect(shown.cut, "the message shows whole").toBe(0);
@@ -268,7 +265,7 @@ test("the browser tab, the header and the docs draw one mark", async ({ page, re
   }
 });
 
-test("on a wide screen each step stands beside its name, every command whole on its line, with the docs link after them", async ({
+test("on a wide screen each way to set up stands beside its name, every command whole on its line, with the docs link after them", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -282,7 +279,7 @@ test("on a wide screen each step stands beside its name, every command whole on 
   expect(link.y).toBeGreaterThan(card.y + card.height);
   // nothing scrolls: each command shows whole, on one line
   const lines = await section
-    .locator('[role="tabpanel"]:not([hidden]) .cli-cmd-line, .gs-way .cli-cmd-line')
+    .locator('[role="tabpanel"]:not([hidden]) .cli-cmd-line, .gs-ways > .gs-way:last-child .cli-cmd-line')
     .evaluateAll((items) => items.map((line) => line.scrollWidth <= line.clientWidth + 1 && line.getBoundingClientRect().height < 48));
   expect(lines).toEqual([true, true]);
   const columns = await section.locator(".gs-step").evaluateAll((steps) =>
@@ -291,8 +288,8 @@ test("on a wide screen each step stands beside its name, every command whole on 
       return { beside: name!.right <= content!.left, left: Math.round(content!.left) };
     }),
   );
-  expect(columns.every((column) => column.beside), "each step's name stands at its left").toBe(true);
-  expect(new Set(columns.map((column) => column.left)).size, "both steps share one edge").toBe(1);
+  expect(columns.every((column) => column.beside), "each way's name stands at its left").toBe(true);
+  expect(new Set(columns.map((column) => column.left)).size, "both ways share one edge").toBe(1);
   expect(Math.round(link.x), "the docs link starts under the commands").toBe(columns[0]!.left);
   await guide.click();
   await expect(page).toHaveURL((url) => `${url.pathname}${url.hash}` === fixture.install.guide.href);
@@ -348,7 +345,7 @@ test("on a phone the whole install command shows, the message wraps, and every c
       const command=panel.querySelector<HTMLElement>(".cli-cmd-line")!;
       return {
         cut: command.scrollWidth > command.clientWidth + 1,
-        copySizes: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
+        copySizes: [...element.querySelectorAll('.gs-message button, [role="tabpanel"]:not([hidden]) button, .gs-ways > .gs-way:last-child button')].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
       };
     });
     expect(geometry.copySizes).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));

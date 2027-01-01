@@ -184,16 +184,18 @@ install:
   platforms:
     - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" }
     - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" }
-  steps: [install, open a session]
-  # from the terminal: every session on this computer
-  terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser" }
-  # or from the session itself: one sentence, its command marked as copied
+  # the two ways to set up, and the parts of the second one
+  steps: [ask your agent, or by hand]
+  parts: [install, open a session]
+  # the second way ends with this command
+  terminal: { title: or by hand, command: peasant web start, note: "opens Peasant in your browser" }
+  # the first way: one sentence that sends the agent to the setup page
   harness:
-    title: or ask your harness
-    note: send this in the session you want to see
-    copy: copy the message for your harness
+    title: ask your agent
+    note: it asks before it installs or publishes anything
+    copy: copy the message for your agent
     prompt:
-      - "Run `peasant open` to show me this session in Peasant."
+      - "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it."
   agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
   guide: { label: what this installs, href: "/docs#install" }
   phoneWidths: [390, 360, 320]

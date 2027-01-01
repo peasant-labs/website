@@ -20,6 +20,14 @@ const llms = parse(readFileSync(resolve("testdata/docs/llms.yaml"), "utf8")) as 
   headings: string[];
   commands: string[];
 };
+const setup = parse(readFileSync(resolve("testdata/docs/setup.yaml"), "utf8")) as {
+  path: string;
+  maxLines: number;
+  headings: string[];
+  says: string[];
+  commands: string[];
+  never: string[];
+};
 const search = parse(readFileSync(resolve("testdata/docs/search.yaml"), "utf8")) as SearchFixture;
 const landing = parse(readFileSync(resolve("testdata/landing/landing.yaml"), "utf8")) as {
   posts: Array<{ slug: string }>;
@@ -69,6 +77,28 @@ test("the guide for agents holds its rules and names every docs page, linked sec
   await page.goto("/docs");
   const shown = await page.locator("#cli dt code").allTextContents();
   expect(links.filter(({ href }) => href === "/docs#cli").slice(1).map(({ label }) => label)).toEqual(shown.map((command) => `\`${command}\``));
+});
+
+test("the setup page the prompt names is plain text an agent can follow, and llms.txt lists it", async ({ request }) => {
+  const prompt = loadLandingFixture().install.harness.prompt.join(" ");
+  const address = new URL(prompt.match(/https:\/\/[^ ]+/)![0]);
+  expect(address.pathname).toBe(setup.path);
+
+  const response = await request.get(setup.path);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/plain");
+  const text = await response.text();
+  expect(text.trimEnd().split("\n").length).toBeLessThan(setup.maxLines);
+  expect([...text.matchAll(/^## (.+)$/gm)].map((match) => match[1])).toEqual(setup.headings);
+  for (const words of [...setup.says, ...setup.commands]) expect(text).toContain(words);
+  for (const words of setup.never) expect(text.toLowerCase()).not.toContain(words);
+
+  // the addresses it sends an agent to on this site are served
+  for (const path of new Set([...text.matchAll(/https:\/\/peasantlabs\.org(\/[\w./-]*\w)/g)].map((match) => match[1]!))) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+
+  expect(await (await request.get(llms.path)).text()).toContain(`](${address.href})`);
 });
 
 async function assertPhoneCommandWrap(page: Page, address: string) {

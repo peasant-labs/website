@@ -272,11 +272,10 @@ export const HOW = {
 } as const;
 
 /**
- * Setup: install, then open a session, from the terminal or by a message to the
- * harness. The message is one sentence for any harness: the exact command, and
- * what it is for. `peasant open` finds the current session itself and publishes
- * nothing. Each command is the released program's own (peasant docs/cli: web
- * start, open).
+ * Setup: a message to the agent, or the commands in a terminal. The message is
+ * one sentence for any harness. It names the page that says every step
+ * (content/setup.md, served at /setup.md). Each command is the released
+ * program's own (peasant docs/cli: web start).
  */
 export const INSTALL = {
   title: "setup",
@@ -288,16 +287,16 @@ export const INSTALL = {
   install: "install",
   open: "open a session",
   terminal: {
-    title: "from your terminal",
+    title: "or by hand",
     command: "peasant web start",
     note: "opens Peasant in your browser",
   },
   harness: {
-    title: "or ask your harness",
-    note: "send this in the session you want to see",
-    copy: "copy the message for your harness",
+    title: "ask your agent",
+    note: "it asks before it installs or publishes anything",
+    copy: "copy the message for your agent",
     prompt: [
-      "Run `peasant open` to show me this session in Peasant.",
+      "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it.",
     ],
   },
 } as const;

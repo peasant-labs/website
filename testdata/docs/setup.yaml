@@ -1,0 +1,28 @@
+# /setup.md, the page the landing's prompt sends a coding agent to. The page is prose; this file holds what must always
+# be true of it.
+version: 1
+path: /setup.md
+# short enough to read before you let an agent follow it
+maxLines: 120
+headings: [Rules for the agent, 1. Install, 2. Choose the projects, 3. Open this session, "4. In Claude Code: add /peasant", 5. Say what they can ask for next]
+# the limits an agent works under, and the facts it must not miss
+says:
+  - Setup publishes nothing.
+  - wait for a yes before you install something, edit a file or publish
+  - Never use sudo or admin rights.
+  - Never ask for, read or type a password, key or token.
+  - Delete nothing.
+  - It publishes at once and does not ask again.
+# the commands it gives an agent
+commands:
+  - curl -fsSL https://peasantlabs.org/install | PEASANT_YES=1 bash
+  - "$env:PEASANT_YES = '1'; irm https://peasantlabs.org/install.ps1 | iex"
+  - peasant harvest --project "<folder>"
+  - peasant open
+  - claude plugin install peasant@peasant-plugins
+  - peasant sessions review --session <id>
+  - peasant village push --session <id> --dry-run --json
+  - peasant village login
+  - peasant sessions search "frost date" --json
+# a command no release has, and the app's old name
+never: [peasant setup, peasant online]

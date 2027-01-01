@@ -15,7 +15,7 @@ const MESSAGE = INSTALL.harness.prompt.join("\n\n");
 
 const noSubscription = () => () => {};
 
-/** Two steps: install, then open a session, from the terminal or by a message to the harness. */
+/** Two ways to set up: a message to the agent, or the commands in a terminal. */
 export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
   const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
 
@@ -23,39 +23,41 @@ export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
     <div className="gs-frame">
       <div className="gs" data-install-shell>
         <div className="gs-step">
-          <h3 className="gs-step-title">{INSTALL.install}</h3>
-          <InstallCommand />
+          <h3 className="gs-step-title">{INSTALL.harness.title}</h3>
+          <div className="gs-way">
+            <div className="gs-message">
+              <div className="gs-message-words">
+                {INSTALL.harness.prompt.map((part) => (
+                  <p key={part}>
+                    {part.split("`").map((piece, index) => (index % 2 ? <code key={index}>{piece}</code> : piece))}
+                  </p>
+                ))}
+              </div>
+              <span className="gs-message-copy">
+                {mounted && <CopyIconButton value={MESSAGE} label={INSTALL.harness.copy} size="md" className="gs-message-button" />}
+              </span>
+            </div>
+            <div className="gs-way-foot">
+              <p className="gs-note">{INSTALL.harness.note}</p>
+              <ul className="gs-agents" aria-label="supported harnesses">
+                {AGENTS.list.map((agent) => (
+                  <li key={agent.mark} aria-label={agent.name} title={agent.name}><BrandMark name={agent.mark} /></li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
         <div className="gs-step">
-          <h3 className="gs-step-title">{INSTALL.open}</h3>
+          <h3 className="gs-step-title">{INSTALL.terminal.title}</h3>
           <div className="gs-ways">
             <div className="gs-way">
-              <h4 className="gs-way-title">{INSTALL.terminal.title}</h4>
-              <DocCommand command={INSTALL.terminal.command} />
-              <p className="gs-note">{INSTALL.terminal.note}</p>
+              <h4 className="gs-way-title">{INSTALL.install}</h4>
+              <InstallCommand />
             </div>
             <div className="gs-way">
-              <div className="gs-way-head">
-                <h4 className="gs-way-title">{INSTALL.harness.title}</h4>
-                <ul className="gs-agents" aria-label="supported harnesses">
-                  {AGENTS.list.map((agent) => (
-                    <li key={agent.mark} aria-label={agent.name} title={agent.name}><BrandMark name={agent.mark} /></li>
-                  ))}
-                </ul>
-              </div>
-              <div className="gs-message">
-                <div className="gs-message-words">
-                  {INSTALL.harness.prompt.map((part) => (
-                    <p key={part}>
-                      {part.split("`").map((piece, index) => (index % 2 ? <code key={index}>{piece}</code> : piece))}
-                    </p>
-                  ))}
-                </div>
-                <span className="gs-message-copy">
-                  {mounted && <CopyIconButton value={MESSAGE} label={INSTALL.harness.copy} size="md" className="gs-message-button" />}
-                </span>
-              </div>
-              <p className="gs-note">{INSTALL.harness.note}</p>
+              <h4 className="gs-way-title">{INSTALL.open}</h4>
+              <DocCommand command={INSTALL.terminal.command} />
+              <p className="gs-note">{INSTALL.terminal.note}</p>
             </div>
           </div>
         </div>
