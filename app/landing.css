@@ -2383,7 +2383,7 @@
 
 /* vision */
 
-/* the statement large beside its picture, then the two paragraphs side by side, each under its own field */
+/* the statement large beside its picture, then three paragraphs read as one text; on a wide screen the picture stands beside all of it */
 .lp-vision-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2420,12 +2420,12 @@
 .lp-vision-story-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-7);
+  gap: var(--sp-6);
   margin-block-start: var(--sp-7);
 }
 
 .lp-vision-story {
-  max-inline-size: 34rem;
+  max-inline-size: 36rem;
   min-width: 0;
   color: var(--ink-2);
   font-family: var(--font-body);
@@ -2445,10 +2445,28 @@
 
   .lp-vision-art { max-width: calc(var(--sp-8) * 7); justify-self: end; }
 
-  .lp-vision-story-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--sp-8);
-    margin-block-start: var(--sp-8);
+  .lp-vision-story-row { margin-block-start: var(--sp-8); }
+}
+
+/* one column of words, headline to button; the picture starts level with the headline and stays in view beside them */
+@media (min-width: 64rem) {
+  .lp-vision > .site-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+    column-gap: var(--sp-7);
+    justify-items: start;
+  }
+
+  .lp-vision-inner { display: contents; }
+
+  .lp-vision > .site-wrap :is(.lp-vision-line, .lp-vision-story-row, .lp-vision-cta) { grid-column: 1; }
+
+  .lp-vision-art {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    inset-block-start: calc(var(--sp-8) + var(--sp-6));
   }
 }
 

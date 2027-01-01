@@ -348,14 +348,15 @@ export const MESSAGES = {
 } as const;
 
 /*
- * The owner's statement, word for word, in three paragraphs: the first is the
- * lead line; the other two say why. Short contexts keep only the lead line.
+ * The owner's statement, word for word, in four paragraphs: the first is the
+ * lead line; the other three say why. Short contexts keep only the lead line.
  */
 export const VISION = {
   line: "We are building a sustainable, respectful ecosystem where people have a stake in the data they produce.",
   story: [
-    "Peasants once worked shared land, until it was fenced off and sold. The work we do with AI is being fenced off the same way: every question, fix and judgment you make with an agent is becoming part of someone else's capital.",
-    "We think the work also belongs to the people who did it: everyone. Using Peasant, what you choose to give goes into a commons others can use. Help us build a traceable, open research ecosystem!",
+    "Peasants once worked shared, common land, until power-seeking individuals fenced it off in the name of improvement and charged them rent. Communities who had previously fed themselves started working the same soil for others' profits and goals.",
+    "Today, we see echoes of it happening again. Every question you ask an agent, every fix, every subjective judgment call becomes someone else's stepping stone to capital, control, or personal agendas. Yes, the people building these tools should be compensated. But it shouldn't make them kings.",
+    "We made this. It belongs to all of us. With Peasant, transcripts you choose to give go into collectives you trust or a commons that anyone can use. Help us build an open, traceable research ecosystem, and take back the land.",
   ],
   cta: { label: "about us", href: "/about" },
   art: art(
