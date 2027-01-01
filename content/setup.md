@@ -52,7 +52,7 @@ Ask: "Which projects should Peasant include: only this one, some others too, or 
 peasant harvest --project "<folder>"
 ```
 
-For all of them, run `peasant harvest`. It worked when you see a line such as `indexed 2 new sessions` or `nothing new`. The line "peasant isn't set up yet, so it uses the defaults" is normal. If it says `No sessions found` or `doesn't exist`, check the folder with the person.
+For all of them, run `peasant harvest`. It worked when you see a line such as `indexed 2 new sessions` or `nothing new`. The line "peasant isn't set up yet, so it uses the defaults" is normal. So is `No sessions found` for a folder in which no agent has worked yet: go on, and check the folder only if the person expected sessions there. If it says `doesn't exist`, check the folder.
 
 This choice is not saved. Use `--project` each time, because a plain `peasant harvest` adds every project.
 
@@ -60,13 +60,15 @@ If you have just installed Peasant and the person would rather pick from a list,
 
 ## 3. Open this session
 
-If the person left this project out in step 2, ask first: this step adds the current session to Peasant. In the project's folder, run:
+This adds the session you are in now to Peasant and opens it, whatever folder you run it from. If this session's folder is not one of the projects from step 2, ask first. For another session, run `peasant open --session <id>`.
 
 ```sh
 peasant open
 ```
 
-It starts Peasant on this computer, opens the session in the browser, and prints the title and the address. The last part of the address is the session id. The title is usually the session's first message. Check that it is this session, and give the person the address. Do not open it a second time. If it says "no session was found", look for this session in `peasant sessions list --json` and run `peasant open --session <id>`.
+Apps other than Claude Code, Codex, OpenCode and Pi do not tell Peasant which session this is. There it opens the newest one of the folder you run it in, so run it in this session's folder.
+
+It starts Peasant on this computer, opens the browser, and prints the title, usually the session's first message, and the address, which ends with the session id. Check that it is this session and give the person the address. Do not open it a second time. If it says "no session was found", look for its id in `peasant sessions list --json`.
 
 Tell the person two things:
 
@@ -75,7 +77,7 @@ Tell the person two things:
 
 ## 4. In Claude Code: add /peasant
 
-Skip this step in any other app. Ask: "Shall I add the Peasant plugin to Claude Code? Then you can type /peasant in any session to open it in Peasant." It changes their Claude Code settings for all projects. After their yes, run:
+Skip this step in any other app. Ask: "Shall I add the Peasant plugin to Claude Code? Then you can type /peasant in any session to open it in Peasant." It changes their Claude Code settings for all projects. Tell them that it also brings `/peasant auto`, which publishes a repository's new sessions on every git push without asking each time, and that this is off until they type it in that repository. After their yes, run:
 
 ```sh
 claude plugin marketplace add peasant-labs/peasant-plugins

@@ -1,5 +1,5 @@
 version: 1
-requiredNames: [bare-install, plan-spacing, plan-details, update-names-itself, choose-browser, choose-terminal, choose-later, menu-wraps, browser-setup-failure, profile-already-has-line, profile-only-mentions-folder, bash-profile, bash-keeps-dot-profile, stray-enter-is-dropped, update-while-running, unknown-shell-prints-line, unattended-leaves-profile, kickstart-approved, kickstart-declined, checksum-failure, missing-binary, missing-terminal, setup-failure, unknown-option, windows-git-bash, windows-msys2, windows-cygwin, windows-arm-runs-amd64, windows-kickstart-approved, windows-checksum-failure, windows-missing-binary, windows-tar-fallback, windows-no-extractor, windows-no-profile, windows-unreachable-profile]
+requiredNames: [bare-install, plan-spacing, plan-details, update-names-itself, choose-browser, choose-terminal, choose-later, menu-wraps, browser-setup-failure, profile-already-has-line, profile-only-mentions-folder, bash-profile, bash-keeps-dot-profile, stray-enter-is-dropped, update-while-running, unknown-shell-prints-line, unattended-leaves-profile, kickstart-approved, kickstart-declined, checksum-failure, missing-binary, missing-terminal, no-release-found, setup-failure, unknown-option, windows-git-bash, windows-msys2, windows-cygwin, windows-arm-runs-amd64, windows-kickstart-approved, windows-checksum-failure, windows-missing-binary, windows-tar-fallback, windows-no-extractor, windows-no-profile, windows-unreachable-profile]
 cases:
   - { name: bare-install, tty: false, yes: true, args: [], installed: true, setup: false, exit: 0 }
   - { name: kickstart-approved, tty: true, reply: y, args: [--kickstart], installed: true, setup: true, pathLine: true, exit: 0 }
@@ -28,6 +28,8 @@ cases:
   - { name: checksum-failure, tty: true, reply: y, args: [--kickstart], badChecksum: true, installed: false, setup: false, exit: 1 }
   - { name: missing-binary, tty: true, reply: y, args: [--kickstart], missingBinary: true, installed: false, setup: false, exit: 1 }
   - { name: missing-terminal, tty: false, yes: true, args: [--kickstart], installed: false, setup: false, exit: 1 }
+  # The hint names where the versions are, never a version, which gets old.
+  - { name: no-release-found, tty: false, yes: true, noRelease: true, args: [], installed: false, setup: false, exit: 1, output: ["check your connection and try again", "https://github.com/peasant-labs/peasant/releases"], absent: ["PEASANT_VERSION=v"] }
   - { name: setup-failure, tty: true, reply: y, args: [--kickstart], setupExit: 7, installed: true, setup: true, pathLine: true, exit: 7 }
   - { name: unknown-option, tty: false, args: [--unknown], installed: false, setup: false, exit: 2 }
   # Git Bash, MSYS2 and Cygwin: the native Windows build, installed where install.ps1 puts it.

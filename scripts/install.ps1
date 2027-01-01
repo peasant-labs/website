@@ -253,7 +253,8 @@ function Install-Peasant {
     }
     if (-not $tag) {
         Write-PeasantError "peasant: could not determine the latest release of $repo"
-        Write-PeasantError 'pin one with $env:PEASANT_VERSION = ''v0.1.0'''
+        Write-PeasantError 'check your connection and try again, or choose a version from'
+        Write-PeasantError "https://github.com/$repo/releases and set `$env:PEASANT_VERSION to it"
         return
     }
 

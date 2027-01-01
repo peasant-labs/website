@@ -517,7 +517,8 @@ main() {
 
   [ -n "$tag" ] || {
     err "peasant: could not determine the latest release of ${REPO}"
-    err "pin one with PEASANT_VERSION=v0.1.0-rc4"
+    err "check your connection and try again, or choose a version from"
+    err "https://github.com/${REPO}/releases and set PEASANT_VERSION to it"
     exit 1
   }
 

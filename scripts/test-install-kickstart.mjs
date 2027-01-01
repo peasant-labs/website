@@ -65,7 +65,7 @@ for (const row of fixture.cases) {
     script(join(tools, 'peasant'), '#!/bin/sh\necho wrong-binary >> "$PEASANT_TEST_TRACE"\nexit 99\n');
     script(join(tools, 'peasant.exe'), '#!/bin/sh\necho wrong-binary >> "$PEASANT_TEST_TRACE"\nexit 99\n');
     if (row.existing) { mkdirSync(join(home, '.local/bin'), { recursive: true }); script(join(home, '.local/bin', exe), binary); }
-    const env = { ...process.env, HOME: home, PATH: `${tools}${delimiter}${process.env.PATH}`, PEASANT_VERSION: 'v0.0.0', PEASANT_TEST_ARCHIVE: archive, PEASANT_TEST_SUMS: sums, PEASANT_TEST_TRACE: trace, PEASANT_TEST_SETUP_EXIT: String(row.setupExit ?? 0), TERM: 'xterm-256color', SHELL: row.shell ?? '/bin/zsh' };
+    const env = { ...process.env, HOME: home, PATH: `${tools}${delimiter}${process.env.PATH}`, PEASANT_VERSION: row.noRelease ? '' : 'v0.0.0', PEASANT_TEST_ARCHIVE: archive, PEASANT_TEST_SUMS: sums, PEASANT_TEST_TRACE: trace, PEASANT_TEST_SETUP_EXIT: String(row.setupExit ?? 0), TERM: 'xterm-256color', SHELL: row.shell ?? '/bin/zsh' };
     delete env.PEASANT_YES;
     delete env.ZDOTDIR;
     delete env.NO_COLOR;

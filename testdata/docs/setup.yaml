@@ -12,6 +12,8 @@ says:
   - Never use sudo or admin rights.
   - Never ask for, read or type a password, key or token.
   - Delete nothing.
+  - whatever folder you run it from
+  - this is off until they type it in that repository
   - It publishes at once and does not ask again.
 # the commands it gives an agent
 commands:
