@@ -281,7 +281,7 @@ export const HOW = {
  */
 export const INSTALL = {
   title: "setup",
-  guide: { label: "what this installs", href: "/docs#install" },
+  guide: { label: "read the docs", href: "/docs#install" },
   /* the tabs' name for a screen reader */
   tabs: "ways to set up",
   install: "install",

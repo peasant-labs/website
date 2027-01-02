@@ -191,7 +191,7 @@ install:
     - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true }
     - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false }
   terminal: { command: peasant web start, note: opens Peasant in your browser }
-  guide: { label: what this installs, href: "/docs#install" }
+  guide: { label: read the docs, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   # where the command has the room, it stands on one line
   oneLine: { pages: [/, /docs], widths: [1024, 1280, 1440] }

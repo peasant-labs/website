@@ -93,8 +93,7 @@ export const DOCS_HOME = {
   // scripts/install.sh header and platform checks; scripts/install.ps1 header and arch checks
   install: {
     id: "install",
-    toc: "the installer",
-    title: "what this installs",
+    title: "installation",
     intro: "Peasant is one program for macOS and Linux, on Intel or Arm, and for Windows on x64.",
     installer: [
       "Shows its plan and waits for your yes.",
@@ -114,21 +113,21 @@ export const DOCS_HOME = {
       "[Peasant](https://github.com/peasant-labs/peasant), [village](https://github.com/peasant-labs/village) (where you publish transcripts) and the [schema](https://github.com/peasant-labs/schema) they share are open source, under Apache-2.0.",
   },
 
-  // peasant docs/KICKSTART.md; internal/onboarding/setup.go (the three steps, terminal and browser)
+  // peasant docs/KICKSTART.md; internal/onboarding/setup.go (the steps, terminal and browser)
   kickstart: {
     id: "kickstart",
     title: "set up with kickstart",
     command: "peasant kickstart",
     intro:
-      "Run it once and choose where to set up: in your browser or in the terminal. Both ask the same three things:",
+      "Run it once and choose where to set up: in your browser or in the terminal. Both ask the same things:",
     steps: [
-      "**How you'll use peasant**: on this computer only, or with village.",
-      "**Import & privacy**: whether sessions on new Git branches come in by themselves, what peasant hides and, if you use Claude Code, how long it keeps its sessions.",
+      "**Usage**: on this computer only, or with village, the site where you share sessions with others.",
+      "**Preferences**: whether sessions on new Git branches are imported too, how long Claude Code keeps its sessions, and what gets redacted.",
       "**Review & save**.",
+      "**Import sessions** (optional): choose which past sessions to bring into Peasant. What you leave out stays out. You can also have sessions from new projects imported automatically from now on.",
     ],
     after: [
-      "**First sessions** (optional): choose what to import now. What you leave out stays out. Choose it any time in settings.",
-      "If you skip that, the next `peasant harvest` follows the choice you saved before. With none saved, it imports every session.",
+      "If you skip that, the next `peasant harvest` follows the choice you saved before. With none saved, it imports every session. You can change the choice any time in settings.",
       "You only need to [log in to village](#sign-in) to share sessions with others.",
     ],
     never:
@@ -141,7 +140,7 @@ export const DOCS_HOME = {
     id: "record",
     title: "index sessions",
     intro: [
-      "`peasant harvest` finds the sessions your harnesses keep on this computer and adds them to peasant, ready to browse and search. Setup runs it for the first sessions you choose. `peasant ingest` is the same command.",
+      "`peasant harvest` finds the sessions your harnesses keep on this computer and adds them to peasant, ready to browse and search. Setup runs it for the sessions you choose. `peasant ingest` is the same command.",
     ],
     command: "peasant harvest",
     flags: [
