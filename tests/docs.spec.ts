@@ -20,13 +20,9 @@ const llms = parse(readFileSync(resolve("testdata/docs/llms.yaml"), "utf8")) as 
   headings: string[];
   commands: string[];
 };
-const setup = parse(readFileSync(resolve("testdata/docs/setup.yaml"), "utf8")) as {
-  path: string;
-  maxLines: number;
-  headings: string[];
-  says: string[];
-  commands: string[];
-  never: string[];
+const agentPages = parse(readFileSync(resolve("testdata/docs/agent-pages.yaml"), "utf8")) as {
+  start: string;
+  pages: Array<{ path: string; maxWords: number; headings: string[]; says: string[]; commands: string[]; never: string[] }>;
 };
 const search = parse(readFileSync(resolve("testdata/docs/search.yaml"), "utf8")) as SearchFixture;
 const landing = parse(readFileSync(resolve("testdata/landing/landing.yaml"), "utf8")) as {
@@ -79,26 +75,28 @@ test("the guide for agents holds its rules and names every docs page, linked sec
   expect(links.filter(({ href }) => href === "/docs#cli").slice(1).map(({ label }) => label)).toEqual(shown.map((command) => `\`${command}\``));
 });
 
-test("the setup page the prompt names is plain text an agent can follow, and llms.txt lists it", async ({ request }) => {
+test("the prompt names a page an agent can follow, and llms.txt lists it and the page it leads to", async ({ request }) => {
   const prompt = loadLandingFixture().install.harness.prompt.join(" ");
   const address = new URL(prompt.match(/https:\/\/[^ ]+/)![0]);
-  expect(address.pathname).toBe(setup.path);
+  expect(address.pathname).toBe(agentPages.start);
 
-  const response = await request.get(setup.path);
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toContain("text/plain");
-  const text = await response.text();
-  expect(text.trimEnd().split("\n").length).toBeLessThan(setup.maxLines);
-  expect([...text.matchAll(/^## (.+)$/gm)].map((match) => match[1])).toEqual(setup.headings);
-  for (const words of [...setup.says, ...setup.commands]) expect(text).toContain(words);
-  for (const words of setup.never) expect(text.toLowerCase()).not.toContain(words);
+  const guide = await (await request.get(llms.path)).text();
+  for (const page of agentPages.pages) {
+    const response = await request.get(page.path);
+    expect(response.status(), page.path).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/plain");
+    const text = await response.text();
+    expect(text.trim().split(/\s+/).length, `words in ${page.path}`).toBeLessThan(page.maxWords);
+    expect([...text.matchAll(/^## (.+)$/gm)].map((match) => match[1])).toEqual(page.headings);
+    for (const words of [...page.says, ...page.commands]) expect(text, page.path).toContain(words);
+    for (const words of page.never) expect(text.toLowerCase(), page.path).not.toContain(words);
 
-  // the addresses it sends an agent to on this site are served
-  for (const path of new Set([...text.matchAll(/https:\/\/peasantlabs\.org(\/[\w./-]*\w)/g)].map((match) => match[1]!))) {
-    expect((await request.get(path)).status(), path).toBe(200);
+    // the addresses it sends an agent to on this site are served
+    for (const path of new Set([...text.matchAll(/https:\/\/peasantlabs\.org(\/[\w./-]*\w)/g)].map((match) => match[1]!))) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
+    expect(guide).toContain(`](${address.origin}${page.path})`);
   }
-
-  expect(await (await request.get(llms.path)).text()).toContain(`](${address.href})`);
 });
 
 async function assertPhoneCommandWrap(page: Page, address: string) {

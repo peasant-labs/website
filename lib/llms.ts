@@ -1,3 +1,4 @@
+import { AGENT_PAGES } from "@/lib/agent-pages";
 import { DOCS_GUIDES, DOCS_HOME, DOCS_HOME_SECTIONS } from "@/lib/docs-content";
 import { partsOf, plain } from "@/lib/docs-search";
 import { HERO } from "@/lib/landing";
@@ -12,13 +13,6 @@ const AGENT_RULES = [
   "You may run the commands below, and you may start `peasant village login`. The person signs in, in the browser.",
   "Run `peasant sessions review --session <id>` before you publish, and show the person what it finds.",
 ];
-
-/** content/setup.md, served at /setup.md: the page the landing's prompt sends an agent to */
-const SETUP_PAGE = {
-  title: "set up Peasant",
-  href: "/setup.md",
-  summary: "Steps for an agent that sets up Peasant for a person: install, choose projects, open this session.",
-} as const;
 
 const link = (label: string, href: string, note?: string) =>
   `- [${label}](${SITE_URL}${href})${note ? `: ${plain(note)}` : ""}`;
@@ -36,7 +30,7 @@ export function buildLlmsText(): string {
     "Rules for agents:",
     AGENT_RULES.map((rule) => `- ${rule}`).join("\n"),
     "## docs",
-    [link(SETUP_PAGE.title, SETUP_PAGE.href, SETUP_PAGE.summary), link("overview", "/docs", DOCS_HOME.lede), ...DOCS_GUIDES.map((guide) => link(guide.title, guide.href, guide.summary))].join("\n"),
+    [...AGENT_PAGES.map((page) => link(page.title, `/${page.file}`, page.summary)), link("overview", "/docs", DOCS_HOME.lede), ...DOCS_GUIDES.map((guide) => link(guide.title, guide.href, guide.summary))].join("\n"),
     "## sections of the overview",
     DOCS_HOME_SECTIONS.flatMap((section) => [section, ...partsOf(section)])
       .map(({ id, title }) => link(title, `/docs#${id}`))

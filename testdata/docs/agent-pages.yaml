@@ -1,0 +1,50 @@
+# /setup.md, the page the landing's prompt sends a coding agent to, and /publish.md, the page that one leads to. The
+# pages are prose; this file holds what must always be true of them.
+version: 1
+# the page in the landing's prompt
+start: /setup.md
+pages:
+  - path: /setup.md
+    # short enough to read before you let an agent follow it
+    maxWords: 900
+    headings: [Rules for the agent, "1. Look, and change nothing", 2. Ask once, 3. Do what they said yes to, 4. Report]
+    # the limits an agent works under, and the facts it must not miss
+    says:
+      - Run the commands yourself.
+      - wait for a yes before you install something or edit a file
+      - Uploading and publishing always need their own yes.
+      - Never use sudo or admin rights.
+      - Never ask for, read or type a password, key or token.
+      - Delete nothing.
+      - also if you leave its project out of 2
+      - That is off until you type it in that repository.
+      - A plain `peasant harvest` adds every project
+      - whatever folder you run it from
+      - Nothing was uploaded or published.
+      - https://peasantlabs.org/publish.md
+    # the commands it gives an agent
+    commands:
+      - curl -fsSL https://peasantlabs.org/install | PEASANT_YES=1 bash
+      - "$env:PEASANT_YES = '1'; irm https://peasantlabs.org/install.ps1 | iex"
+      - peasant harvest --project "<folder>"
+      - peasant open
+      - claude plugin install peasant@peasant-plugins
+    # a command no release has, the app's old name, and the steps that have their own page
+    never: [peasant setup, peasant online, village push, village login]
+  - path: /publish.md
+    maxWords: 600
+    headings: [Upload or publish a session, Find a session]
+    says:
+      - Only they can read it.
+      - only after the yes in step 4
+      - Never ask for, read or type a password, key or token.
+      - '"Shall I upload it? Only you can read it."'
+      - '"Shall I publish it to [collectives]? Their members can read it."'
+      - The JSON does not show this.
+      - It does not ask again.
+    commands:
+      - peasant sessions review --session <id>
+      - peasant village push --session <id> --dry-run --json
+      - peasant village login
+      - peasant sessions search "frost date" --json
+    never: [peasant setup, peasant online]
