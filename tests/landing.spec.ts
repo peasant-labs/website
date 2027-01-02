@@ -163,82 +163,150 @@ test("the hero buttons move to their sections, smoothly unless motion is reduced
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
 });
 
-const MESSAGE = fixture.install.harness.prompt.join("\n\n");
+const SETUP_TABS = [fixture.install.agent.label, ...fixture.install.platforms.map((platform) => platform.label)];
 
-test("installing is one command per system, and a session opens from the terminal or by a message to the harness", async ({ page }) => {
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const shell = page.locator("[data-install-shell]");
-    await expect(shell.locator(".gs-step-title")).toHaveText(fixture.install.steps);
-    // fairtrade's own parts, as the docs use them: its tablist and its command blocks; nothing of our own
-    await expect(shell.locator('[role="tablist"].tabs')).toHaveCount(1);
-    const [install, open] = [shell.locator(".gs-step").first(), shell.locator(".gs-step").last()];
+test("setup is one tab per way, the agent's first, and a tab decides both steps", async ({ page }) => {
+  const { agent, platforms, terminal, steps, copyTarget, offCentre } = fixture.install;
+  for (const path of fixture.install.oneLine.pages) {
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const at = `${path} at ${width}`;
+      const shell = page.locator("[data-install-shell]");
+      // fairtrade's own parts: its tablist and its command blocks; nothing of our own
+      await expect(shell.locator('[role="tablist"].tabs')).toHaveCount(1);
+      await expect(shell.getByRole("tab")).toHaveText(SETUP_TABS);
+      await expect(shell.getByRole("tab", { selected: true })).toHaveText([agent.label]);
 
-    for (const platform of fixture.install.platforms) {
-      const tab = shell.getByRole("tab", { name: platform.label });
-      await tab.click();
-      await expect(tab).toHaveAttribute("aria-selected", "true");
-      const panel = install.locator('[role="tabpanel"]:not([hidden])');
-      // fairtrade draws its muted "$" before each command; it shows only where the command is typed at a shell's prompt
-      await expect(panel.locator(".cli-cmd code")).toHaveText([`$ ${platform.command}`]);
-      await expect(panel.locator(".cli-cmd-sigil")).toBeVisible({ visible: platform.shell });
-      await expect(panel.locator(".gs-note")).toHaveText([platform.note]);
-      await panel.getByRole("button").click();
-      await expect(panel.locator(".cli-copy")).toContainText("copied");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(platform.command);
+      const copied = async (button: Locator) => {
+        await button.click();
+        return page.evaluate(() => navigator.clipboard.readText());
+      };
+      const measure = async (panel: Locator) => {
+        const boxes = panel.locator(".cli-cmd, .gs-message");
+        await expect(boxes).toHaveCount(2);
+        for (const box of await boxes.all()) {
+          const shape = await box.evaluate((element) => {
+            const words = element.querySelector<HTMLElement>("code.cli-cmd-line, .cli-cmd-line, .gs-message-words")!;
+            const range = document.createRange();
+            range.selectNodeContents(element.querySelector(".gs-message-words, code")!);
+            const line = range.getClientRects()[0]!;
+            const button = element.querySelector("button")!.getBoundingClientRect();
+            const icon = element.querySelector("button svg")!.getBoundingClientRect();
+            return {
+              button: [Math.round(button.width), Math.round(button.height)],
+              off: Math.abs(line.top + line.height / 2 - (icon.top + icon.height / 2)),
+              cut: words.scrollWidth - words.clientWidth,
+              size: getComputedStyle(words).fontSize,
+            };
+          });
+          expect(shape.button, at).toEqual([copyTarget, copyTarget]);
+          expect(shape.off, `the words and the copy icon share one middle, ${at}`).toBeLessThanOrEqual(offCentre);
+          expect(shape.cut, `the words show whole, ${at}`).toBeLessThanOrEqual(1);
+          expect(shape.size, at).toBe("16px");
+        }
+      };
+
+      const mine = shell.getByRole("tabpanel", { name: agent.label });
+      await expect(mine.locator(".gs-step-title")).toHaveText(steps);
+      await expect(mine.locator(".cli-cmd")).toHaveCount(0);
+      // messages read as prose with their commands marked, and copy with the marks an agent reads
+      const words = mine.locator(".gs-message-words");
+      await expect(words).toHaveText([agent.install.message, agent.open.message].map((message) => message.replaceAll("`", "")));
+      await expect(words.first().locator("code")).toHaveCount(0);
+      await expect(words.last().locator("code")).toHaveText([...agent.open.message.matchAll(/`([^`]+)`/g)].map((match) => match[1]!));
+      await expect(mine.locator(".gs-note")).toHaveText([agent.open.note]);
+      await measure(mine);
+      for (const { copy, message } of [agent.install, agent.open]) {
+        expect(await copied(mine.getByRole("button", { name: copy }))).toBe(message);
+      }
+
+      for (const platform of platforms) {
+        await shell.getByRole("tab", { name: platform.label }).click();
+        const panel = shell.getByRole("tabpanel", { name: platform.label });
+        await expect(panel.locator(".gs-step-title")).toHaveText(steps);
+        await expect(panel.locator(".cli-cmd code")).toHaveText([platform.command, terminal.command].map((command) => `$ ${command}`));
+        // fairtrade draws its muted "$" before each command; it shows only where the command is typed at a shell's prompt
+        for (const sigil of await panel.locator(".cli-cmd-sigil").all()) await expect(sigil).toBeVisible({ visible: platform.shell });
+        await expect(panel.locator(".gs-note")).toHaveText([terminal.note]);
+        await measure(panel);
+        expect(await copied(panel.getByRole("button").first())).toBe(platform.command);
+        expect(await copied(panel.getByRole("button").last())).toBe(terminal.command);
+      }
+
+      // the tabs are fairtrade's tablist: arrow keys go through them all and round again
+      for (const label of SETUP_TABS) {
+        await page.keyboard.press("Tab");
+        await shell.getByRole("tab", { selected: true }).focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(shell.getByRole("tab", { name: label })).toBeFocused();
+        await expect(shell.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
+      }
     }
-
-    const { terminal, harness } = fixture.install;
-    const ways = open.locator(".gs-way");
-    await expect(ways.locator(".gs-way-title")).toHaveText([terminal.title, harness.title]);
-    await expect(ways.locator(".gs-note")).toHaveText([terminal.note, harness.note]);
-    await expect(ways.first().locator(".cli-cmd code")).toHaveText(`$ ${terminal.command}`);
-    await ways.first().getByRole("button").click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(terminal.command);
-
-    // the message reads as prose with its commands marked, and copies with the marks an agent reads
-    await expect(ways.last().locator(".gs-message p")).toHaveText(harness.prompt.map((part) => part.replaceAll("`", "")));
-    await expect(ways.last().locator(".gs-message code")).toHaveText([...MESSAGE.matchAll(/`([^`]+)`/g)].map((match) => match[1]!));
-    await expect(ways.last().locator(".cli-cmd")).toHaveCount(0);
-    await ways.last().getByRole("button", { name: harness.copy }).click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(MESSAGE);
-    expect(await ways.last().locator(".gs-agents li").evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")))).toEqual(fixture.install.agents);
-    await expect(ways.last().locator(".gs-agents li svg")).toHaveCount(fixture.install.agents.length);
-
-    const shown = await shell.evaluate((element) => ({
-      copies: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map((button) => {
-        const box = button.getBoundingClientRect();
-        return [Math.round(box.width), Math.round(box.height)];
-      }),
-      sizes: [...element.querySelectorAll(".cli-cmd-line, .gs-message p, .gs-note")].map((text) => getComputedStyle(text).fontSize),
-      cut: [...element.querySelectorAll<HTMLElement>(".gs-message-words, .gs-message-words p")].filter((text) => text.scrollWidth > text.clientWidth).length,
-    }));
-    const centres = await shell.locator('[role="tabpanel"]:not([hidden]) .cli-cmd, .gs-way .cli-cmd, .gs-message').evaluateAll((boxes) =>
-      boxes.map((box) => {
-        const words = document.createRange();
-        words.selectNodeContents(box.querySelector("code, p")!);
-        const line = words.getClientRects()[0]!;
-        const icon = box.querySelector("button svg")!.getBoundingClientRect();
-        return Math.abs(line.top + line.height / 2 - (icon.top + icon.height / 2));
-      }),
-    );
-    expect(centres).toHaveLength(3);
-    for (const off of centres) expect(off, `the words and the copy icon share one middle at ${width}`).toBeLessThanOrEqual(fixture.install.offCentre);
-    if (width === 1440) {
-      const heights = await ways.locator(".cli-cmd, .gs-message").evaluateAll((boxes) => boxes.map((box) => Math.round(box.getBoundingClientRect().height)));
-      expect(new Set(heights).size, `both ways to open a session are one height: ${heights}`).toBe(1);
-    }
-    expect(shown.copies).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
-    expect(new Set(shown.sizes), "everything here reads at the 16px floor").toEqual(new Set(["16px"]));
-    expect(shown.cut, "the message shows whole").toBe(0);
-
-    // the tabs are fairtrade's tablist: arrow keys move between systems
-    await shell.getByRole("tab", { name: fixture.install.platforms[0]!.label }).click();
-    await shell.getByRole("tab", { name: fixture.install.platforms[0]!.label }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(shell.getByRole("tab", { name: fixture.install.platforms[1]!.label })).toBeFocused();
   }
+});
+
+test("opening another setup tab moves nothing, and the tabs fit one row at every width", async ({ page }) => {
+  for (const path of fixture.install.oneLine.pages) {
+    await page.goto(path);
+    for (const width of [1440, 1280, 1024, 768, ...fixture.install.phoneWidths]) {
+      await page.setViewportSize({ width, height: 900 });
+      const at = `${path} at ${width}`;
+      const shell = page.locator("[data-install-shell]");
+      const shapes = [];
+      for (const label of SETUP_TABS) {
+        await shell.getByRole("tab", { name: label }).click();
+        // one panel holds both steps; the others keep their room, out of reach of the eye, the keyboard and a screen reader
+        await expect(shell.getByRole("tabpanel")).toHaveCount(1);
+        await expect(shell.locator('[role="tabpanel"]:visible .gs-step')).toHaveCount(2);
+        shapes.push(
+          await shell.evaluate(async (element) => {
+            // where things stand once the panel has finished coming in
+            await Promise.all(element.getAnimations({ subtree: true }).map((animation) => animation.finished));
+            const steps = element.querySelectorAll('[role="tabpanel"]:not([hidden]) .gs-step');
+            const top = element.getBoundingClientRect().top;
+            return [element.getBoundingClientRect().height, ...[...steps].map((step) => step.getBoundingClientRect().top - top)].map(Math.round);
+          }),
+        );
+      }
+      for (const shape of shapes) expect(shape, `nothing moves between tabs, ${at}`).toEqual(shapes[0]);
+
+      const row = await shell.getByRole("tablist", { name: fixture.install.tabs }).evaluate((element) => {
+        const tabs = [...element.children];
+        return {
+          wide: element.scrollWidth - element.clientWidth,
+          tops: new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().top))).size,
+          cut: tabs.filter((tab) => tab.scrollWidth > tab.clientWidth).length,
+          low: Math.min(...tabs.map((tab) => tab.getBoundingClientRect().height)),
+          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+      expect(row, at).toEqual({ wide: 0, tops: 1, cut: 0, low: expect.any(Number), page: 0 });
+      expect(row.low).toBeGreaterThanOrEqual(fixture.install.copyTarget);
+    }
+  }
+});
+
+test("the agent tab opens first whatever the system, and without scripts every way to set up shows", async ({ browser }) => {
+  const { agent, platforms } = fixture.install;
+  for (const system of ["Windows NT 10.0; Win64; x64", "Macintosh; Intel Mac OS X 10_15_7", "X11; Linux x86_64"]) {
+    const context = await browser.newContext({ userAgent: `Mozilla/5.0 (${system})` });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator("[data-install-shell] .gs-message-button").first()).toBeVisible();
+    await expect(page.locator("[data-install-shell]").getByRole("tab", { selected: true })).toHaveText([agent.label]);
+    await context.close();
+  }
+
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of fixture.install.oneLine.pages) {
+    await page.goto(path);
+    for (const words of [agent.install.message, ...platforms.map((platform) => platform.command)]) {
+      await expect(page.locator("[data-install-shell]").getByText(words)).toBeVisible();
+    }
+  }
+  await context.close();
 });
 
 test("from 1024px the install command stands on one line, on the landing page and in the docs", async ({ page }) => {
@@ -248,7 +316,7 @@ test("from 1024px the install command stands on one line, on the landing page an
       await page.setViewportSize({ width, height: 900 });
       for (const platform of fixture.install.platforms) {
         await page.locator("[data-install-shell]").getByRole("tab", { name: platform.label }).click();
-        const command = page.locator('[data-install-shell] [role="tabpanel"]:not([hidden]) .cli-cmd code');
+        const command = page.locator('[data-install-shell] [role="tabpanel"]:not([hidden]) .cli-cmd code').first();
         const { height, line } = await command.evaluate((code) => ({ height: code.getBoundingClientRect().height, line: parseFloat(getComputedStyle(code).lineHeight) }));
         expect(height, `${platform.label} on ${path} at ${width}px`).toBeLessThan(line * 1.5);
       }
@@ -281,11 +349,12 @@ test("on a wide screen each step stands beside its name, every command whole on 
   const link = (await guide.boundingBox())!;
   expect(link.y).toBeGreaterThan(card.y + card.height);
   // nothing scrolls: each command shows whole, on one line
+  await section.getByRole("tab", { name: fixture.install.platforms[0]!.label }).click();
   const lines = await section
-    .locator('[role="tabpanel"]:not([hidden]) .cli-cmd-line, .gs-way .cli-cmd-line')
+    .locator('[role="tabpanel"]:not([hidden]) .cli-cmd-line')
     .evaluateAll((items) => items.map((line) => line.scrollWidth <= line.clientWidth + 1 && line.getBoundingClientRect().height < 48));
   expect(lines).toEqual([true, true]);
-  const columns = await section.locator(".gs-step").evaluateAll((steps) =>
+  const columns = await section.locator('[role="tabpanel"]:not([hidden]) .gs-step').evaluateAll((steps) =>
     steps.map((step) => {
       const [name, content] = [step.children[0]!, step.children[1]!].map((element) => element.getBoundingClientRect());
       return { beside: name!.right <= content!.left, left: Math.round(content!.left) };
@@ -324,7 +393,7 @@ test("on a phone the whole install command shows, the message wraps, and every c
     const section = page.locator("#install");
     const shell = section.locator("[data-install-shell]");
     const at = `at ${width}`;
-    // the longest command: the suite's browser says it runs on Windows, so the card opens on that system's tab
+    // the longest command
     await shell.getByRole("tab", { name: fixture.install.platforms[0]!.label }).click();
     // measured once the panel has finished coming in
     await expect
@@ -348,17 +417,17 @@ test("on a phone the whole install command shows, the message wraps, and every c
       const command=panel.querySelector<HTMLElement>(".cli-cmd-line")!;
       return {
         cut: command.scrollWidth > command.clientWidth + 1,
-        copySizes: [...element.querySelectorAll('.gs-ways button, [role="tabpanel"]:not([hidden]) button')].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
+        copySizes: [...element.querySelectorAll('[role="tabpanel"]:not([hidden]) button')].map(button => { const box=button.getBoundingClientRect(); return [Math.round(box.width),Math.round(box.height)]; }),
       };
     });
-    expect(geometry.copySizes).toEqual(Array(3).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
+    expect(geometry.copySizes).toEqual(Array(2).fill([fixture.install.copyTarget, fixture.install.copyTarget]));
     // the long address wraps, so all of it can be read before it is run
     expect(geometry.cut, `the install command is cut ${at}`).toBe(false);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     // The agent's prose wraps rather than pretending to be a terminal scroll area.
     const message = shell.locator(".gs-message");
     await expect(message.locator(".cli-cmd-line, pre")).toHaveCount(0);
-    expect(await message.locator("p").evaluateAll((parts) => parts.every((text) => text.scrollWidth <= text.clientWidth))).toBe(true);
+    expect(await shell.locator(".gs-message-words").evaluateAll((parts) => parts.every((text) => text.scrollWidth <= text.clientWidth))).toBe(true);
     // the copy button gives the exact bytes
     const command = fixture.install.platforms[0]!.command;
     const first = shell.locator('[role="tabpanel"]:not([hidden]) .gs-command').first();

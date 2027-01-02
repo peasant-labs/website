@@ -33,7 +33,11 @@ export function plain(text: string): string {
 }
 
 /* what the first section shows: the landing's own install steps */
-const QUICKSTART_WORDS = [INSTALL.platforms, INSTALL.terminal, INSTALL.harness.prompt, INSTALL.harness.note];
+const QUICKSTART_WORDS = [
+  [INSTALL.agent.install.message, INSTALL.agent.open.message, INSTALL.agent.open.note],
+  INSTALL.platforms.map(({ label, command }) => [label, command]),
+  INSTALL.terminal,
+];
 
 const SKIP = new Set(["id", "toc", "title", "brand", "category", "href", "art"]);
 

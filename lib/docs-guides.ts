@@ -133,7 +133,7 @@ export const EVALS_GUIDE: GuideData = {
         { cmds: [INSTALL.platforms[0].command] },
         { p: "On Windows, follow [the quick setup](/docs#quickstart)." },
         {
-          p: "In setup they choose **online** and log in with GitHub. After it is saved, they choose their first sessions. What they leave out stays out.",
+          p: "In setup they choose **online** and log in with GitHub. After it is saved, they choose which sessions to import. What they leave out stays out.",
         },
         { p: "Claude Code users also add the plugin:" },
         { cmds: ["/plugin marketplace add peasant-labs/peasant-plugins", "/plugin install peasant@peasant-plugins"] },

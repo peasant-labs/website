@@ -49,11 +49,15 @@ export type LandingFixture = {
     finals: Array<{ scene: string; texts: string[] }>;
   };
   install: {
-    platforms: Array<{ label: string; command: string; shell: boolean; note: string }>;
+    tabs: string;
     steps: string[];
-    terminal: { title: string; command: string; note: string };
-    harness: { title: string; note: string; copy: string; prompt: string[] };
-    agents: string[];
+    agent: {
+      label: string;
+      install: { message: string; copy: string };
+      open: { message: string; copy: string; note: string };
+    };
+    platforms: Array<{ label: string; command: string; shell: boolean }>;
+    terminal: { command: string; note: string };
     guide: Link;
     phoneWidths: number[];
     oneLine: { pages: string[]; widths: number[] };

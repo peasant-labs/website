@@ -2,66 +2,71 @@
 
 import "@/app/get-started.css";
 
+import { CopyMessage } from "@/components/copy-message";
 import { DocCommand } from "@/components/docs/doc-command";
-import { BrandMark, CopyIconButton } from "@/components/fairtrade-client";
-import { InstallCommand } from "@/components/install-command";
-import { AGENTS, INSTALL } from "@/lib/landing";
+import { Tabs } from "@/components/fairtrade-client";
+import { INSTALL } from "@/lib/landing";
 import { ArrowRight } from "@peasant-labs/fairtrade/icons";
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 
-/** the message as it is copied, its commands still marked, so an agent reads them exactly */
-const MESSAGE = INSTALL.harness.prompt.join("\n\n");
+/** One tab's two steps, each beside its name. */
+function Steps({ install, open, note }: { install: ReactNode; open: ReactNode; note: string }) {
+  return (
+    <>
+      <div className="gs-step">
+        <h3 className="gs-step-title">{INSTALL.install}</h3>
+        <div className="gs-command">{install}</div>
+      </div>
+      <div className="gs-step">
+        <h3 className="gs-step-title">{INSTALL.open}</h3>
+        <div className="gs-command">
+          {open}
+          <p className="gs-note">{note}</p>
+        </div>
+      </div>
+    </>
+  );
+}
 
-const noSubscription = () => () => {};
-
-/** Two steps: install, then open a session, from the terminal or by a message to the harness. */
+/** Install, then open a session: with an agent, or by command on the reader's system. The tab decides both steps. */
 export function GetStarted({ showGuide = true }: { showGuide?: boolean } = {}) {
-  const mounted = useSyncExternalStore(noSubscription, () => true, () => false);
+  const { agent, platforms, terminal, guide } = INSTALL;
 
   return (
     <div className="gs-frame">
       <div className="gs" data-install-shell>
-        <div className="gs-step">
-          <h3 className="gs-step-title">{INSTALL.install}</h3>
-          <InstallCommand />
-        </div>
-        <div className="gs-step">
-          <h3 className="gs-step-title">{INSTALL.open}</h3>
-          <div className="gs-ways">
-            <div className="gs-way">
-              <h4 className="gs-way-title">{INSTALL.terminal.title}</h4>
-              <DocCommand command={INSTALL.terminal.command} />
-              <p className="gs-note">{INSTALL.terminal.note}</p>
-            </div>
-            <div className="gs-way">
-              <div className="gs-way-head">
-                <h4 className="gs-way-title">{INSTALL.harness.title}</h4>
-                <ul className="gs-agents" aria-label="supported harnesses">
-                  {AGENTS.list.map((agent) => (
-                    <li key={agent.mark} aria-label={agent.name} title={agent.name}><BrandMark name={agent.mark} /></li>
-                  ))}
-                </ul>
-              </div>
-              <div className="gs-message">
-                <div className="gs-message-words">
-                  {INSTALL.harness.prompt.map((part) => (
-                    <p key={part}>
-                      {part.split("`").map((piece, index) => (index % 2 ? <code key={index}>{piece}</code> : piece))}
-                    </p>
-                  ))}
-                </div>
-                <span className="gs-message-copy">
-                  {mounted && <CopyIconButton value={MESSAGE} label={INSTALL.harness.copy} size="md" className="gs-message-button" />}
-                </span>
-              </div>
-              <p className="gs-note">{INSTALL.harness.note}</p>
-            </div>
-          </div>
-        </div>
+        <Tabs
+          aria-label={INSTALL.tabs}
+          defaultTab={agent.id}
+          tabs={[
+            {
+              id: agent.id as string,
+              label: agent.label as string,
+              content: (
+                <Steps
+                  install={<CopyMessage message={agent.install.message} label={agent.install.copy} />}
+                  open={<CopyMessage message={agent.open.message} label={agent.open.copy} />}
+                  note={agent.open.note}
+                />
+              ),
+            },
+            ...platforms.map((platform) => ({
+              id: platform.id as string,
+              label: platform.label as string,
+              content: (
+                <Steps
+                  install={<DocCommand command={platform.command} shell={platform.shell} />}
+                  open={<DocCommand command={terminal.command} shell={platform.shell} />}
+                  note={terminal.note}
+                />
+              ),
+            })),
+          ]}
+        />
       </div>
-      {showGuide && <Link className="gs-guide" href={INSTALL.guide.href}>
-        {INSTALL.guide.label}
+      {showGuide && <Link className="gs-guide" href={guide.href}>
+        {guide.label}
         <ArrowRight aria-hidden="true" focusable="false" />
       </Link>}
     </div>

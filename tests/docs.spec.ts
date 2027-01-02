@@ -20,6 +20,10 @@ const llms = parse(readFileSync(resolve("testdata/docs/llms.yaml"), "utf8")) as 
   headings: string[];
   commands: string[];
 };
+const agentPages = parse(readFileSync(resolve("testdata/docs/agent-pages.yaml"), "utf8")) as {
+  start: string;
+  pages: Array<{ path: string; maxWords: number; headings: string[]; says: string[]; commands: string[]; never: string[] }>;
+};
 const search = parse(readFileSync(resolve("testdata/docs/search.yaml"), "utf8")) as SearchFixture;
 const landing = parse(readFileSync(resolve("testdata/landing/landing.yaml"), "utf8")) as {
   posts: Array<{ slug: string }>;
@@ -71,6 +75,29 @@ test("the guide for agents holds its rules and names every docs page, linked sec
   expect(links.filter(({ href }) => href === "/docs#cli").slice(1).map(({ label }) => label)).toEqual(shown.map((command) => `\`${command}\``));
 });
 
+test("the prompt names a page an agent can follow, and llms.txt lists it and the page it leads to", async ({ request }) => {
+  const address = new URL(loadLandingFixture().install.agent.install.message.match(/https:\/\/[^ ]+/)![0]);
+  expect(address.pathname).toBe(agentPages.start);
+
+  const guide = await (await request.get(llms.path)).text();
+  for (const page of agentPages.pages) {
+    const response = await request.get(page.path);
+    expect(response.status(), page.path).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/plain");
+    const text = await response.text();
+    expect(text.trim().split(/\s+/).length, `words in ${page.path}`).toBeLessThan(page.maxWords);
+    expect([...text.matchAll(/^## (.+)$/gm)].map((match) => match[1])).toEqual(page.headings);
+    for (const words of [...page.says, ...page.commands]) expect(text, page.path).toContain(words);
+    for (const words of page.never) expect(text.toLowerCase(), page.path).not.toContain(words);
+
+    // the addresses it sends an agent to on this site are served
+    for (const path of new Set([...text.matchAll(/https:\/\/peasantlabs\.org(\/[\w./-]*\w)/g)].map((match) => match[1]!))) {
+      expect((await request.get(path)).status(), path).toBe(200);
+    }
+    expect(guide).toContain(`](${address.origin}${page.path})`);
+  }
+});
+
 async function assertPhoneCommandWrap(page: Page, address: string) {
   // Tabs retain hidden panels. Measure the rendered commands after selecting
   // each platform below, including all of the detailed reference commands.
@@ -104,7 +131,7 @@ test("on a phone no docs command wraps at a hyphen inside a word", async ({ brow
   const page = await context.newPage();
   for (const { path } of anchors.pages) {
     await page.goto(path);
-    const tabs = page.getByRole("tablist", { name: "operating system" });
+    const tabs = page.getByRole("tablist", { name: loadLandingFixture().install.tabs });
     if (await tabs.count()) {
       for (const platform of loadLandingFixture().install.platforms) {
         const tab = tabs.getByRole("tab", { name: platform.label, exact: true });
@@ -112,7 +139,7 @@ test("on a phone no docs command wraps at a hyphen inside a word", async ({ brow
         await expect(tab).toHaveAttribute("aria-selected", "true");
         const panel = page.getByRole("tabpanel", { name: platform.label, exact: true });
         await expect(panel).toBeVisible();
-        await expect(panel.locator(".cli-cmd-line code")).toContainText(platform.command);
+        await expect(panel.locator(".cli-cmd-line code").first()).toContainText(platform.command);
         await assertPhoneCommandWrap(page, `${path}: ${platform.label}`);
       }
     } else {

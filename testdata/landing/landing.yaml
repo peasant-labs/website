@@ -178,24 +178,20 @@ how:
     - { scene: index, texts: ["Welcome to Claude Code!", "> /peasant", 'peasant: opened "fix the staging 403" · not published', "fix the staging 403", "not published", "Uploads to staging fail with a 403."] }
     - { scene: review, texts: ["3 matches", "<AWS_ACCESS_KEY>", "<EMAIL>", "/Users/<USER>/src/shop/.env"] }
     - { scene: publish, texts: ["fix the staging 403", "published", "eval-crowd"] }
-# One terminal command starts installation and local setup; the second block is
-# a prompt for the agent, never another command the terminal executes.
+# Tabs over two steps, install and open a session. The first tab is a message to an agent for each step and opens first on
+# every system; the others are the commands of a system. Only the second step has a line under its box.
 install:
-  platforms:
-    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" }
-    - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" }
+  tabs: ways to set up
   steps: [install, open a session]
-  # from the terminal: every session on this computer
-  terminal: { title: from your terminal, command: peasant web start, note: "opens Peasant in your browser" }
-  # or from the session itself: one sentence, its command marked as copied
-  harness:
-    title: or ask your harness
-    note: send this in the session you want to see
-    copy: copy the message for your harness
-    prompt:
-      - "Run `peasant open` to show me this session in Peasant."
-  agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
-  guide: { label: what this installs, href: "/docs#install" }
+  agent:
+    label: agent
+    install: { message: "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it.", copy: copy the message that sets up Peasant }
+    open: { message: "Run `peasant open` to show me this session in Peasant.", copy: copy the message that opens this session, note: send this in the session you want to see }
+  platforms:
+    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true }
+    - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false }
+  terminal: { command: peasant web start, note: opens Peasant in your browser }
+  guide: { label: read the docs, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   # where the command has the room, it stands on one line
   oneLine: { pages: [/, /docs], widths: [1024, 1280, 1440] }

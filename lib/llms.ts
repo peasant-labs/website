@@ -1,3 +1,4 @@
+import { AGENT_PAGES } from "@/lib/agent-pages";
 import { DOCS_GUIDES, DOCS_HOME, DOCS_HOME_SECTIONS } from "@/lib/docs-content";
 import { partsOf, plain } from "@/lib/docs-search";
 import { HERO } from "@/lib/landing";
@@ -29,7 +30,7 @@ export function buildLlmsText(): string {
     "Rules for agents:",
     AGENT_RULES.map((rule) => `- ${rule}`).join("\n"),
     "## docs",
-    [link("overview", "/docs", DOCS_HOME.lede), ...DOCS_GUIDES.map((guide) => link(guide.title, guide.href, guide.summary))].join("\n"),
+    [...AGENT_PAGES.map((page) => link(page.title, `/${page.file}`, page.summary)), link("overview", "/docs", DOCS_HOME.lede), ...DOCS_GUIDES.map((guide) => link(guide.title, guide.href, guide.summary))].join("\n"),
     "## sections of the overview",
     DOCS_HOME_SECTIONS.flatMap((section) => [section, ...partsOf(section)])
       .map(({ id, title }) => link(title, `/docs#${id}`))
