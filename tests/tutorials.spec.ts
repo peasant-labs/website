@@ -18,20 +18,20 @@ test("quick setup comes before the detailed reference and copies the exact openi
   const quickstart = page.locator("#quickstart");
   await expect(quickstart).toContainText(fixture.quickstart.command);
   const onboarding = loadLandingFixture().install;
-  await expect(quickstart.locator(".gs-step-title")).toHaveText(onboarding.steps);
+  await expect(quickstart.getByRole("tabpanel").locator(".gs-step-title")).toHaveText(onboarding.steps);
   await quickstart.getByRole("tab", { name: onboarding.platforms[1]!.label }).click();
-  await expect(quickstart.locator('[role="tabpanel"]:not([hidden]) .gs-note')).toHaveText(onboarding.platforms[1]!.note);
-  await quickstart.locator('[role="tabpanel"]:not([hidden]) .cli-copy').click();
+  await quickstart.locator('[role="tabpanel"]:not([hidden]) .cli-copy').first().click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(onboarding.platforms[1]!.command);
   const order = await page.locator("main section[id]").evaluateAll((sections) => sections.map((section) => section.id));
   expect(order.indexOf("quickstart")).toBeLessThan(order.indexOf("install"));
   expect(order.indexOf("install")).toBeLessThan(order.indexOf("kickstart"));
-  await quickstart.getByRole("button", { name: onboarding.harness.copy, exact: true }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(onboarding.harness.prompt.join("\n\n"));
+  await quickstart.getByRole("tab", { name: onboarding.agent.label }).click();
+  await quickstart.getByRole("button", { name: onboarding.agent.open.copy, exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(onboarding.agent.open.message);
   for (const width of onboarding.phoneWidths) {
     await page.setViewportSize({ width, height: 844 });
     const layout = await quickstart.evaluate(section => ({
-      prompt: getComputedStyle(section.querySelector(".gs-message p")!).fontSize,
+      prompt: getComputedStyle(section.querySelector(".gs-message-words")!).fontSize,
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     }));
     expect(layout).toEqual({ prompt: "16px", overflow: false });

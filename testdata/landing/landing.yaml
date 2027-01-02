@@ -178,25 +178,19 @@ how:
     - { scene: index, texts: ["Welcome to Claude Code!", "> /peasant", 'peasant: opened "fix the staging 403" · not published', "fix the staging 403", "not published", "Uploads to staging fail with a 403."] }
     - { scene: review, texts: ["3 matches", "<AWS_ACCESS_KEY>", "<EMAIL>", "/Users/<USER>/src/shop/.env"] }
     - { scene: publish, texts: ["fix the staging 403", "published", "eval-crowd"] }
-# One terminal command starts installation and local setup; the second block is
-# a prompt for the agent, never another command the terminal executes.
+# Tabs over two steps, install and open a session. The first tab is a message to an agent for each step and opens first on
+# every system; the others are the commands of a system. Only the second step has a line under its box.
 install:
+  tabs: ways to set up
+  steps: [install, open a session]
+  agent:
+    label: agent
+    install: { message: "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it.", copy: copy the message that sets up Peasant }
+    open: { message: "Run `peasant open` to show me this session in Peasant.", copy: copy the message that opens this session, note: send this in the session you want to see }
   platforms:
-    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" }
-    - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" }
-  # the two ways to set up, and the parts of the second one
-  steps: [ask your agent, or by hand]
-  parts: [install, open a session]
-  # the second way ends with this command
-  terminal: { title: or by hand, command: peasant web start, note: "opens Peasant in your browser" }
-  # the first way: one sentence that sends the agent to the setup page
-  harness:
-    title: ask your agent
-    note: it asks before it installs or publishes anything
-    copy: copy the message for your agent
-    prompt:
-      - "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it."
-  agents: [Claude Code, Codex, Cursor, OpenCode, Pi, Strike]
+    - { label: macos and linux, command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true }
+    - { label: windows, command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false }
+  terminal: { command: peasant web start, note: opens Peasant in your browser }
   guide: { label: what this installs, href: "/docs#install" }
   phoneWidths: [390, 360, 320]
   # where the command has the room, it stands on one line

@@ -272,33 +272,39 @@ export const HOW = {
 } as const;
 
 /**
- * Setup: a message to the agent, or the commands in a terminal. The message is
- * one sentence for any harness. It names the page that says every step
- * (content/setup.md, served at /setup.md). Each command is the released
- * program's own (peasant docs/cli: web start).
+ * Setup: install, then open a session, with an agent or by command. The agent's
+ * messages are one sentence each, for any harness: the first names the page that
+ * says every step (content/setup.md, served at /setup.md), the second the exact
+ * command. `peasant open` finds the current session itself and publishes
+ * nothing. Each command is the released program's own (peasant docs/cli: web
+ * start, open).
  */
 export const INSTALL = {
   title: "setup",
   guide: { label: "what this installs", href: "/docs#install" },
+  /* the tabs' name for a screen reader */
+  tabs: "ways to set up",
+  install: "install",
+  open: "open a session",
+  agent: {
+    id: "agent",
+    label: "agent",
+    install: {
+      message: "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it.",
+      copy: "copy the message that sets up Peasant",
+    },
+    open: {
+      message: "Run `peasant open` to show me this session in Peasant.",
+      copy: "copy the message that opens this session",
+      note: "send this in the session you want to see",
+    },
+  },
+  /* the notes show where the install command stands alone (components/install-command.tsx) */
   platforms: [
     { id: "unix", label: "macos and linux", command: "curl -fsSL https://peasantlabs.org/install | bash -s -- --kickstart", shell: true, note: "installs Peasant, then starts setup" },
     { id: "windows", label: "windows", command: "irm https://peasantlabs.org/install.ps1 | iex", shell: false, note: "then run the kickstart command printed in your terminal" },
   ],
-  install: "install",
-  open: "open a session",
-  terminal: {
-    title: "or by hand",
-    command: "peasant web start",
-    note: "opens Peasant in your browser",
-  },
-  harness: {
-    title: "ask your agent",
-    note: "it asks before it installs or publishes anything",
-    copy: "copy the message for your agent",
-    prompt: [
-      "Set up Peasant for me: read https://peasantlabs.org/setup.md and follow it.",
-    ],
-  },
+  terminal: { command: "peasant web start", note: "opens Peasant in your browser" },
 } as const;
 
 /*

@@ -1,8 +1,9 @@
 /*
- * Setup: a message to the agent, or the commands in a terminal, used by the
- * landing and the docs. Nothing frames them but the message and the commands.
- * Where the column is wide a way's name stands at its left; in less room it
- * stands over it.
+ * Setup, used by the landing and the docs: tabs, and under them two open steps,
+ * install, then open a session. The tabs stand over both steps because they
+ * decide both. Nothing frames the steps but their commands and messages. Where
+ * the column is wide a step's name stands at its left; in less room it stands
+ * over it.
  */
 
 .gs-frame {
@@ -10,16 +11,68 @@
   min-width: 0;
 }
 
+.gs-systems {
+  min-width: 0;
+}
+
+:is(.gs, .gs-systems) .tab {
+  min-height: var(--target-comfortable);
+}
+
+.gs-systems .tabpanel {
+  max-width: none;
+  padding: var(--sp-5) 0 0;
+}
+
+/*
+ * The panels share one place and its two rows, so the tallest step sets each
+ * row's height and nothing moves when another tab opens. A closed panel keeps
+ * its room and is out of sight, out of reach and out of the accessibility tree.
+ */
 .gs {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-8);
+  grid-template-rows: repeat(3, auto);
+  row-gap: var(--sp-7);
   min-width: 0;
+}
+
+.gs .tabpanel {
+  display: grid;
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  max-width: none;
+  padding: 0;
+}
+
+.gs .tabpanel[hidden] {
+  visibility: hidden;
+}
+
+/* in the reset's own layer: its important display: none outranks every rule outside it */
+@layer base {
+  .gs .tabpanel[hidden] {
+    display: grid !important;
+  }
+}
+
+/* without scripts the tabs cannot open, so every panel shows, one under the other */
+@media (scripting: none) {
+  .gs .tabpanel {
+    grid-row: span 2;
+  }
+
+  .gs .tabpanel[hidden] {
+    visibility: visible;
+  }
 }
 
 .gs-step {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--sp-4);
   min-width: 0;
 }
@@ -34,44 +87,12 @@
   line-height: var(--target-comfortable);
 }
 
-.gs-systems .tab {
-  min-height: var(--target-comfortable);
-}
-
-.gs-systems .tabpanel {
-  max-width: none;
-  padding: var(--sp-5) 0 0;
-}
-
-.gs-systems {
-  min-width: 0;
-}
-
-.gs-command,
-.gs-way {
+.gs-command {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--sp-3);
   min-width: 0;
-}
-
-.gs-ways {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-7);
-  min-width: 0;
-}
-
-/* as tall as a command, so the first line stands level with the name at its left */
-.gs-way-title {
-  margin: 0;
-  color: var(--ink-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-body);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: var(--target-comfortable);
 }
 
 .gs-note {
@@ -104,30 +125,23 @@
   background: var(--surface-2);
 }
 
-.gs-message-words {
-  display: grid;
-  gap: var(--sp-2);
+.gs .gs-message-words {
   flex: 1;
   min-width: 0;
-  padding: calc((var(--target-comfortable) - 1lh) / 2) var(--sp-3);
-  border-inline-end: var(--bd);
-  font-size: var(--fs-body);
-  line-height: 1.6;
-}
-
-.gs-message-words p {
   margin: 0;
   max-inline-size: none;
+  padding: calc((var(--target-comfortable) - 1lh) / 2) var(--sp-3);
+  border-inline-end: var(--bd);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: inherit;
-  line-height: inherit;
+  font-size: var(--fs-body);
+  line-height: 1.6;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
 /* no chip around a command, wherever the page draws one */
-.gs .gs-message-words p > code {
+.gs p.gs-message-words > code {
   padding: 0;
   /* the docs keep a command whole; here it wraps inside the message, on any page */
   white-space: normal;
@@ -153,33 +167,6 @@
   min-height: var(--target-comfortable);
 }
 
-.gs-way-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--sp-5);
-}
-
-.gs-agents {
-  display: flex;
-  gap: var(--sp-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gs-agents li {
-  display: inline-flex;
-  color: var(--ink-3);
-}
-
-.gs-agents svg {
-  flex: none;
-  width: var(--ic-md);
-  height: var(--ic-md);
-}
-
 /* Installation alternatives follow the complete instructions at every width. */
 .gs-guide {
   display: inline-flex;
@@ -202,14 +189,18 @@
   height: var(--ic-sm);
 }
 
+/* three tabs on one row of a phone: the longest name takes a second line where it must */
 @media (max-width: 30rem) {
-  .gs {
-    gap: var(--sp-7);
+  .gs .tabs {
+    flex-wrap: nowrap;
+    gap: clamp(var(--sp-3), 6vw, var(--sp-5));
   }
 
-  /* the marks take a line of their own under the note */
-  .gs-agents {
-    padding-block: var(--sp-3) 0;
+  .gs .tab {
+    flex: 0 1 auto;
+    min-width: min-content;
+    line-height: 1.2;
+    text-align: start;
   }
 }
 

@@ -76,8 +76,7 @@ test("the guide for agents holds its rules and names every docs page, linked sec
 });
 
 test("the prompt names a page an agent can follow, and llms.txt lists it and the page it leads to", async ({ request }) => {
-  const prompt = loadLandingFixture().install.harness.prompt.join(" ");
-  const address = new URL(prompt.match(/https:\/\/[^ ]+/)![0]);
+  const address = new URL(loadLandingFixture().install.agent.install.message.match(/https:\/\/[^ ]+/)![0]);
   expect(address.pathname).toBe(agentPages.start);
 
   const guide = await (await request.get(llms.path)).text();
@@ -132,7 +131,7 @@ test("on a phone no docs command wraps at a hyphen inside a word", async ({ brow
   const page = await context.newPage();
   for (const { path } of anchors.pages) {
     await page.goto(path);
-    const tabs = page.getByRole("tablist", { name: "operating system" });
+    const tabs = page.getByRole("tablist", { name: loadLandingFixture().install.tabs });
     if (await tabs.count()) {
       for (const platform of loadLandingFixture().install.platforms) {
         const tab = tabs.getByRole("tab", { name: platform.label, exact: true });
@@ -140,7 +139,7 @@ test("on a phone no docs command wraps at a hyphen inside a word", async ({ brow
         await expect(tab).toHaveAttribute("aria-selected", "true");
         const panel = page.getByRole("tabpanel", { name: platform.label, exact: true });
         await expect(panel).toBeVisible();
-        await expect(panel.locator(".cli-cmd-line code")).toContainText(platform.command);
+        await expect(panel.locator(".cli-cmd-line code").first()).toContainText(platform.command);
         await assertPhoneCommandWrap(page, `${path}: ${platform.label}`);
       }
     } else {
